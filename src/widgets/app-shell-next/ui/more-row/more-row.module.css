@@ -17,7 +17,7 @@
 }
 
 .row[data-tone="critical"] {
-  color: var(--suoac-color-critical);
+  color: var(--suoac-color-critical-dark);
 }
 
 .row:hover:not([aria-disabled="true"]) {

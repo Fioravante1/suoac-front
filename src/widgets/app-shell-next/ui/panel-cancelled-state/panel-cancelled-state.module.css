@@ -11,7 +11,7 @@
   padding: var(--suoac-space-5);
   border-radius: var(--suoac-radius-sheet);
   background: var(--suoac-color-critical-soft);
-  color: var(--suoac-color-critical);
+  color: var(--suoac-color-critical-dark);
 }
 .icon {
   display: grid;
@@ -68,7 +68,7 @@
   overflow-wrap: anywhere;
 }
 .kpi strong[data-tone="critical"] {
-  color: var(--suoac-color-critical);
+  color: var(--suoac-color-critical-dark);
 }
 .kpi strong[data-tone="success"] {
   color: var(--suoac-color-success);

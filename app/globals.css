@@ -74,7 +74,8 @@
    * (`SUOAC Dashboard v3.dc.html`). Branco translucido sobre navy nos dois temas, como
    * o painel de apresentacao acima: o navy do tema escuro so escurece o fundo.
    */
-  --suoac-color-on-navy-status-cancelled: #f07272;
+  /* #f58a8a, nao #f07272: o selo Cancelado precisa de 4,5:1 sobre o fundo translucido (4,86:1). */
+  --suoac-color-on-navy-status-cancelled: #f58a8a;
   --suoac-color-on-navy-status-cancelled-soft: rgb(240 114 114 / 0.18);
   --suoac-color-on-navy-status-draft-dot: #9aa8a3;
   --suoac-color-on-navy-status-draft-text: rgb(255 255 255 / 0.8);
