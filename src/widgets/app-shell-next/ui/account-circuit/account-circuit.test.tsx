@@ -62,6 +62,40 @@ describe("AccountCircuit", () => {
     expect(screen.getByText("Campinas, SP")).toBeInTheDocument();
   });
 
+  it("mostra a contagem de congregações e o assistente quando a API os manda", () => {
+    mockQuery({ data: { ...circuit, congregationCount: 12, assistants: [{ id: "a1", name: "Paulo Santos" }] } });
+
+    render(<AccountCircuit circuitId="circuit-1" />);
+
+    expect(screen.getByText("12 congregações · assistente: Paulo Santos")).toBeInTheDocument();
+    expect(screen.queryByText("Campinas, SP")).not.toBeInTheDocument();
+  });
+
+  it("lista os assistentes no plural", () => {
+    mockQuery({
+      data: {
+        ...circuit,
+        congregationCount: 12,
+        assistants: [
+          { id: "a1", name: "Paulo Santos" },
+          { id: "a2", name: "Lucas Lima" },
+        ],
+      },
+    });
+
+    render(<AccountCircuit circuitId="circuit-1" />);
+
+    expect(screen.getByText("12 congregações · assistentes: Paulo Santos, Lucas Lima")).toBeInTheDocument();
+  });
+
+  it("mostra só a contagem, no singular, quando não há assistente", () => {
+    mockQuery({ data: { ...circuit, congregationCount: 1, assistants: [] } });
+
+    render(<AccountCircuit circuitId="circuit-1" />);
+
+    expect(screen.getByText("1 congregação")).toBeInTheDocument();
+  });
+
   it("mostra o carregamento enquanto o circuito não chega", () => {
     mockQuery({ isLoading: true });
 
