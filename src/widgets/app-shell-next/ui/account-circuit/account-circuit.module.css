@@ -20,6 +20,8 @@
 .location {
   color: var(--suoac-color-text-secondary);
   font-size: var(--suoac-font-size-label);
+  /* Dois assistentes ou mais, com nomes longos, quebram em vez de estourar o menu. */
+  overflow-wrap: anywhere;
 }
 
 /* Duas linhas no formato do nome e da cidade, para o bloco nao mudar de altura ao carregar. */

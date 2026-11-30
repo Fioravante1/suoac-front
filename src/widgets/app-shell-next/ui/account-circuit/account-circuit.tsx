@@ -1,7 +1,7 @@
 import { congregationDetailOptions, formatCongregationScope } from "@/entities/congregation";
 import { useAuthPermissions } from "@/shared/auth";
 
-import { formatCircuitLocation, formatCircuitName, ownCircuitOptions } from "@/entities/circuit";
+import { formatCircuitDetails, formatCircuitName, ownCircuitOptions } from "@/entities/circuit";
 import { useQuery } from "@/shared/api";
 import { Skeleton } from "@/shared/ui/skeleton";
 
@@ -12,9 +12,8 @@ type AccountCircuitProps = Readonly<{
 }>;
 
 /**
- * Bloco "Circuito" do menu da conta. O `v3` mostra, abaixo do nome, a contagem de
- * congregações e o assistente; a API ainda não os expõe (SUC-123), e até lá a linha
- * mostra a cidade e a UF do circuito.
+ * Bloco "Circuito" do menu da conta. Abaixo do nome, o circuito mostra a contagem de congregações e
+ * os assistentes (`GET /circuits/me`, SUC-123); se a API ainda não os mandar, a cidade e a UF.
  */
 export function AccountCircuit({ circuitId }: AccountCircuitProps) {
   // `isLoading`, e não `isPending`: consulta desabilitada (sessão sem circuito) fica pendente
@@ -42,7 +41,7 @@ export function AccountCircuit({ circuitId }: AccountCircuitProps) {
               : formatCircuitName(circuit)}
           </span>
           <span className={styles.location}>
-            {isCircuitUser ? formatCircuitLocation(circuit) : formatCircuitName(circuit)}
+            {isCircuitUser ? formatCircuitDetails(circuit) : formatCircuitName(circuit)}
           </span>
         </>
       )}

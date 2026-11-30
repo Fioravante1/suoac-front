@@ -1,3 +1,3 @@
 export { circuitSummaryOptions, ownCircuitOptions } from "./api";
-export { formatCircuitLocation, formatCircuitName } from "./model";
-export type { Circuit, CircuitSummary } from "./model";
+export { formatCircuitDetails, formatCircuitLocation, formatCircuitName } from "./model";
+export type { Circuit, CircuitAssistant, CircuitSummary } from "./model";
