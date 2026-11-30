@@ -4,6 +4,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } f
 import { createPortal } from "react-dom";
 import { MoreVertical } from "lucide-react";
 
+import { containTabKey, findMenuItemToFocus, registerLayer, useLayerDepth } from "@/shared/lib";
+
 import styles from "./action-menu.module.css";
 
 export type ActionMenuItemVariant = "default" | "danger";
@@ -38,6 +40,10 @@ function applyPosition(triggerEl: HTMLButtonElement, panelEl: HTMLDivElement) {
 
 export function ActionMenu({ items, label = "Ações", menuId }: ActionMenuProps) {
   const generatedMenuId = useId();
+  // Dentro de um modal o menu abre acima dele e entra na pilha de camadas com profundidade maior,
+  // para o `Esc` e o `Tab` serem dele e nao do modal.
+  const depth = useLayerDepth();
+  const isInsideModal = depth > 0;
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -74,10 +80,34 @@ export function ActionMenu({ items, label = "Ações", menuId }: ActionMenuProps
       setIsOpen(false);
     }
 
+    // Teclado ouvido no `document`, como no modal: o foco pode estar no gatilho, que fica fora do
+    // painel em portal. A pilha faz so a camada de cima reagir.
+    const layer = registerLayer(depth);
+
     function handleKeyDown(event: KeyboardEvent) {
+      const panel = panelRef.current;
+
+      if (!panel || !layer.isTopmost() || event.defaultPrevented || event.isComposing) return;
+
       if (event.key === "Escape") {
+        event.preventDefault();
         setIsOpen(false);
+        triggerRef.current?.focus();
+        return;
       }
+
+      if (event.key === "Tab") {
+        containTabKey(event, panel);
+        return;
+      }
+
+      const menuItems = Array.from(panel.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)'));
+      const target = findMenuItemToFocus(menuItems, document.activeElement, event.key);
+
+      if (!target) return;
+
+      event.preventDefault();
+      target.focus();
     }
 
     document.addEventListener("pointerdown", handlePointerDown);
@@ -86,8 +116,9 @@ export function ActionMenu({ items, label = "Ações", menuId }: ActionMenuProps
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
       document.removeEventListener("keydown", handleKeyDown);
+      layer.release();
     };
-  }, [isOpen]);
+  }, [isOpen, depth]);
 
   if (items.length === 0) return null;
 
@@ -111,7 +142,12 @@ export function ActionMenu({ items, label = "Ações", menuId }: ActionMenuProps
 
       {isOpen &&
         createPortal(
-          <div ref={panelRef} id={resolvedMenuId} className={styles.panel} role="menu">
+          <div
+            ref={panelRef}
+            id={resolvedMenuId}
+            className={isInsideModal ? `${styles.panel} ${styles.panelAboveModal}` : styles.panel}
+            role="menu"
+          >
             {items.map((item) => (
               <button
                 key={item.id}

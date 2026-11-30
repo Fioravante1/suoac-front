@@ -79,6 +79,11 @@
   visibility: hidden;
 }
 
+/* Aberto de dentro de um modal: o portal fica no body, entao a camada precisa vencer a do modal. */
+.panelAboveModal {
+  z-index: var(--suoac-z-modal-dropdown);
+}
+
 .item {
   display: flex;
   align-items: center;
