@@ -146,6 +146,37 @@ describe("routeGuard", () => {
     expect(res.headers.get("location")).toBeNull();
   });
 
+  describe("rota só do circuito", () => {
+    const congregationUser: SessionUser = { ...user, role: "CONGREGATION_COORDINATOR", congregationId: "cong-1" };
+
+    it.each(["/congregations", "/congregations/cong-1", "/settings"])(
+      "manda o papel da congregação de %s para /dashboard",
+      async (path) => {
+        getSessionMock.mockResolvedValue(congregationUser);
+
+        const res = await routeGuard(request(path));
+
+        expect(res.headers.get("location")).toBe("http://localhost/dashboard");
+      },
+    );
+
+    it("deixa o papel do circuito abrir /congregations", async () => {
+      getSessionMock.mockResolvedValue(user);
+
+      const res = await routeGuard(request("/congregations"));
+
+      expect(res.headers.get("location")).toBeNull();
+    });
+
+    it("não confunde rota de prefixo parecido", async () => {
+      getSessionMock.mockResolvedValue(congregationUser);
+
+      const res = await routeGuard(request("/congregations-extra"));
+
+      expect(res.headers.get("location")).toBeNull();
+    });
+  });
+
   it("força /change-password quando mustChangePassword é true", async () => {
     getSessionMock.mockResolvedValue({ ...user, mustChangePassword: true });
 
