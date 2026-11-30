@@ -80,7 +80,14 @@ export function EventDetailPage({ eventId }: EventDetailPageProps) {
 
   const canManage = isCircuitUser;
 
-  const { data: event, isError, isLoading, refetch } = useQuery(eventDetailOptions(eventId));
+  // `throwOnError: false`: o `ErrorState` da página precisa aparecer no lugar do erro genérico do layout,
+  // senão ele nunca renderiza e o evento que a API nega a este papel (rascunho, outro circuito) derruba a tela.
+  const {
+    data: event,
+    isError,
+    isLoading,
+    refetch,
+  } = useQuery({ ...eventDetailOptions(eventId), throwOnError: false });
 
   const publishMutation = useMutation({
     mutationFn: (id: string) => publishEventAction(id),
@@ -220,7 +227,7 @@ export function EventDetailPage({ eventId }: EventDetailPageProps) {
       {isError && (
         <ErrorState
           title="Não foi possível carregar o evento"
-          description="Verifique sua conexão e tente novamente."
+          description="Verifique sua conexão e tente novamente. Se o evento ainda não foi publicado, ele só aparece para o circuito."
           action={
             <Button onClick={() => refetch()}>
               <RefreshCw size={18} aria-hidden="true" />
