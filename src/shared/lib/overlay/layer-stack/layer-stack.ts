@@ -1,6 +1,5 @@
 /**
- * Pilha das camadas abertas sobre a pagina (modais; menus quando o SUC-118 os
- * trouxer para ca).
+ * Pilha das camadas abertas sobre a pagina: modais e menus de acoes (SUC-118).
  *
  * As teclas que uma camada trata — `Esc` para fechar, `Tab` para prender o foco —
  * sao ouvidas no `document`, para continuarem valendo quando o foco cai no

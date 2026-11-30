@@ -219,6 +219,7 @@ export const themeTokens = {
   zIndex: {
     dropdown: 50,
     modal: 100,
+    modalDropdown: 110,
     toast: 120,
     overlay: 200,
   },

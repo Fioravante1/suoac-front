@@ -150,4 +150,14 @@ describe("espelho TypeScript dos tokens", () => {
     expect(themeTokens.radius.xl).toBe("20px");
     expect(themeTokens.zIndex.modal).toBe(100);
   });
+
+  it("mantém a escala de camadas: menu < modal < menu dentro de modal < toast < overlay", () => {
+    const { dropdown, modal, modalDropdown, toast, overlay } = themeTokens.zIndex;
+
+    expect(modalDropdown).toBe(110);
+    expect([dropdown, modal, modalDropdown, toast, overlay]).toEqual(
+      [dropdown, modal, modalDropdown, toast, overlay].toSorted((a, b) => a - b),
+    );
+    expect(new Set([dropdown, modal, modalDropdown, toast, overlay]).size).toBe(5);
+  });
 });

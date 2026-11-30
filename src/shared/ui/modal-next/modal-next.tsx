@@ -1,20 +1,18 @@
 "use client";
 
-import {
-  type ReactNode,
-  type RefObject,
-  createContext,
-  use,
-  useEffect,
-  useEffectEvent,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, type RefObject, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
-import { containTabKey, getFocusedElement, lockDocumentScroll, registerLayer, useIsClient } from "@/shared/lib";
+import {
+  LayerDepthProvider,
+  containTabKey,
+  getFocusedElement,
+  lockDocumentScroll,
+  registerLayer,
+  useIsClient,
+  useLayerDepth,
+} from "@/shared/lib";
 
 import styles from "./modal-next.module.css";
 
@@ -64,9 +62,6 @@ const VARIANT_CLASS: Record<ModalNextVariant, string> = {
   wide: styles.wide,
 };
 
-/** Quantos modais envolvem este na arvore: decide qual e o de cima na pilha de camadas. */
-const ModalDepthContext = createContext(0);
-
 export function ModalNext({
   open,
   onClose,
@@ -78,7 +73,9 @@ export function ModalNext({
   returnFocusRef,
 }: ModalNextProps) {
   const isClient = useIsClient();
-  const depth = use(ModalDepthContext);
+  // Quantas camadas envolvem este modal: decide qual e o de cima na pilha, e e o que deixa um menu
+  // aberto aqui dentro saber que esta sobre um modal.
+  const depth = useLayerDepth();
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const [opener, setOpener] = useState<HTMLElement | null>(() => (open ? getFocusedElement() : null));
@@ -184,11 +181,11 @@ export function ModalNext({
           </button>
         </header>
 
-        <ModalDepthContext value={depth + 1}>
+        <LayerDepthProvider>
           <div className={styles.body}>{children}</div>
 
           {footer && <footer className={styles.footer}>{footer}</footer>}
-        </ModalDepthContext>
+        </LayerDepthProvider>
       </div>
     </div>,
     document.body,

@@ -248,6 +248,8 @@
   /* Elevation (z-index scale) */
   --suoac-z-dropdown: 50;
   --suoac-z-modal: 100;
+  /* Menu aberto de dentro de um modal: acima dele, abaixo do toast. */
+  --suoac-z-modal-dropdown: 110;
   --suoac-z-toast: 120;
   --suoac-z-overlay: 200;
 

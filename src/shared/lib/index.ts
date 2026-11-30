@@ -28,9 +28,11 @@ export {
   containTabKey,
   findMenuItemToFocus,
   getFocusedElement,
+  LayerDepthProvider,
   lockDocumentScroll,
   registerLayer,
   useIsClient,
+  useLayerDepth,
   useModal,
 } from "./overlay";
 export type { Layer } from "./overlay";
