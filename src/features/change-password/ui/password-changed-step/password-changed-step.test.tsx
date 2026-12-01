@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 
 import { PasswordChangedStep } from "./password-changed-step";
 
-const now = new Date(2026, 10, 30, 15, 0);
-const changedAt = new Date(2026, 10, 30, 14, 30).toISOString();
+// Instantes com `Z`, nao `new Date(ano, mes, ...)`: o componente formata no fuso do Brasil, e o construtor
+// local depende do fuso da maquina (passava em Sao Paulo e quebrava no CI, que roda em UTC).
+const now = new Date("2026-11-30T18:00:00.000Z");
+const changedAt = "2026-11-30T17:30:00.000Z";
 
 describe("PasswordChangedStep", () => {
   it("anuncia a conclusão como status e resume a conta, os dispositivos e a hora", () => {
