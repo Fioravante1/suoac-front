@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
 import { ChevronDown, Lock, LogOut, ShieldCheck, UserRound } from "lucide-react";
 
+import { ChangePasswordModal } from "@/features/change-password";
 import { USER_ROLE_LABELS, useAuth } from "@/shared/auth";
 import { getInitials } from "@/shared/lib";
 import { LoadingOverlay } from "@/shared/ui/loading-overlay";
@@ -20,13 +21,14 @@ import styles from "./account-menu.module.css";
  * seguem a ordem do Tab logo depois do avatar. Esc fecha e devolve o foco ao avatar; clicar
  * fora ou levar o foco para fora também fecha.
  *
- * Meu perfil e Alterar senha ainda não têm destino e aparecem desabilitados, com "Em breve":
- * o perfil não tem tela (SUC-96, SUC-124), e `/change-password` é só a troca do primeiro
- * acesso, que a guarda de rota recusa a quem não tem troca pendente (SUC-125).
+ * Alterar senha fecha o menu e abre o modal de troca voluntária (SUC-125); o foco volta ao avatar
+ * ao fechar, já que o item do menu some junto. Meu perfil ainda não tem tela e aparece
+ * desabilitado, com "Em breve" (SUC-96, SUC-124).
  */
 export function AccountMenu() {
   const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const { signOut, isSigningOut } = useSignOut();
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
@@ -63,6 +65,11 @@ export function AccountMenu() {
   if (!user) return null;
 
   const initials = getInitials(user.name);
+
+  function openChangePassword() {
+    setIsOpen(false);
+    setIsChangePasswordOpen(true);
+  }
 
   // Sem `relatedTarget`, o foco foi para o corpo da página (um clique em texto do próprio
   // painel, por exemplo); o clique fora já é tratado pelo `pointerdown`.
@@ -121,10 +128,9 @@ export function AccountMenu() {
               Meu perfil
               <span className={styles.soon}>Em breve</span>
             </button>
-            <button type="button" className={styles.action} aria-disabled="true">
+            <button type="button" className={styles.action} onClick={openChangePassword}>
               <Lock size={16} strokeWidth={1.8} aria-hidden="true" />
               Alterar senha
-              <span className={styles.soon}>Em breve</span>
             </button>
             <hr className={styles.separator} />
             <button
@@ -140,6 +146,12 @@ export function AccountMenu() {
           </div>
         </div>
       )}
+
+      <ChangePasswordModal
+        open={isChangePasswordOpen}
+        onClose={() => setIsChangePasswordOpen(false)}
+        returnFocusRef={triggerRef}
+      />
 
       <LoadingOverlay open={isSigningOut} label="Saindo..." />
     </div>

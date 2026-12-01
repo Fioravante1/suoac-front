@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { Bus, FileText, Landmark, Lock, LogOut, Moon, ShieldCheck, type LucideIcon } from "lucide-react";
 
 import { congregationEventStatusesOptions, countUnfinalizedCongregations } from "@/entities/congregation";
+import { ChangePasswordModal } from "@/features/change-password";
 import { useSelectedEvent } from "@/features/select-event";
 import { useQuery } from "@/shared/api";
 import { USER_ROLE_LABELS, useAuth, useAuthPermissions } from "@/shared/auth";
@@ -40,9 +42,9 @@ const SCREEN_HINTS: Partial<Record<MoreScreenId, string>> = {
  * senha e Sair. No tablet as duas colunas dividem o que no celular é uma fila só.
  *
  * Os atalhos do evento são do circuito: o papel da congregação vê só a conta, o tema e Sair.
- * O card da conta é informativo: Meu perfil não tem tela (SUC-96, SUC-124). Alterar senha aparece
- * desabilitado, com "Em breve", como no menu da conta do desktop, até a troca voluntária
- * (SUC-125): `/change-password` é só a troca do primeiro acesso.
+ * O card da conta é informativo: Meu perfil não tem tela (SUC-96, SUC-124). Alterar senha abre o
+ * modal de troca voluntária (SUC-125), o mesmo do menu da conta do desktop; `/change-password` é
+ * só a troca do primeiro acesso.
  */
 export function MoreScreen() {
   const { user } = useAuth();
@@ -50,6 +52,7 @@ export function MoreScreen() {
   const { toggle: toggleTheme } = useTheme();
   const isDark = useIsDarkTheme();
   const { signOut, isSigningOut } = useSignOut();
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const eventId = useSelectedEvent()?.event?.id ?? "";
   const statuses = useQuery({
     ...congregationEventStatusesOptions(eventId),
@@ -125,17 +128,13 @@ export function MoreScreen() {
                 </span>
               }
             />
-            <MoreRow
-              icon={Lock}
-              tone="neutral"
-              label="Alterar senha"
-              isDisabled
-              trailing={<span className={styles.soon}>Em breve</span>}
-            />
+            <MoreRow icon={Lock} tone="neutral" label="Alterar senha" onClick={() => setIsChangePasswordOpen(true)} />
             <MoreRow icon={LogOut} tone="critical" label="Sair" isBusy={isSigningOut} onClick={signOut} />
           </div>
         </section>
       </div>
+
+      <ChangePasswordModal open={isChangePasswordOpen} onClose={() => setIsChangePasswordOpen(false)} />
 
       <LoadingOverlay open={isSigningOut} label="Saindo..." />
     </main>
