@@ -42,6 +42,9 @@ button{font-family:inherit}
 @keyframes slideL{from{opacity:0;transform:translateX(24px)}}
 @keyframes slideR{from{opacity:0;transform:translateX(-24px)}}
 @keyframes seat{from{opacity:0;transform:scale(.4)}}
+@keyframes pwShake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes pwSpin{to{transform:rotate(360deg)}}
+@keyframes pwPop{from{opacity:0;transform:scale(.6)}}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgb(79 179 147/.55)}70%{box-shadow:0 0 0 12px rgb(79 179 147/0)}100%{box-shadow:0 0 0 0 rgb(79 179 147/0)}}
 </style>
 </helmet>
@@ -122,7 +125,7 @@ button{font-family:inherit}
 <div style="display:flex;flex-direction:column;gap:8px;padding:12px 4px 4px"><span style="padding:0 8px;font:500 11px Geist;color:var(--text2);text-transform:uppercase;letter-spacing:.05em">Ver o protótipo como</span><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:12px;background:var(--muted)"><sc-for list="{{ viewAs }}" as="o" hint-placeholder-count="4"><button onClick="{{ o.onClick }}" style="min-height:34px;padding:4px 6px;border:0;border-radius:9px;background:{{ o.bg }};box-shadow:{{ o.sh }};color:var(--text);font:500 12px/1.25 Geist;cursor:pointer">{{ o.label }}</button></sc-for></div></div>
 <div style="display:flex;flex-direction:column;padding-top:4px">
 <button style="display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:500 14px Geist;cursor:pointer;text-align:left" style-hover="background:var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Meu perfil</button>
-<button style="display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:500 14px Geist;cursor:pointer;text-align:left" style-hover="background:var(--muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Alterar senha</button>
+<button style="display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:500 14px Geist;cursor:pointer;text-align:left" style-hover="background:var(--muted)" onClick="{{ openPw }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>Alterar senha</button>
 <div style="height:1px;margin:4px 8px;background:var(--border)"></div>
 <button style="display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--crit);font:500 14px Geist;cursor:pointer;text-align:left" style-hover="background:var(--crit-s)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg>Sair</button>
 </div>
@@ -1450,6 +1453,118 @@ button{font-family:inherit}
 </div>
 </div>
 </sc-if>
+<sc-if value="{{ pwOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeAll }}" style="position:fixed;inset:0;z-index:40;background:rgb(10 26 41/.55);backdrop-filter:blur(4px);animation:fade .2s ease both"></div>
+<div onClick="{{ closeAll }}" style="position:fixed;inset:0;z-index:41;overflow:auto;display:flex;padding:{{ R.ovPad }}">
+<div onClick="{{ stopProp }}" role="dialog" aria-modal="true" aria-labelledby="pw-title" style="margin:{{ R.mdM }};flex-shrink:0;width:560px;max-width:100%;display:flex;flex-direction:column;background:var(--surface);color:var(--text);border-radius:24px;overflow:hidden;box-shadow:0 40px 100px rgb(10 26 41/.45);animation:popC2 .3s cubic-bezier(.2,.8,.2,1) both;border-bottom-left-radius:{{ R.mdBR }};border-bottom-right-radius:{{ R.mdBR }}">
+
+<div style="display:flex;align-items:flex-start;gap:14px;padding:{{ R.pwPad }};padding-bottom:0">
+<span style="width:44px;height:44px;border-radius:14px;background:var(--primary-s);color:var(--primary);display:grid;place-items:center;flex-shrink:0"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path><path d="M12 15v2"></path></svg></span>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span id="pw-title" style="font:600 22px Geist;letter-spacing:-0.015em">Alterar senha</span><span style="font:400 13px Geist;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ pw.email }} · {{ pw.last }}</span></div>
+<button type="button" onClick="{{ closeAll }}" aria-label="Fechar" style="width:36px;height:36px;margin:-4px -6px 0 0;border:0;border-radius:10px;background:transparent;color:var(--text2);cursor:pointer;display:grid;place-items:center;flex-shrink:0" style-hover="background:var(--muted);color:var(--text)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+</div>
+
+<sc-if value="{{ pw.form }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px;padding:{{ R.pwPad }};animation:fade .25s ease both">
+<sc-if value="{{ pw.locked }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:12px;padding:14px 16px;border-radius:14px;background:var(--crit-s);color:var(--crit);animation:pwShake .4s ease both"><svg style="flex-shrink:0;margin-top:1px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="display:flex;flex-direction:column;gap:2px"><span style="font:600 14px Geist">Tentativas esgotadas</span><span style="font:400 13px/1.45 Geist;color:var(--text)">Por segurança, a troca usando a senha atual fica bloqueada por 15 minutos. Você pode redefinir pelo e-mail agora.</span></span><button type="button" onClick="{{ pw.goForgot }}" style="align-self:flex-start;height:34px;padding:0 12px;border:1px solid var(--crit);border-radius:10px;background:var(--surface);color:var(--crit);font:600 13px Geist;cursor:pointer">Redefinir pelo e-mail</button></span></div>
+</sc-if>
+
+<div style="display:flex;flex-direction:column;gap:20px;opacity:{{ pw.lockOp }};pointer-events:{{ pw.lockPe }};transition:opacity .2s">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><label for="pw-cur" style="font:500 13px Geist;color:var(--text2)">Senha atual</label><button type="button" onClick="{{ pw.goForgot }}" style="padding:0;border:0;background:transparent;color:var(--primary);font:500 13px Geist;cursor:pointer" style-hover="color:var(--primary-d);text-decoration:underline">Esqueceu a senha atual?</button></div>
+<div style="display:flex;align-items:center;gap:10px;height:48px;padding:0 5px 0 14px;border:1.5px solid {{ pw.bd0 }};border-radius:12px;background:var(--bg);box-shadow:{{ pw.sh0 }};transition:border-color .2s,box-shadow .2s">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="m10.7 12.3 9.8-9.8M17 6l3 3M14 9l2 2"></path></svg>
+<input id="pw-cur" ref="{{ pwRef }}" value="{{ pw.cur }}" onChange="{{ pw.on0 }}" onFocus="{{ pw.f0 }}" onBlur="{{ pw.blur }}" onKeyDown="{{ pw.onKey }}" type="{{ pw.t0 }}" placeholder="Digite sua senha atual" autoComplete="current-password" disabled="{{ pw.locked }}" style="flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--text);font:400 16px Geist;outline:none">
+<button type="button" onClick="{{ pw.tog0 }}" aria-label="{{ pw.title0 }}" title="{{ pw.title0 }}" style="width:38px;height:38px;border:0;border-radius:9px;background:transparent;color:var(--text2);cursor:pointer;display:grid;place-items:center" style-hover="background:var(--muted);color:var(--text)"><sc-if value="{{ pw.s0 }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"></path></svg></sc-if><sc-if value="{{ pw.s0Not }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if></button>
+</div>
+<sc-if value="{{ pw.err0 }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display:flex;align-items:center;gap:6px;font:500 13px Geist;color:var(--crit);animation:pwShake .4s ease both"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path></svg>{{ pw.err }}</span></sc-if>
+</div>
+
+<div style="height:1px;background:var(--border)"></div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="pw-new" style="font:500 13px Geist;color:var(--text2)">Nova senha</label>
+<div style="display:flex;align-items:center;gap:10px;height:48px;padding:0 5px 0 14px;border:1.5px solid {{ pw.bd1 }};border-radius:12px;background:var(--bg);box-shadow:{{ pw.sh1 }};transition:border-color .2s,box-shadow .2s">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<input id="pw-new" value="{{ pw.p1 }}" onChange="{{ pw.on1 }}" onFocus="{{ pw.f1 }}" onBlur="{{ pw.blur }}" onKeyDown="{{ pw.onKey }}" type="{{ pw.t1 }}" placeholder="Crie uma nova senha" autoComplete="new-password" aria-describedby="pw-rules" disabled="{{ pw.locked }}" style="flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--text);font:400 16px Geist;outline:none">
+<button type="button" onClick="{{ pw.tog1 }}" aria-label="{{ pw.title1 }}" title="{{ pw.title1 }}" style="width:38px;height:38px;border:0;border-radius:9px;background:transparent;color:var(--text2);cursor:pointer;display:grid;place-items:center" style-hover="background:var(--muted);color:var(--text)"><sc-if value="{{ pw.s1 }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"></path></svg></sc-if><sc-if value="{{ pw.s1Not }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if></button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:2px" aria-hidden="true"><sc-for list="{{ pw.bars }}" as="b" hint-placeholder-count="4"><span style="height:4px;border-radius:999px;background:var(--border);overflow:hidden"><span style="display:block;height:100%;width:{{ b.w }};background:{{ b.c }};transition:width .35s cubic-bezier(.2,.8,.2,1),background .25s"></span></span></sc-for></div>
+<div style="display:flex;justify-content:space-between;gap:12px"><span aria-live="polite" style="font:500 12px Geist;color:{{ pw.lvlC }};transition:color .25s">{{ pw.lvl }}</span></div>
+<sc-if value="{{ pw.err1 }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display:flex;align-items:center;gap:6px;font:500 13px Geist;color:var(--crit);animation:pwShake .4s ease both"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path></svg>{{ pw.err }}</span></sc-if>
+</div>
+
+<div id="pw-rules" style="display:grid;grid-template-columns:{{ R.pwRules }};gap:8px 14px;padding:14px 16px;border-radius:14px;background:var(--muted)">
+<sc-for list="{{ pw.rules }}" as="r" hint-placeholder-count="4"><span style="display:flex;align-items:center;gap:8px;font:400 13px Geist;color:{{ r.fg }};transition:color .25s"><span style="width:18px;height:18px;border-radius:50%;background:{{ r.bg }};box-shadow:{{ r.ring }};display:grid;place-items:center;flex-shrink:0;transition:all .25s;transform:{{ r.sc }}"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ r.op }};transition:opacity .2s" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>{{ r.label }}</span></sc-for>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><label for="pw-conf" style="font:500 13px Geist;color:var(--text2)">Confirme a nova senha</label><sc-if value="{{ pw.showMatch }}" hint-placeholder-val="{{ false }}"><span aria-live="polite" style="font:500 12px Geist;color:{{ pw.matchC }};animation:rise .2s ease both">{{ pw.matchLabel }}</span></sc-if></div>
+<div style="display:flex;align-items:center;gap:10px;height:48px;padding:0 5px 0 14px;border:1.5px solid {{ pw.bd2 }};border-radius:12px;background:var(--bg);box-shadow:{{ pw.sh2 }};transition:border-color .2s,box-shadow .2s">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--text2)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+<input id="pw-conf" value="{{ pw.p2 }}" onChange="{{ pw.on2 }}" onFocus="{{ pw.f2 }}" onBlur="{{ pw.blur }}" onKeyDown="{{ pw.onKey }}" type="{{ pw.t2 }}" placeholder="Repita a nova senha" autoComplete="new-password" disabled="{{ pw.locked }}" style="flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--text);font:400 16px Geist;outline:none">
+<button type="button" onClick="{{ pw.tog2 }}" aria-label="{{ pw.title2 }}" title="{{ pw.title2 }}" style="width:38px;height:38px;border:0;border-radius:9px;background:transparent;color:var(--text2);cursor:pointer;display:grid;place-items:center" style-hover="background:var(--muted);color:var(--text)"><sc-if value="{{ pw.s2 }}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6A17 17 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20"></path></svg></sc-if><sc-if value="{{ pw.s2Not }}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg></sc-if></button>
+</div>
+<sc-if value="{{ pw.err2 }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display:flex;align-items:center;gap:6px;font:500 13px Geist;color:var(--crit);animation:pwShake .4s ease both"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path></svg>{{ pw.err }}</span></sc-if>
+</div>
+
+<button type="button" onClick="{{ pw.toggleOut }}" role="checkbox" aria-checked="{{ pw.outOn }}" style="display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);color:var(--text);cursor:pointer;text-align:left;transition:border-color .2s" style-hover="border-color:var(--border2)"><span style="width:20px;height:20px;margin-top:1px;border-radius:6px;background:{{ pw.oChk }};box-shadow:{{ pw.oRing }};display:grid;place-items:center;flex-shrink:0;transition:all .2s"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:{{ pw.oOp }}" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span style="flex:1;display:flex;flex-direction:column;gap:3px"><span style="font:500 14px Geist">Desconectar os outros dispositivos</span><span style="font:400 13px/1.45 Geist;color:var(--text2)">3 dispositivos conectados · último acesso ontem, 21:14 (Android). Recomendado se você suspeita que alguém usou sua conta.</span></span></button>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:{{ R.pwFoot }};border-top:1px solid var(--border);background:var(--bg)">
+<span style="display:{{ R.pwNoteD }};align-items:center;gap:8px;font:400 13px Geist;color:var(--text2)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>Você continua conectado aqui</span>
+<div style="display:flex;gap:10px;flex:{{ R.pwBtnFlex }}">
+<button type="button" onClick="{{ closeAll }}" style="flex:1;height:46px;padding:0 18px;border:1px solid var(--border2);border-radius:12px;background:var(--surface);color:var(--text);font:500 14px Geist;cursor:pointer;white-space:nowrap" style-hover="background:var(--muted)">Cancelar</button>
+<button type="button" onClick="{{ pw.submit }}" disabled="{{ pw.locked }}" style="flex:1;height:46px;padding:0 22px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:12px;background:var(--primary);color:var(--on-primary);font:600 15px Geist;cursor:pointer;white-space:nowrap;opacity:{{ pw.okOp }};box-shadow:0 6px 16px rgb(31 110 90/.25);transition:background .2s,opacity .2s" style-hover="background:var(--primary-d)"><sc-if value="{{ pw.busy }}" hint-placeholder-val="{{ false }}"><span style="width:16px;height:16px;border-radius:50%;border:2.5px solid rgb(255 255 255/.35);border-top-color:var(--on-primary);animation:pwSpin .7s linear infinite"></span></sc-if>{{ pw.cta }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ pw.forgot }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px;padding:{{ R.pwPad }};animation:slideL .28s cubic-bezier(.2,.8,.2,1) both">
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font:600 18px Geist;letter-spacing:-0.01em">Redefinir pelo e-mail</span><span style="font:400 14px/1.55 Geist;color:var(--text2);text-wrap:pretty">Enviaremos um link para <b style="color:var(--text);font-weight:600">{{ pw.email }}</b>. Ao abrir, você cria a nova senha sem precisar da atual.</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px 16px;border-radius:14px;background:var(--muted);font:400 13px/1.45 Geist;color:var(--text2)">
+<span style="display:flex;gap:10px"><svg style="flex-shrink:0;margin-top:1px" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>O link vale por 30 minutos e só pode ser usado uma vez.</span>
+<span style="display:flex;gap:10px"><svg style="flex-shrink:0;margin-top:1px" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--text)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>Você continua conectado aqui até criar a nova senha.</span>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:{{ R.pwFoot }};border-top:1px solid var(--border);background:var(--bg)">
+<button type="button" onClick="{{ pw.goForm }}" style="display:flex;align-items:center;gap:6px;height:46px;padding:0 12px 0 8px;border:0;border-radius:12px;background:transparent;color:var(--text2);font:500 14px Geist;cursor:pointer" style-hover="background:var(--muted);color:var(--text)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg>Voltar</button>
+<button type="button" onClick="{{ pw.sendLink }}" style="height:46px;padding:0 22px;border:0;border-radius:12px;background:var(--primary);color:var(--on-primary);font:600 15px Geist;cursor:pointer;box-shadow:0 6px 16px rgb(31 110 90/.25)" style-hover="background:var(--primary-d)">Enviar link</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ pw.sent }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:{{ R.pwPad }};animation:slideL .28s cubic-bezier(.2,.8,.2,1) both">
+<span style="width:56px;height:56px;border-radius:18px;background:var(--info-s);color:var(--info);display:grid;place-items:center;animation:pwPop .45s cubic-bezier(.3,1.5,.5,1) both"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg></span>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font:600 20px Geist;letter-spacing:-0.01em">Confira seu e-mail</span><span style="font:400 14px/1.55 Geist;color:var(--text2);text-wrap:pretty">Enviamos o link para <b style="color:var(--text);font-weight:600">{{ pw.email }}</b>. Se não chegar em alguns minutos, olhe a caixa de spam.</span></div>
+<sc-if value="{{ pw.resendWait }}" hint-placeholder-val="{{ true }}"><span style="font:400 13px Geist;color:var(--text2)">Reenviar em <b style="font-weight:600;color:var(--text);font-variant-numeric:tabular-nums">{{ pw.resendIn }}</b></span></sc-if>
+<sc-if value="{{ pw.resendReady }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ pw.resend }}" style="padding:0;border:0;background:transparent;color:var(--primary);font:600 13px Geist;cursor:pointer" style-hover="color:var(--primary-d);text-decoration:underline">Reenviar link</button></sc-if>
+</div>
+<div style="display:flex;justify-content:flex-end;padding:{{ R.pwFoot }};border-top:1px solid var(--border);background:var(--bg)">
+<button type="button" onClick="{{ closeAll }}" style="height:46px;padding:0 22px;border:0;border-radius:12px;background:var(--primary);color:var(--on-primary);font:600 15px Geist;cursor:pointer;flex:{{ R.pwBtnFlex }}" style-hover="background:var(--primary-d)">Concluir</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ pw.done }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:flex-start;gap:18px;padding:{{ R.pwPad }};animation:rise .35s ease both">
+<span style="width:60px;height:60px;border-radius:18px;background:var(--succ-s);color:var(--succ);display:grid;place-items:center;animation:pwPop .45s cubic-bezier(.3,1.5,.5,1) both"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg></span>
+<div role="status" style="display:flex;flex-direction:column;gap:6px"><span style="font:600 22px Geist;letter-spacing:-0.015em">Senha alterada</span><span style="font:400 14px/1.55 Geist;color:var(--text2);text-wrap:pretty">{{ pw.doneMsg }}</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;width:100%;box-sizing:border-box;padding:14px 16px;border-radius:14px;background:var(--muted)">
+<sc-for list="{{ pw.summary }}" as="r" hint-placeholder-count="3"><div style="display:flex;justify-content:space-between;gap:12px;font:400 14px Geist"><span style="color:var(--text2)">{{ r.k }}</span><span style="font-weight:600;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.v }}</span></div></sc-for>
+</div>
+<span style="display:flex;gap:10px;font:400 13px/1.45 Geist;color:var(--text2)"><svg style="flex-shrink:0;margin-top:1px" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--info)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg>Enviamos um aviso de segurança para seu e-mail. Se não foi você, redefina a senha pelo link do aviso.</span>
+</div>
+<div style="display:flex;justify-content:flex-end;padding:{{ R.pwFoot }};border-top:1px solid var(--border);background:var(--bg)">
+<button type="button" onClick="{{ closeAll }}" style="height:46px;padding:0 22px;border:0;border-radius:12px;background:var(--primary);color:var(--on-primary);font:600 15px Geist;cursor:pointer;flex:{{ R.pwBtnFlex }}" style-hover="background:var(--primary-d)">Concluir</button>
+</div>
+</sc-if>
+
+</div>
+</div>
+</sc-if>
+
 <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}">
 <div style="position:fixed;left:50%;bottom:32px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:12px 18px 12px 14px;border-radius:14px;background:#0d2b45;color:#fff;font:500 14px Geist;box-shadow:0 18px 40px rgb(10 26 41/.35);z-index:60;animation:pop .25s cubic-bezier(.2,.8,.2,1) both">
 <span style="width:22px;height:22px;border-radius:50%;background:#4fb393;color:#0a1a29;display:grid;place-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg></span>{{ toast }}
@@ -1543,6 +1658,58 @@ class Component extends DCLogic {
     this._pax = list; return list;
   }
   paidRef = React.createRef();
+  pwRef = React.createRef();
+  openPw = () => { this.setState({ evOpen: false, notifOpen: false, searchOpen: false, userOpen: false, pwOpen: true, pw: null }, () => setTimeout(() => this.pwRef.current && this.pwRef.current.focus(), 80)); };
+  pwVals(email) {
+    const s = this.state, r = s.pw || { cur: '', p1: '', p2: '', s0: false, s1: false, s2: false, out: true, focus: null, status: 'idle', step: 'form', err: '', errF: -1, tries: 5 };
+    const set = patch => this.setState(p => ({ pw: { ...(p.pw || r), ...patch } }));
+    const cur = r.cur, p1 = r.p1, p2 = r.p2, locked = r.tries <= 0;
+    const rules = [['Pelo menos 8 caracteres', p1.length >= 8], ['Uma letra maiúscula', /[A-Z]/.test(p1)], ['Um número', /\d/.test(p1)], ['Um símbolo (!@#…)', /[^A-Za-z0-9]/.test(p1)]];
+    const score = rules.filter(x => x[1]).length, allOk = score === 4, match = p2.length > 0 && p1 === p2, same = p1.length > 0 && p1 === cur;
+    const LV = [['Use letras, números e símbolos', 'var(--text2)'], ['Fraca', 'var(--crit)'], ['Razoável', 'var(--attn-t)'], ['Boa', 'var(--primary)'], ['Forte', 'var(--succ)']][p1 ? Math.max(score, 1) : 0];
+    const barC = score <= 1 ? 'var(--crit)' : score === 2 ? 'var(--attn)' : score === 3 ? 'var(--primary)' : 'var(--succ)';
+    const submit = () => {
+      if (r.status !== 'idle' || locked) return;
+      if (!cur) return set({ err: 'Informe sua senha atual', errF: 0 });
+      if (!allOk) return set({ err: 'A nova senha ainda não atende a todos os requisitos', errF: 1 });
+      if (same) return set({ err: 'A nova senha precisa ser diferente da atual', errF: 1 });
+      if (!match) return set({ err: 'As senhas não coincidem', errF: 2 });
+      set({ status: 'loading', err: '', errF: -1 });
+      clearTimeout(this._pwT);
+      this._pwT = setTimeout(() => {
+        const cr = this.state.pw || r;
+        if (/errad/i.test(cr.cur)) { const t = cr.tries - 1; set({ status: 'idle', tries: t, cur: '', errF: t > 0 ? 0 : -1, err: t > 0 ? 'Senha atual incorreta · ' + t + (t === 1 ? ' tentativa restante' : ' tentativas restantes') : '' }); setTimeout(() => this.pwRef.current && this.pwRef.current.focus(), 30); return; }
+        const d = new Date(); set({ status: 'done', at: 'Hoje, ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') });
+      }, 1100);
+    };
+    const sendLink = () => { set({ step: 'sent', sentAt: Date.now() }); clearInterval(this._pwI); this._pwI = setInterval(() => { const st = this.state; if (!st.pwOpen || !st.pw || st.pw.step !== 'sent') { clearInterval(this._pwI); return; } this.forceUpdate(); }, 1000); };
+    const left = Math.max(0, 60 - Math.floor((Date.now() - (r.sentAt || Date.now())) / 1000));
+    const ring = on => on ? '0 0 0 4px var(--primary-s)' : 'none';
+    const bd = (i, ok) => r.errF === i ? 'var(--crit)' : ok ? 'var(--succ)' : r.focus === i ? 'var(--primary)' : 'var(--border2)';
+    const mask = email.replace(/^(.)(.*)(@.*)$/, (_, a, b, c) => a + '•'.repeat(Math.min(6, b.length)) + c);
+    return {
+      email, mask, last: 'Última alteração há 4 meses',
+      form: r.step === 'form' && r.status !== 'done', forgot: r.step === 'forgot', sent: r.step === 'sent', done: r.status === 'done',
+      editing: r.status !== 'done' && r.step === 'form', busy: r.status === 'loading', locked, unlocked: !locked, lockOp: locked ? 0.45 : 1, lockPe: locked ? 'none' : 'auto',
+      cur, p1, p2,
+      on0: e => set({ cur: e.target.value, ...(r.errF === 0 ? { errF: -1, err: '' } : {}) }), on1: e => set({ p1: e.target.value, ...(r.errF === 1 ? { errF: -1, err: '' } : {}) }), on2: e => set({ p2: e.target.value, ...(r.errF === 2 ? { errF: -1, err: '' } : {}) }),
+      f0: () => set({ focus: 0 }), f1: () => set({ focus: 1 }), f2: () => set({ focus: 2 }), blur: () => set({ focus: null }), onKey: e => { if (e.key === 'Enter') submit(); },
+      t0: r.s0 ? 'text' : 'password', t1: r.s1 ? 'text' : 'password', t2: r.s2 ? 'text' : 'password',
+      s0: r.s0, s0Not: !r.s0, s1: r.s1, s1Not: !r.s1, s2: r.s2, s2Not: !r.s2, tog0: () => set({ s0: !r.s0 }), tog1: () => set({ s1: !r.s1 }), tog2: () => set({ s2: !r.s2 }),
+      title0: r.s0 ? 'Ocultar senha' : 'Mostrar senha', title1: r.s1 ? 'Ocultar senha' : 'Mostrar senha', title2: r.s2 ? 'Ocultar senha' : 'Mostrar senha',
+      bd0: bd(0, false), sh0: ring(r.focus === 0 && r.errF !== 0), bd1: bd(1, false), sh1: ring(r.focus === 1 && r.errF !== 1), bd2: bd(2, match), sh2: ring(r.focus === 2 && r.errF !== 2),
+      err0: r.errF === 0, err1: r.errF === 1, err2: r.errF === 2, err: r.err,
+      bars: [0, 1, 2, 3].map(i => ({ w: i < score ? '100%' : '0%', c: barC })), lvl: LV[0], lvlC: LV[1],
+      rules: rules.map(([label, ok]) => ({ label, fg: ok ? 'var(--text)' : 'var(--text2)', bg: ok ? 'var(--succ)' : 'transparent', ring: ok ? 'none' : 'inset 0 0 0 1.5px var(--border2)', op: ok ? 1 : 0, sc: ok ? 'scale(1)' : 'scale(.9)' })),
+      showMatch: p2.length > 0 && r.errF !== 2, matchLabel: match ? '✓ As senhas coincidem' : 'As senhas não coincidem', matchC: match ? 'var(--succ)' : 'var(--crit)',
+      toggleOut: () => set({ out: !r.out }), oChk: r.out ? 'var(--primary)' : 'transparent', oRing: r.out ? 'none' : 'inset 0 0 0 1.5px var(--border2)', oOp: r.out ? 1 : 0, outOn: r.out,
+      okOp: allOk && match && cur && !same ? 1 : 0.55, cta: r.status === 'loading' ? 'Salvando…' : 'Alterar senha', submit,
+      goForgot: () => set({ step: 'forgot', err: '', errF: -1 }), goForm: () => set({ step: 'form' }), sendLink,
+      resendWait: left > 0, resendReady: left === 0, resendIn: '0:' + String(left).padStart(2, '0'), resend: () => { sendLink(); this.showToast('Link reenviado para ' + email); },
+      doneMsg: r.out ? 'Pronto. Os outros 3 dispositivos foram desconectados e vão pedir a nova senha no próximo acesso. Você continua conectado aqui.' : 'Pronto. Use a nova senha no próximo acesso. Você continua conectado aqui e nos outros dispositivos.',
+      summary: [{ k: 'Conta', v: email }, { k: 'Outros dispositivos', v: r.out ? '3 desconectados' : 'Mantidos conectados' }, { k: 'Alterada em', v: r.at || 'Hoje' }]
+    };
+  }
   onKey = e => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.openSearch(); }
     if (e.key === 'Escape') this.closeAll();
@@ -1550,10 +1717,15 @@ class Component extends DCLogic {
   componentDidMount() { window.addEventListener('keydown', this.onKey); this._rz = () => this.setState({ vw: window.innerWidth }); window.addEventListener('resize', this._rz); this._rz();
     const T = { visao: 'Visão geral', passageiros: 'Passageiros', financeiro: 'Financeiro', congregacoes: 'Congregações', onibus: 'Ônibus', listas: 'Listas e exportações' }, k = location.hash.slice(1);
     if (T[k]) this.setState({ tabC: T[k] });
-    const G = { rascunho: { evIdx: 1 }, cancelado: { evIdx: 3 }, 'sem-evento': { noEvent: true }, 'criar-evento': { evForm: 'create' }, 'editar-evento': { evForm: 'edit' }, congregacao: { role: 'coord', pCong: 'Jardim Paulista' }, assistente: { role: 'assist', pCong: 'Jardim Paulista' }, equipe: { role: 'coord', pCong: 'Jardim Paulista', tabC: 'Equipe' }, 'equipe-vazia': { role: 'coord', pCong: 'Jardim Paulista', tabC: 'Equipe', hasAssist: false } };
+    const G = { rascunho: { evIdx: 1 }, cancelado: { evIdx: 3 }, 'sem-evento': { noEvent: true }, 'criar-evento': { evForm: 'create' }, 'editar-evento': { evForm: 'edit' }, congregacao: { role: 'coord', pCong: 'Jardim Paulista' }, assistente: { role: 'assist', pCong: 'Jardim Paulista' }, equipe: { role: 'coord', pCong: 'Jardim Paulista', tabC: 'Equipe' }, 'equipe-vazia': { role: 'coord', pCong: 'Jardim Paulista', tabC: 'Equipe', hasAssist: false },
+      'alterar-senha': { pwOpen: true }, 'alterar-senha-preenchida': { pwOpen: true, pw: { cur: 'Suoac#2025', p1: 'Onibus#2026', p2: 'Onibus#2026', s0: false, s1: false, s2: false, out: true, focus: null, status: 'idle', step: 'form', err: '', errF: -1, tries: 5 } },
+      'alterar-senha-erro': { pwOpen: true, pw: { cur: '', p1: 'Onibus#2026', p2: 'Onibus#2026', s0: false, s1: false, s2: false, out: true, focus: null, status: 'idle', step: 'form', err: 'Senha atual incorreta · 4 tentativas restantes', errF: 0, tries: 4 } },
+      'alterar-senha-bloqueada': { pwOpen: true, pw: { cur: '', p1: '', p2: '', s0: false, s1: false, s2: false, out: true, focus: null, status: 'idle', step: 'form', err: '', errF: -1, tries: 0 } },
+      'alterar-senha-email': { pwOpen: true, pw: { cur: '', p1: '', p2: '', out: true, status: 'idle', step: 'forgot', err: '', errF: -1, tries: 5 } },
+      'senha-alterada': { pwOpen: true, pw: { cur: 'Suoac#2025', p1: 'Onibus#2026', p2: 'Onibus#2026', out: true, status: 'done', step: 'form', at: 'Hoje, 14:32', err: '', errF: -1, tries: 5 } } };
     if (G[k]) this.setState(G[k]); }
-  componentWillUnmount() { window.removeEventListener('keydown', this.onKey); window.removeEventListener('resize', this._rz); clearTimeout(this._t); }
-  closeAll = () => this.setState({ evForm: null, impOpen: false, sugOpen: false, delBus: null, abOpen: false, shOpen: null, ncOpen: false, payOpen: false, congOpen: false, busView: null, evOpen: false, notifOpen: false, searchOpen: false, confirmOpen: false, drawerOpen: false, userOpen: false });
+  componentWillUnmount() { window.removeEventListener('keydown', this.onKey); window.removeEventListener('resize', this._rz); clearTimeout(this._t); clearTimeout(this._pwT); clearInterval(this._pwI); }
+  closeAll = () => this.setState({ evForm: null, impOpen: false, sugOpen: false, delBus: null, abOpen: false, shOpen: null, ncOpen: false, payOpen: false, congOpen: false, busView: null, evOpen: false, notifOpen: false, searchOpen: false, confirmOpen: false, drawerOpen: false, userOpen: false, pwOpen: false });
   openSearch = () => { this.setState({ evOpen: false, notifOpen: false, userOpen: false, searchOpen: true, q: '' }, () => setTimeout(() => this.searchRef.current && this.searchRef.current.focus(), 40)); };
   showToast = t => { clearTimeout(this._t); this.setState({ toast: t }); this._t = setTimeout(() => this.setState({ toast: null }), 3200); };
   openDrawer = () => this.setState({ evOpen: false, notifOpen: false, searchOpen: false, userOpen: false, drawerOpen: true, form: { nome: '', rg: '', cong: 'Jardim Paulista', days: [true, true, true], pay: 'Pendente', paid: '' } });
@@ -1618,6 +1790,7 @@ class Component extends DCLogic {
     const mode = s.noEvent ? 'none' : ei === 1 ? 'draft' : ei === 3 ? 'canceled' : 'live', live = mode === 'live';
     const o = {}, toast = m => this.showToast(m);
     o.X = { liveActD: live ? R.actD : 'none', altActD: live ? 'none' : 'flex', stripD: live ? 'flex' : 'none', navD: live ? 'flex' : 'none', heroD: mode === 'none' ? 'none' : 'grid', editD: live || mode === 'draft' ? 'flex' : 'none', scope: cong ? 'Jardim Paulista · Cód. 31245' : 'Circuito SP-17', ini: role === 'assist' ? 'PL' : cong ? 'AS' : 'MO', uname: role === 'assist' ? 'Paulo Lima' : cong ? 'Ana Souza' : 'Marcos Oliveira', email: role === 'assist' ? 'paulo.lima@email.com' : cong ? 'ana.souza@email.com' : 'marcos.oliveira@gmail.com', blkL: cong ? 'Congregação' : 'Circuito', blkT: cong ? 'Jardim Paulista · Cód. 31245' : 'Circuito SP-17', blkS: cong ? 'Circuito SP-17 · ' + (role === 'assist' ? 'coordenadora: Ana Souza' : 'assistente: Paulo Lima') : v.congTotal + ' congregações · assistente: Paulo Santos', priv: cong ? (role === 'assist' ? 'Assistente do arranjo de ônibus na congregação' : 'Coordenador do arranjo de ônibus na congregação') : 'Coordenador do arranjo de ônibus no circuito' };
+    o.pwOpen = !!s.pwOpen; o.openPw = this.openPw; o.pwRef = this.pwRef; o.pw = this.pwVals(o.X.email);
     const openForm = kind => () => this.setState({ evOpen: false, evForm: kind, ef: kind === 'edit' ? { name: v.ev.name, place: 'Salão de Assembleias · Campinas, SP', type: 1, days: [0, 1, 2], buses: 19, cap: 46, all: true, notify: true } : { name: 'Assembleia de Circuito 2027', place: 'Salão de Assembleias · Campinas, SP', type: 0, days: [0], buses: 19, cap: 46, all: true, notify: true } });
     o.newEvent = openForm('create'); o.editEvent = openForm('edit'); o.dupEvent = () => { openForm('create')(); toast('Dados copiados do último evento'); };
     o.altActs = mode === 'draft' ? [{ label: 'Editar evento', onClick: o.editEvent, bg: 'transparent', fg: '#fff', bd: '1px solid rgb(255 255 255/.22)' }, { label: 'Publicar e abrir inscrições', onClick: () => { this.setState({ evIdx: 0 }); toast('Evento publicado · coordenadores avisados'); }, bg: '#e6f4ef', fg: '#174e40', bd: '0' }] : mode === 'canceled' ? [{ label: 'Duplicar como novo', onClick: o.dupEvent, bg: '#e6f4ef', fg: '#174e40', bd: '0' }] : [];
@@ -1706,6 +1879,7 @@ class Component extends DCLogic {
       bxDayGap: m ? '10px' : '14px', bxDayPad: m ? '12px' : '18px 20px', bxDayN: m ? '24px' : '32px', bxDaySub: m ? 'none' : 'inline',
       tlMin: m ? '6px' : '20px', cgSumAl: m ? 'stretch' : 'center', cgSumGap: m ? '16px' : '28px', cgSumPad: m ? '18px' : '20px 24px', cgSumW: m ? 'auto' : '200px',
       ovPad: m ? '24px 0 0' : '24px', mdM: m ? 'auto 0 0' : 'auto', mdBR: m ? '0' : '22px', regCols: mt ? 'minmax(0,1fr)' : 'minmax(0,1fr) 420px', partCols: m ? 'minmax(0,1fr)' : '200px minmax(0,1fr)', impMin: m ? '560px' : '0',
+      pwRules: m ? 'minmax(0,1fr)' : 'repeat(2,minmax(0,1fr))', pwNoteD: m ? 'none' : 'flex', pwPad: m ? '22px 18px 20px' : '26px 28px 24px', pwFoot: m ? '14px 18px 24px' : '16px 28px', pwBtnFlex: m ? '1' : '0 0 auto',
     };
     return {
       R,
