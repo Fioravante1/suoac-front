@@ -11,7 +11,7 @@ import { routes } from "@/shared/config";
 import { pluralize } from "@/shared/lib";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { selectPastEvents } from "../../model";
+import { selectPastEvents, useEventFormActions } from "../../model";
 import { ComingSoonButton } from "../coming-soon-button";
 
 import styles from "./panel-empty-state.module.css";
@@ -22,6 +22,7 @@ import styles from "./panel-empty-state.module.css";
  */
 export function PanelEmptyState() {
   const { userCircuitId } = useAuthPermissions();
+  const formActions = useEventFormActions();
   const summary = useQuery(circuitSummaryOptions(userCircuitId));
   const events = useQuery({ ...eventSelectOptions(userCircuitId), throwOnError: false });
   const previous = selectPastEvents(events.data?.data ?? []);
@@ -48,10 +49,10 @@ export function PanelEmptyState() {
           podem começar a inscrever os passageiros.
         </p>
         <div className={styles.actions}>
-          <Link className={styles.create} href={routes.events}>
+          <button type="button" className={styles.create} onClick={() => formActions.openCreate()}>
             <Plus size={16} aria-hidden="true" />
             Criar evento
-          </Link>
+          </button>
           {previous.length > 0 && <ComingSoonButton label="Duplicar o último" variant="navy-outline" />}
         </div>
       </div>

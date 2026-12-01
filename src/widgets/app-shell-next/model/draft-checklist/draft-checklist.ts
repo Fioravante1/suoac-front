@@ -13,7 +13,10 @@ export interface DraftChecklistItem {
   title: string;
   subtitle: string;
   isDone: boolean;
-  action: { label: string; kind: "link"; href: string } | { label: string; kind: "coming-soon" };
+  action:
+    | { label: string; kind: "link"; href: string }
+    | { label: string; kind: "edit-event" }
+    | { label: string; kind: "coming-soon" };
 }
 
 export interface DraftChecklist {
@@ -39,7 +42,7 @@ function validDate(value: string): boolean {
  */
 export function buildDraftChecklist(event: Event, activeCongregationCount?: number): DraftChecklist {
   const days = getActiveEventDays(event.days ?? []);
-  const edit = { label: "Editar", kind: "link" as const, href: routes.eventDetail(event.id) };
+  const edit = { label: "Editar", kind: "edit-event" as const };
   const [first] = days;
   const dateDescription = describeDraftPeriod(event, days.length > 1);
   const schedule = days.length === 1 && first ? ` · saída ${first.departureTime}, retorno ${first.returnTime}` : "";
@@ -51,8 +54,8 @@ export function buildDraftChecklist(event: Event, activeCongregationCount?: numb
     {
       id: "identity",
       title: "Nome, tipo e local",
-      isDone: [event.title, event.venue, event.city, event.state].every((value) => Boolean(value.trim())),
-      subtitle: `${EVENT_TYPE_LABELS[event.type]} · ${event.venue}, ${event.city}`,
+      isDone: [event.title, event.venue].every((value) => Boolean(value.trim())),
+      subtitle: `${EVENT_TYPE_LABELS[event.type]} · ${describeVenue(event)}`,
       action: edit,
     },
     {
@@ -89,6 +92,11 @@ export function buildDraftChecklist(event: Event, activeCongregationCount?: numb
   return { items, readyCount, totalCount, percent: Math.round((readyCount / totalCount) * 100) };
 }
 
+/** O local com a cidade, quando o evento a tem: o formulário novo guarda só o nome do local. */
+function describeVenue(event: Pick<Event, "venue" | "city">): string {
+  return [event.venue, event.city?.trim()].filter(Boolean).join(", ");
+}
+
 function congregationDescription(count: number | undefined): string {
   if (count === undefined) return "Todas participam";
   if (count === 0) return "Nenhuma congregação ativa";
@@ -105,5 +113,5 @@ function describeDraftPeriod(event: Pick<Event, "days">, includeYear: boolean): 
 
 /** Linha do cabeçalho compacto do Lacunas: período · local, cidade · valor. */
 export function getDraftEventDescription(event: Event): string {
-  return `${describeDraftPeriod(event, true)} · ${event.venue}, ${event.city} · ${formatCurrencyCompact(event.ticketPrice)} por dia`;
+  return `${describeDraftPeriod(event, true)} · ${describeVenue(event)} · ${formatCurrencyCompact(event.ticketPrice)} por dia`;
 }

@@ -47,6 +47,10 @@
 }
 .create {
   display: inline-flex;
+  border: 0;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
   align-items: center;
   gap: var(--suoac-space-2);
   min-height: var(--suoac-button-height);

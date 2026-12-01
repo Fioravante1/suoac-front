@@ -12,6 +12,7 @@ vi.mock("@/features/select-event", () => ({
 vi.mock("@/shared/theme", () => ({
   LegacyThemeScope: ({ children }: { children: ReactNode }) => <div data-testid="legacy">{children}</div>,
 }));
+vi.mock("../event-form-host", () => ({ EventFormHost: ({ children }: { children: ReactNode }) => <>{children}</> }));
 vi.mock("../event-strip", () => ({ EventStrip: () => <div>Faixa desktop</div> }));
 vi.mock("../event-summary", () => ({ EventSummary: () => <div>Resumo desktop</div> }));
 vi.mock("../panel-top-bar", () => ({ PanelTopBar: () => <div>Topo compacto</div> }));

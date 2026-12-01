@@ -7,10 +7,9 @@ import { circuitSummaryOptions } from "@/entities/circuit";
 import type { Event } from "@/entities/event";
 import { usePublishEvent } from "@/features/event/publish-event";
 import { useQuery } from "@/shared/api";
-import { routes } from "@/shared/config";
 import { VisuallyHidden } from "@/shared/ui/visually-hidden";
 
-import { buildDraftChecklist, getDraftEventDescription, ON_PUBLISH_STEPS } from "../../model";
+import { buildDraftChecklist, getDraftEventDescription, ON_PUBLISH_STEPS, useEventFormActions } from "../../model";
 import { ComingSoonButton } from "../coming-soon-button";
 
 import styles from "./panel-draft-state.module.css";
@@ -24,6 +23,7 @@ export function PanelDraftState({ event }: Readonly<{ event: Event }>) {
   const checklist = buildDraftChecklist(event, summary.data?.activeCongregationCount);
   const description = getDraftEventDescription(event);
   const { publish, isPublishing, error } = usePublishEvent(event.id);
+  const formActions = useEventFormActions();
 
   return (
     <section className={styles.layout} aria-label="Evento em rascunho">
@@ -74,6 +74,11 @@ export function PanelDraftState({ event }: Readonly<{ event: Event }>) {
                   {item.action.label}
                 </Link>
               )}
+              {!item.isDone && item.action.kind === "edit-event" && (
+                <button type="button" className={styles.edit} onClick={() => formActions.openEdit()}>
+                  {item.action.label}
+                </button>
+              )}
               {!item.isDone && item.action.kind === "coming-soon" && (
                 <ComingSoonButton label={item.action.label} variant="compact" />
               )}
@@ -94,9 +99,9 @@ export function PanelDraftState({ event }: Readonly<{ event: Event }>) {
           </p>
         )}
         <div className={styles.actions}>
-          <Link className={styles.edit} href={routes.eventDetail(event.id)}>
+          <button type="button" className={styles.edit} onClick={() => formActions.openEdit()}>
             Editar evento
-          </Link>
+          </button>
           <button
             className={styles.publish}
             type="button"

@@ -160,6 +160,12 @@
 .create,
 .edit {
   display: flex;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
   align-items: center;
   gap: 0.625rem;
   height: var(--suoac-menu-item-height);

@@ -14,6 +14,7 @@ import { StackedScreenBar } from "../stacked-screen-bar";
 import { EventHomeHero } from "../event-home-hero";
 import { PanelEventState } from "../panel-event-state";
 import { PanelBottomNav } from "../panel-bottom-nav";
+import { EventFormHost } from "../event-form-host";
 
 import styles from "./app-shell-next.module.css";
 
@@ -29,25 +30,27 @@ export function AppShellNext({ children }: Readonly<{ children: ReactNode }>) {
 
   return (
     <SelectedEventProvider>
-      <div className={styles.shell}>
-        <EventStrip />
-        <EventSummary />
-        <PanelTopBar />
-        <StackedScreenBar />
-        <div className={styles.body}>
-          <EventHomeHero />
-          <PanelEventState className={styles.content}>
-            {isRedesigned ? (
-              children
-            ) : (
-              <LegacyThemeScope>
-                <div className={styles.content}>{children}</div>
-              </LegacyThemeScope>
-            )}
-          </PanelEventState>
+      <EventFormHost>
+        <div className={styles.shell}>
+          <EventStrip />
+          <EventSummary />
+          <PanelTopBar />
+          <StackedScreenBar />
+          <div className={styles.body}>
+            <EventHomeHero />
+            <PanelEventState className={styles.content}>
+              {isRedesigned ? (
+                children
+              ) : (
+                <LegacyThemeScope>
+                  <div className={styles.content}>{children}</div>
+                </LegacyThemeScope>
+              )}
+            </PanelEventState>
+          </div>
+          <PanelBottomNav />
         </div>
-        <PanelBottomNav />
-      </div>
+      </EventFormHost>
     </SelectedEventProvider>
   );
 }

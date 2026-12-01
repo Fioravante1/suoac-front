@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-
 import { usePublishEvent } from "@/features/event/publish-event";
-import { routes } from "@/shared/config";
+
+import { useEventFormActions } from "../../model";
 
 import styles from "./publish-event-actions.module.css";
 
@@ -13,11 +12,14 @@ import styles from "./publish-event-actions.module.css";
  */
 export function PublishEventActions({ eventId }: Readonly<{ eventId: string }>) {
   const { publish, isPublishing, error } = usePublishEvent(eventId);
+  const formActions = useEventFormActions();
 
   return (
     <div className={styles.root}>
       <div className={styles.actions}>
-        <Link href={routes.eventDetail(eventId)}>Editar evento</Link>
+        <button type="button" className={styles.edit} onClick={() => formActions.openEdit()}>
+          Editar evento
+        </button>
         <button type="button" onClick={publish} disabled={isPublishing} aria-busy={isPublishing}>
           {isPublishing ? "Publicando…" : "Publicar e abrir inscrições"}
         </button>

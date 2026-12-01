@@ -13,7 +13,6 @@ import {
 } from "@/entities/event";
 import { useQuery, useQueryClient } from "@/shared/api";
 import { useAuthPermissions } from "@/shared/auth";
-import { routes } from "@/shared/config";
 import { formatShortDateRange } from "@/shared/lib";
 import { useToast } from "@/shared/ui/toast";
 
@@ -54,10 +53,10 @@ export interface EventSwitcherState {
    * escolher outro com uma troca ainda a caminho, não faz nada.
    */
   selectEvent: (eventId: string) => void;
-  /** `null` quando o papel não cria eventos. */
-  createEventHref: string | null;
-  /** `null` quando o papel não edita eventos ou quando o status do evento não aceita edição. */
-  editEventHref: string | null;
+  /** O papel cria eventos (formulário novo, aberto por quem monta o seletor). */
+  canCreateEvent: boolean;
+  /** O papel edita eventos e o status do evento selecionado aceita edição. */
+  canEditEvent: boolean;
 }
 
 interface UseEventSwitcherOptions {
@@ -148,7 +147,7 @@ export function useEventSwitcher({ isOpen }: UseEventSwitcherOptions): EventSwit
     prefetchEvents,
     isSelecting,
     selectEvent,
-    createEventHref: isCircuitUser ? routes.events : null,
-    editEventHref: canEditSelected ? routes.eventDetail(selected.id) : null,
+    canCreateEvent: isCircuitUser,
+    canEditEvent: Boolean(canEditSelected),
   };
 }

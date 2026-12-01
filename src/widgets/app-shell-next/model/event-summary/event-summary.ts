@@ -2,6 +2,7 @@ import {
   EVENT_STATUSES,
   EVENT_TYPE_LABELS,
   getActiveEventDays,
+  formatEventCityState,
   getEventPeriod,
   type Event,
   type EventDayInEvent,
@@ -125,8 +126,8 @@ export function getEventSummary(
     countdown: describeCountdown(period, today),
     months: describeMonths(period),
     typeLabel: `${EVENT_TYPE_LABELS[event.type]} · ${dayCount} ${pluralize(dayCount, "dia")}`,
-    location: `${event.venue} · ${event.city}, ${event.state}`,
-    compactLocation: `${event.venue} · ${event.city}`,
+    location: [event.venue, formatEventCityState(event)].filter(Boolean).join(" · "),
+    compactLocation: [event.venue, event.city?.trim()].filter(Boolean).join(" · "),
     schedule: describeSchedule(countedDays),
     price: `${formatCurrencyCompact(event.ticketPrice)} por dia`,
   };

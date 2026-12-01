@@ -11,6 +11,7 @@ import { useQuery } from "@/shared/api";
 import { useAuth, useAuthPermissions } from "@/shared/auth";
 import { ThemeToggle } from "@/shared/ui/theme-toggle";
 
+import { useEventFormActions } from "../../model";
 import { AccountMenu } from "../account-menu";
 import { ComingSoonButton } from "../coming-soon-button";
 
@@ -28,6 +29,7 @@ import styles from "./event-strip.module.css";
  */
 export function EventStrip() {
   const { user } = useAuth();
+  const formActions = useEventFormActions();
   const { isCircuitUser, userCongregationId } = useAuthPermissions();
   const { data: congregation } = useQuery({
     ...congregationDetailOptions(userCongregationId ?? ""),
@@ -53,7 +55,7 @@ export function EventStrip() {
 
       <span className={styles.divider} aria-hidden="true" />
 
-      <EventSwitcherMenu />
+      <EventSwitcherMenu onCreateEvent={formActions.openCreate} onEditEvent={formActions.openEdit} />
 
       <div className={styles.actions}>
         <ComingSoonButton icon={Search} label="Buscar" />

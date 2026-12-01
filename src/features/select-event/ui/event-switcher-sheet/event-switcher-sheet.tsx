@@ -1,13 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { CalendarX, Plus } from "lucide-react";
+import type { RefObject } from "react";
+import { CalendarX, PenLine, Plus } from "lucide-react";
 
 import { EventStatusDot } from "@/entities/event";
 import { ModalNext } from "@/shared/ui/modal-next";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import { useEventSwitcher } from "../../model";
+import type { EventSwitcherAction } from "../event-switcher-menu";
 
 import styles from "./event-switcher-sheet.module.css";
 
@@ -16,6 +17,15 @@ const LOADING_ROWS = [1, 2, 3];
 type EventSwitcherSheetProps = Readonly<{
   open: boolean;
   onClose: () => void;
+  /** Abre o formulário de criação; sem ele, "Criar novo evento" não aparece. */
+  onCreateEvent?: EventSwitcherAction;
+  /** Abre o formulário de edição do evento atual; sem ele, "Editar evento atual" não aparece. */
+  onEditEvent?: EventSwitcherAction;
+  /**
+   * Para onde o foco volta ao fechar: o botão do topo que abriu a sheet. Vale também para a camada
+   * que a sheet abre (o formulário de evento), que recebe o mesmo gatilho nas ações.
+   */
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }>;
 
 /**
@@ -23,13 +33,26 @@ type EventSwitcherSheetProps = Readonly<{
  * do circuito numa sheet, que no tablet vira modal central de 540px. Quem desenha o nome
  * do evento no topo e abre a sheet é a navegação do painel (SUC-110).
  */
-export function EventSwitcherSheet({ open, onClose }: EventSwitcherSheetProps) {
+export function EventSwitcherSheet({
+  open,
+  onClose,
+  onCreateEvent,
+  onEditEvent,
+  returnFocusRef,
+}: EventSwitcherSheetProps) {
   const switcher = useEventSwitcher({ isOpen: open });
 
-  const { events, isLoadingEvents, isEventsError, createEventHref } = switcher;
+  const { events, isLoadingEvents, isEventsError } = switcher;
+  const canCreate = switcher.canCreateEvent && Boolean(onCreateEvent);
+  const canEdit = switcher.canEditEvent && Boolean(onEditEvent);
   const hasListContent = !isLoadingEvents && !isEventsError;
   const hasEvents = hasListContent && events.length > 0;
   const hasNoEvents = hasListContent && events.length === 0;
+
+  function handleAction(action: EventSwitcherAction | undefined) {
+    onClose();
+    action?.(returnFocusRef);
+  }
 
   function handleSelect(eventId: string) {
     onClose();
@@ -37,7 +60,7 @@ export function EventSwitcherSheet({ open, onClose }: EventSwitcherSheetProps) {
   }
 
   return (
-    <ModalNext open={open} onClose={onClose} title="Eventos do circuito">
+    <ModalNext open={open} onClose={onClose} title="Eventos do circuito" returnFocusRef={returnFocusRef}>
       {isLoadingEvents && (
         <div className={styles.loading} role="status" aria-label="Carregando eventos" aria-live="polite">
           {LOADING_ROWS.map((row) => (
@@ -62,7 +85,7 @@ export function EventSwitcherSheet({ open, onClose }: EventSwitcherSheetProps) {
           <CalendarX className={styles.emptyIcon} size={24} aria-hidden="true" />
           <p className={styles.emptyTitle}>Nenhum evento no circuito ainda.</p>
           <p className={styles.feedbackText}>
-            {createEventHref
+            {canCreate
               ? "Crie o primeiro evento para começar as inscrições."
               : "Quando o circuito criar um evento, ele aparece aqui."}
           </p>
@@ -90,11 +113,18 @@ export function EventSwitcherSheet({ open, onClose }: EventSwitcherSheetProps) {
         </ul>
       )}
 
-      {createEventHref && (
-        <Link href={createEventHref} className={styles.create} onClick={onClose}>
+      {canCreate && (
+        <button type="button" className={styles.create} onClick={() => handleAction(onCreateEvent)}>
           <Plus size={16} aria-hidden="true" />
           Criar novo evento
-        </Link>
+        </button>
+      )}
+
+      {canEdit && (
+        <button type="button" className={styles.create} onClick={() => handleAction(onEditEvent)}>
+          <PenLine size={16} aria-hidden="true" />
+          Editar evento atual
+        </button>
       )}
     </ModalNext>
   );
