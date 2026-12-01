@@ -32,6 +32,35 @@ describe("ModalNext", () => {
     expect(container).not.toContainElement(getDialog());
   });
 
+  it("mostra o ícone e o subtítulo no cabeçalho quando informados", () => {
+    render(
+      <ModalNext
+        open
+        onClose={vi.fn()}
+        title="Alterar senha"
+        subtitle="marcos@gmail.com · Última alteração em 15/08/2026"
+        icon={<svg data-testid="icone" />}
+      >
+        conteúdo
+      </ModalNext>,
+    );
+
+    expect(screen.getByRole("dialog", { name: "Alterar senha" })).toBeInTheDocument();
+    expect(screen.getByTestId("icone")).toBeInTheDocument();
+    expect(screen.getByText("marcos@gmail.com · Última alteração em 15/08/2026")).toBeInTheDocument();
+  });
+
+  it("mantém o cabeçalho só com o título quando não há ícone nem subtítulo", () => {
+    render(
+      <ModalNext open onClose={vi.fn()} title="Trocar evento">
+        conteúdo
+      </ModalNext>,
+    );
+
+    const title = screen.getByRole("heading", { level: 2, name: "Trocar evento" });
+    expect(title.parentElement?.tagName).toBe("HEADER");
+  });
+
   it("fecha pelo botão Fechar", () => {
     const onClose = vi.fn();
     render(

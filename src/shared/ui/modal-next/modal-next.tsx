@@ -46,6 +46,10 @@ type ModalNextProps = Readonly<{
   open: boolean;
   onClose: () => void;
   title: string;
+  /** Linha de apoio abaixo do titulo, com reticencias quando nao cabe. */
+  subtitle?: string;
+  /** Icone do cabecalho, ao lado do titulo, numa peca de 44x44px. */
+  icon?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
   variant?: ModalNextVariant;
@@ -66,6 +70,8 @@ export function ModalNext({
   open,
   onClose,
   title,
+  subtitle,
+  icon,
   children,
   footer,
   variant = "sheet",
@@ -153,6 +159,13 @@ export function ModalNext({
   if (!open || !isClient) return null;
 
   const isSheet = variant === "sheet";
+  // Sem icone nem subtitulo o cabecalho e so o titulo, como sempre foi.
+  const hasHeading = Boolean(icon) || Boolean(subtitle);
+  const titleElement = (
+    <h2 id={titleId} className={styles.title}>
+      {title}
+    </h2>
+  );
 
   return createPortal(
     <div className={styles.root} data-variant={variant}>
@@ -173,9 +186,20 @@ export function ModalNext({
         )}
 
         <header className={styles.header}>
-          <h2 id={titleId} className={styles.title}>
-            {title}
-          </h2>
+          {!hasHeading && titleElement}
+          {hasHeading && (
+            <div className={styles.heading}>
+              {icon && (
+                <span className={styles.icon} aria-hidden="true">
+                  {icon}
+                </span>
+              )}
+              <div className={styles.headingText}>
+                {titleElement}
+                {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+              </div>
+            </div>
+          )}
           <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Fechar">
             <X size={18} aria-hidden="true" />
           </button>
