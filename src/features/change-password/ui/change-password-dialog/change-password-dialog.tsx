@@ -7,7 +7,7 @@ import { ChevronLeft, Lock, ShieldCheck } from "lucide-react";
 
 import { useQuery } from "@/shared/api";
 import { useAuth } from "@/shared/auth";
-import { isPasswordCompliant, useServerError } from "@/shared/lib";
+import { formatInstantDate, isPasswordCompliant, useServerError } from "@/shared/lib";
 import { Button } from "@/shared/ui/button";
 import { ModalNext } from "@/shared/ui/modal-next";
 import { Spinner } from "@/shared/ui/spinner";
@@ -16,7 +16,7 @@ import { useToast } from "@/shared/ui/toast";
 import { passwordChangeContextOptions } from "../../api/password-change-context";
 import { requestAccountPasswordResetAction } from "../../api/request-account-password-reset-action";
 import { voluntaryChangePasswordAction } from "../../api/voluntary-change-password-action";
-import { describeWrongCurrentPassword, formatInstantDate } from "../../lib/password-change-format";
+import { describeWrongCurrentPassword } from "../../lib/password-change-format";
 import { createPasswordLock, isPasswordLockExpired, useActiveLock, type PasswordLock } from "../../lib/use-active-lock";
 import {
   voluntaryChangePasswordSchema,
@@ -30,6 +30,13 @@ import { ResetLinkSentStep } from "../reset-link-sent-step";
 import styles from "./change-password-dialog.module.css";
 
 type Step = "form" | "forgot" | "sent" | "done";
+
+/** A etapa e, na final, o resultado da troca: `done` nao existe sem `outcome`. */
+type Stage =
+  | { step: "form" }
+  | { step: "forgot" }
+  | { step: "sent" }
+  | { step: "done"; outcome: PasswordChangeOutcome };
 
 const STEP_TITLES: Record<Step, string> = {
   form: "Alterar senha",
@@ -58,8 +65,8 @@ export function ChangePasswordDialog({ onClose, returnFocusRef }: ChangePassword
   const toast = useToast();
   const formId = useId();
   const [now] = useState(() => new Date());
-  const [step, setStep] = useState<Step>("form");
-  const [outcome, setOutcome] = useState<PasswordChangeOutcome | null>(null);
+  const [stage, setStage] = useState<Stage>({ step: "form" });
+  const { step } = stage;
   // Cada resposta de bloqueio e um objeto novo, mesmo com o mesmo prazo: ver `useActiveLock`.
   const [lockFromServer, setLockFromServer] = useState<PasswordLock | null>(null);
   const [shakeField, setShakeField] = useState<ShakeField | null>(null);
@@ -132,12 +139,12 @@ export function ChangePasswordDialog({ onClose, returnFocusRef }: ChangePassword
 
   function goBackToForm() {
     resetError.clearServerError();
-    setStep("form");
+    setStage({ step: "form" });
   }
 
   function goToForgot() {
     resetError.clearServerError();
-    setStep("forgot");
+    setStage({ step: "forgot" });
   }
 
   function shakeFirstInvalid(errors: Partial<Record<ShakeField, unknown>>) {
@@ -152,12 +159,14 @@ export function ChangePasswordDialog({ onClose, returnFocusRef }: ChangePassword
     const result = await voluntaryChangePasswordAction({ ...values, revokeOtherSessions });
 
     if (result.ok) {
-      setOutcome({
-        requestedRevoke: revokeOtherSessions || hasNoOtherSessions,
-        revokedSessionsCount: result.revokedSessionsCount,
-        changedAt: result.changedAt,
+      setStage({
+        step: "done",
+        outcome: {
+          requestedRevoke: revokeOtherSessions || hasNoOtherSessions,
+          revokedSessionsCount: result.revokedSessionsCount,
+          changedAt: result.changedAt,
+        },
       });
-      setStep("done");
       toast.success("Senha alterada");
       return;
     }
@@ -227,7 +236,7 @@ export function ChangePasswordDialog({ onClose, returnFocusRef }: ChangePassword
   }
 
   async function handleSendLink() {
-    if (await sendResetLink()) setStep("sent");
+    if (await sendResetLink()) setStage({ step: "sent" });
   }
 
   async function handleResendLink(): Promise<boolean> {
@@ -317,7 +326,7 @@ export function ChangePasswordDialog({ onClose, returnFocusRef }: ChangePassword
             onResend={handleResendLink}
           />
         )}
-        {isDoneStep && outcome && <PasswordChangedStep email={user.email} outcome={outcome} now={now} />}
+        {stage.step === "done" && <PasswordChangedStep email={user.email} outcome={stage.outcome} now={now} />}
       </div>
     </ModalNext>
   );
