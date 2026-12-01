@@ -160,13 +160,3 @@
     left: 1.5rem;
   }
 }
-
-.soon {
-  flex-shrink: 0;
-  padding: 2px var(--suoac-space-2);
-  border-radius: var(--suoac-radius-pill);
-  background: var(--suoac-color-surface-muted);
-  color: var(--suoac-color-text-secondary);
-  font-size: var(--suoac-font-size-caption);
-  font-weight: var(--suoac-font-weight-medium);
-}

@@ -103,6 +103,41 @@
   color: var(--suoac-color-text-primary);
 }
 
+/* Cabecalho com icone e/ou subtitulo: o texto cede a largura ao botao de fechar. */
+.heading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--suoac-space-3);
+  min-width: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-primary-light);
+  color: var(--suoac-color-primary);
+}
+
+.headingText {
+  min-width: 0;
+}
+
+.subtitle {
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: var(--suoac-font-size-small);
+  line-height: var(--suoac-line-height-tight);
+  color: var(--suoac-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .closeButton {
   display: inline-flex;
   flex-shrink: 0;

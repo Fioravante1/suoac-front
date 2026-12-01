@@ -4,6 +4,7 @@ export const endpoints = {
     logout: "/auth/logout",
     refresh: "/auth/refresh",
     changePassword: "/auth/change-password",
+    passwordChangeContext: "/auth/password-change-context",
     passwordResetRequests: "/auth/password-reset-requests",
     passwordResetVerifications: "/auth/password-reset-verifications",
     passwordResets: "/auth/password-resets",

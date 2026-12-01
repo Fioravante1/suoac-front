@@ -1,5 +1,9 @@
 export const queryKeys = {
   all: ["suoac"] as const,
+  auth: {
+    // O contexto e da sessao de quem pede; o id na chave impede que outra conta, no mesmo navegador, leia o da anterior.
+    passwordChangeContext: (userId: string) => ["suoac", "auth", "password-change-context", userId] as const,
+  },
   circuits: {
     summary: (circuitId: string) => ["suoac", "circuits", "summary", circuitId] as const,
     all: ["suoac", "circuits"] as const,

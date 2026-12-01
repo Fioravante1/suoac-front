@@ -14,6 +14,7 @@ export {
   toDateStringInTimeZone,
   getTodayDateString,
 } from "./date";
+export { BRAZIL_TIME_ZONE, formatElapsedTime, formatInstantDate, formatInstantTime } from "./date";
 export {
   DEADLINE_URGENCIES,
   getDeadlineUrgency,

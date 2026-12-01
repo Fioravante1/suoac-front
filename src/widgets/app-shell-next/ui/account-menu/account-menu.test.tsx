@@ -9,6 +9,16 @@ vi.mock("@/shared/auth", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/auth")>()),
   useAuth: mocks.useAuth,
 }));
+vi.mock("@/features/change-password", () => ({
+  ChangePasswordModal: ({ open, onClose }: { open: boolean; onClose: () => void }) =>
+    open ? (
+      <div role="dialog" aria-label="Alterar senha">
+        <button type="button" onClick={onClose}>
+          Fechar modal
+        </button>
+      </div>
+    ) : null,
+}));
 vi.mock("../../model", () => ({ useSignOut: mocks.useSignOut }));
 vi.mock("../account-circuit", () => ({
   AccountCircuit: ({ circuitId }: { circuitId: string }) => <div>Circuito de {circuitId}</div>,
@@ -85,21 +95,45 @@ describe("AccountMenu", () => {
     expect(within(openMenu()).getByText(label)).toBeInTheDocument();
   });
 
-  it.each(["Meu perfil", "Alterar senha"])("mostra %s desabilitado, avisando que chega em breve", (item) => {
+  it("mostra Meu perfil desabilitado, avisando que chega em breve", () => {
     mockSession(coordinator);
     render(<AccountMenu />);
 
-    const action = within(openMenu()).getByRole("button", { name: new RegExp(item) });
+    const action = within(openMenu()).getByRole("button", { name: /Meu perfil/ });
 
     expect(action).toHaveAttribute("aria-disabled", "true");
     expect(action).toHaveTextContent("Em breve");
   });
 
-  it("não leva à troca de senha do primeiro acesso, que a guarda de rota recusa", () => {
+  it("deixa Alterar senha habilitado, sem aviso de em breve", () => {
     mockSession(coordinator);
     render(<AccountMenu />);
 
-    expect(within(openMenu()).queryByRole("link", { name: /Alterar senha/ })).not.toBeInTheDocument();
+    const action = within(openMenu()).getByRole("button", { name: /Alterar senha/ });
+
+    expect(action).not.toHaveAttribute("aria-disabled");
+    expect(action).not.toHaveTextContent("Em breve");
+  });
+
+  it("Alterar senha fecha o menu e abre o modal de troca, sem navegar para a troca do primeiro acesso", () => {
+    mockSession(coordinator);
+    render(<AccountMenu />);
+
+    fireEvent.click(within(openMenu()).getByRole("button", { name: /Alterar senha/ }));
+
+    expect(screen.queryByRole("group", { name: "Conta" })).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Alterar senha" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Alterar senha/ })).not.toBeInTheDocument();
+  });
+
+  it("fechar o modal de troca o tira da tela", () => {
+    mockSession(coordinator);
+    render(<AccountMenu />);
+    fireEvent.click(within(openMenu()).getByRole("button", { name: /Alterar senha/ }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Fechar modal" }));
+
+    expect(screen.queryByRole("dialog", { name: "Alterar senha" })).not.toBeInTheDocument();
   });
 
   it("Esc fecha o menu e devolve o foco ao avatar", () => {

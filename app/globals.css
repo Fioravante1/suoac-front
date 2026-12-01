@@ -483,6 +483,37 @@
 }
 
 /*
+ * Modal de alterar senha (SUC-125). O balanco e o do campo de senha que a API recusou, mais curto
+ * que o `suoac-shake` do formulario inteiro; o pop e o do icone das etapas "e-mail enviado" e
+ * "senha alterada". Os dois seguem as duracoes `--suoac-motion-*`, que caem a 1ms sob
+ * `prefers-reduced-motion`: o icone aparece no estado final e o campo nao balanca.
+ */
+@keyframes suoac-pw-shake {
+  15%,
+  55% {
+    transform: translateX(-5px);
+  }
+  35%,
+  75% {
+    transform: translateX(5px);
+  }
+  90% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes suoac-pw-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/*
  * Nomes dos keyframes acima, expostos como token.
  *
  * Existem por uma limitacao concreta: CSS Modules escopam *nomes de animacao*,
@@ -522,6 +553,8 @@
   --suoac-animation-draw: suoac-draw;
   --suoac-animation-shake: suoac-shake;
   --suoac-animation-spin: suoac-spin;
+  --suoac-animation-pw-shake: suoac-pw-shake;
+  --suoac-animation-pw-pop: suoac-pw-pop;
 }
 
 /*

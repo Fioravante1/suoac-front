@@ -38,6 +38,16 @@ vi.mock("../../model", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../model")>()),
   useSignOut: () => ({ signOut: mocks.signOut, isSigningOut: mocks.isSigningOut }),
 }));
+vi.mock("@/features/change-password", () => ({
+  ChangePasswordModal: ({ open, onClose }: { open: boolean; onClose: () => void }) =>
+    open ? (
+      <div role="dialog" aria-label="Alterar senha">
+        <button type="button" onClick={onClose}>
+          Fechar modal
+        </button>
+      </div>
+    ) : null,
+}));
 vi.mock("../account-circuit", () => ({ AccountCircuit: () => <span>Circuito SP-17</span> }));
 
 const coordinator: SessionUser = {
@@ -134,14 +144,23 @@ describe("MoreScreen", () => {
     expect(mocks.toggleTheme).toHaveBeenCalledOnce();
   });
 
-  it("deixa Alterar senha como Em breve, desabilitado, até o SUC-125", () => {
+  it("deixa Alterar senha habilitado, sem aviso de em breve", () => {
     render(<MoreScreen />);
     const button = screen.getByRole("button", { name: /Alterar senha/ });
 
-    fireEvent.click(button);
+    expect(button).not.toHaveAttribute("aria-disabled");
+    expect(button).not.toHaveTextContent("Em breve");
+  });
 
-    expect(button).toHaveAttribute("aria-disabled", "true");
-    expect(button).toHaveTextContent("Em breve");
+  it("abre o modal de troca de senha ao tocar em Alterar senha e o fecha de volta", () => {
+    render(<MoreScreen />);
+    expect(screen.queryByRole("dialog", { name: "Alterar senha" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Alterar senha/ }));
+    expect(screen.getByRole("dialog", { name: "Alterar senha" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Fechar modal" }));
+    expect(screen.queryByRole("dialog", { name: "Alterar senha" })).not.toBeInTheDocument();
   });
 
   it("sai da conta pelo Sair", () => {

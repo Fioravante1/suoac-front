@@ -7,6 +7,7 @@ import { createSession, toSessionLifetime } from "@/shared/auth/session";
 import { SESSION_EXPIRED_MESSAGE } from "@/shared/auth";
 import { routes } from "@/shared/config";
 
+import { formatInstantTime } from "@/shared/lib/date";
 import { changePasswordSchema } from "../model/change-password-schema";
 import type { ChangePasswordResponseDto } from "./change-password.dto";
 
@@ -16,7 +17,20 @@ export interface ChangePasswordState {
   field?: "currentPassword" | "newPassword";
 }
 
+const TOO_MANY_REQUESTS_ERROR = "Muitas requisições em pouco tempo. Tente novamente em instantes.";
 const GENERIC_ERROR = "Não foi possível alterar a senha. Tente novamente.";
+
+/**
+ * Bloqueio por 5 senhas atuais erradas em 15 minutos (`PASSWORD_CHANGE_LOCKED`): diz ate quando.
+ * Qualquer outro `429` e do limitador de requisicoes, sem prazo a informar.
+ */
+function mapTooManyRequests(body: HttpError["body"]): ChangePasswordState {
+  if (body?.code !== "PASSWORD_CHANGE_LOCKED" || typeof body.lockedUntil !== "string") {
+    return { error: TOO_MANY_REQUESTS_ERROR };
+  }
+
+  return { error: `Muitas tentativas incorretas. Tente de novo às ${formatInstantTime(body.lockedUntil)}.` };
+}
 
 /** Mapeia a falha do backend para o estado do formulário usando early returns. */
 function mapChangePasswordError(error: unknown): ChangePasswordState {
@@ -32,6 +46,10 @@ function mapChangePasswordError(error: unknown): ChangePasswordState {
   // "Credenciais invalidas" = sessão/usuário inválido (não senha atual): força relogin.
   if (error.status === 401 && error.message.toLowerCase().includes("credenciais")) {
     return { error: SESSION_EXPIRED_MESSAGE };
+  }
+
+  if (error.status === 429) {
+    return mapTooManyRequests(error.body);
   }
 
   if (error.status === 401) {
