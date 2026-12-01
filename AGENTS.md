@@ -79,7 +79,7 @@ o que vale igual no backend e no frontend. **Nao edite esses arquivos aqui** —
 | `postura-do-agente.md`                 | sempre — decisoes sao do usuario, o card vai ate o fim e verificacao obrigatoria              |
 | `jira.md`                              | sempre — rastreamento obrigatorio de cards no projeto `SUC`                                   |
 | `branches-e-prs.md`                    | sempre — nome de branch, template de PR e quando commitar (pedido explícito ou fluxo do card) |
-| `fluxo-de-implementacao.md`            | sempre — "implementa o card": implementador (Sonnet), revisor (Opus), correção e PR aberto     |
+| `fluxo-de-implementacao.md`            | sempre — "implementa o card": implementador (Sonnet), revisor (Opus), correção e PR aberto    |
 | `commits.md`                           | sempre — Conventional Commits em portugues, organizacao por significado, sem trailer de IA    |
 | `idioma-do-codigo.md`                  | `**/*.{ts,tsx}`, `**/*.{js,mjs,cjs}` — identificadores em ingles, textos humanos em portugues |
 | `aninhamento-e-ternarios.md`           | `**/*.{ts,tsx}` — early returns obrigatorios, proibido `if` ou ternario aninhado              |
