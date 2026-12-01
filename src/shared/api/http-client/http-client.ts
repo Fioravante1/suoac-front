@@ -8,7 +8,7 @@ export class HttpError extends Error {
   constructor(
     public readonly status: number,
     message: string,
-    /** Corpo JSON da resposta de erro, quando houver (`code`, `remainingAttempts`, `lockedUntil`...). */
+    /** Corpo JSON da resposta de erro, quando houver (`code`, `field`, `fields`, `remainingAttempts`, `lockedUntil`...). */
     public readonly body?: Record<string, unknown>,
   ) {
     super(message);
