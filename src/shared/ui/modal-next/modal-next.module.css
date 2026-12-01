@@ -68,6 +68,15 @@
   animation-name: var(--modal-next-enter, var(--suoac-animation-sheet-in));
 }
 
+/*
+ * Sem cabecalho, corpo e rodape (`chrome="none"`): o conteudo desenha o painel inteiro e,
+ * abaixo do desktop, rola por conta propria dentro da altura limitada do painel. No desktop
+ * o painel cresce com o conteudo e quem rola e o fundo.
+ */
+.chromeless {
+  min-height: 0;
+}
+
 /* Alca do sheet, nas medidas do desenho. Toque nela fecha, como no fundo. */
 .handle {
   display: flex;
