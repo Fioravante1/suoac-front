@@ -517,7 +517,15 @@ No SUOAC:
   proprios: congregacao e codigo no lugar do circuito, Pagamentos no lugar de Financeiro e, para o
   coordenador do arranjo de onibus na congregacao, Equipe no lugar de Mais (o avatar segue levando
   a tela Mais). O `FinalizeListToggle` finaliza ou reabre a propria lista pela feature
-  `finalize-congregation-list`; o assistente o ve desabilitado, com o motivo
+  `finalize-congregation-list`; o assistente o ve desabilitado, com o motivo.
+
+  O formulario de evento (SUC-112) e montado pelo `EventFormHost`, que mora no widget porque
+  `select-event` e `event-form-next` nao se importam. O host guarda o estado aberto/fechado,
+  entrega `openCreate` e `openEdit` pelo `EventFormActionsContext` (lido por `useEventFormActions`:
+  faixa, sheet do topo, "Criar evento" do estado vazio, "Editar evento" do rascunho e as pendencias
+  do checklist) e seleciona o evento criado. O seletor recebe as acoes por props
+  (`onCreateEvent`, `onEditEvent`) e repassa o gatilho para onde o foco volta ao fechar.
+
 - `event-overview`
 - `financial-summary`
 - `congregation-status-list`
@@ -610,11 +618,22 @@ Error boundaries (`error.tsx` e `global-error.tsx`) ficam em `/app` e sao Client
 | `enroll-passenger`            | feature | Inscricao em evento                       |
 | `select-event-days`           | feature | Escolha de dias e calculo de valor        |
 | `select-event`                | feature | Evento selecionado e seletor do shell     |
+| `event-form-next`             | feature | Formulario novo de evento (SUC-112)       |
 | `register-payment`            | feature | Pagamento total/parcial/isento            |
 | `finalize-congregation-list`  | feature | Fechamento da lista da congregacao        |
 | `export-event-passenger-list` | feature | Exportacao futura                         |
 | `check-in-passenger`          | feature | Pos-MVP                                   |
 | `start-bus-tracking-session`  | feature | Pos-MVP, dependente do servico Go         |
+
+`event-form-next` (SUC-112) e o formulario de criar e editar evento do shell novo: modal de 1040px
+no desktop, com a previa navy e o checklist "Pronto para publicar" a direita, e a previa abaixo do
+formulario no tablet e no celular. Nasce ao lado de `event/create-event` e `event/update-event`
+(v1) e nunca importa deles; as telas `/events` e `/events/[id]` seguem intactas ate o corte
+(SUC-114). O slice leva as proprias Server Actions (criar, atualizar, publicar, excluir e cancelar
+evento; adicionar, remover, atualizar e cancelar dia), o schema, as regras de bloqueio por status e
+papel e o mapeamento das recusas da API (`field`, `fields` e `code` do corpo do erro, lidos de
+`HttpError.body`) ao campo certo. Quem o abre e o widget `app-shell-next`, nao o `select-event`:
+as duas features nao se importam, entao a composicao sobe.
 
 ---
 
@@ -817,6 +836,9 @@ Componentes genericos:
 - EmptyState.
 - ErrorState.
 - Modal.
+- ModalNext (modal do painel novo: `sheet` e `wide`; com `chrome="none"` nao desenha cabecalho,
+  corpo nem rodape e o conteudo monta o painel inteiro, como o formulario de evento de duas
+  colunas do `v3`, sem perder portal, scrim, trava de rolagem, foco e `Esc`).
 - PageHeader.
 - Pagination.
 - Skeleton.
