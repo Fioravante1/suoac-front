@@ -8,6 +8,7 @@ import {
   canEnrollPassengers,
   canUpdateEventDayTimes,
   daysUntilEventDeadline,
+  formatEventCityState,
   isWithinReopenWindow,
   formatEventDeadline,
   getActiveEventDays,
@@ -370,5 +371,17 @@ describe("getActiveEventDays", () => {
 describe("formatEventDeadline", () => {
   it("escreve o prazo no dia dele em São Paulo, e não no dia seguinte do UTC", () => {
     expect(formatEventDeadline("2026-10-13T02:59:59.999Z")).toBe("12/10/2026");
+  });
+});
+
+describe("formatEventCityState", () => {
+  it.each([
+    ["cidade e UF", { city: "Campinas", state: "SP" }, ", ", "Campinas, SP"],
+    ["o separador pedido", { city: "Campinas", state: "SP" }, "/", "Campinas/SP"],
+    ["só a cidade", { city: "Campinas", state: null }, ", ", "Campinas"],
+    ["nada, no evento do formulário novo", { city: null, state: null }, ", ", ""],
+    ["nada, com texto em branco", { city: " ", state: "" }, ", ", ""],
+  ])("escreve %s", (_case, place, separator, expected) => {
+    expect(formatEventCityState(place, separator)).toBe(expected);
   });
 });

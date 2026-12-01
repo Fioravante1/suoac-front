@@ -44,6 +44,7 @@ import {
   canUpdateEventDayTimes,
   canUpdateEventStatus,
   isLastActiveDayInEvent,
+  formatEventCityState,
   formatEventDeadline,
   type Event,
   type EventDayInEvent,
@@ -328,12 +329,12 @@ export function EventDetailPage({ eventId }: EventDetailPageProps) {
                   },
                   {
                     label: "Endereço",
-                    value: event.address,
+                    value: event.address ?? "—",
                     icon: <MapPin size={20} aria-hidden="true" />,
                   },
                   {
                     label: "Cidade / UF",
-                    value: `${event.city} - ${event.state}`,
+                    value: formatEventCityState(event, " - ") || "—",
                     icon: <MapPin size={20} aria-hidden="true" />,
                   },
                 ]}

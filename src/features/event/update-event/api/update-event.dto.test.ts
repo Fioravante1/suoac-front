@@ -55,4 +55,34 @@ describe("mapUpdateEventFormToDto", () => {
   it("envia apenas observações para evento encerrado", () => {
     expect(mapUpdateEventFormToDto(values, eventIn(EVENT_STATUSES.CLOSED))).toEqual({ observations: "Observação" });
   });
+
+  it("não envia endereço, cidade nem UF vazios quando o evento já não tinha", () => {
+    const dto = mapUpdateEventFormToDto(
+      { ...values, address: "", city: " ", state: "" },
+      { ...eventIn(EVENT_STATUSES.DRAFT), address: null, city: null, state: null },
+    );
+
+    expect(dto).not.toHaveProperty("address");
+    expect(dto).not.toHaveProperty("city");
+    expect(dto).not.toHaveProperty("state");
+    expect(dto).toHaveProperty("venue", "Salão Central");
+  });
+
+  it("envia null para limpar o endereço, a cidade ou a UF que o evento tinha e ficaram vazios", () => {
+    const dto = mapUpdateEventFormToDto(
+      { ...values, address: "", city: "Campinas", state: " " },
+      { ...eventIn(EVENT_STATUSES.DRAFT), address: "Rua A, 1", city: "Campinas", state: "SP" },
+    );
+
+    expect(dto).toMatchObject({ address: null, city: "Campinas", state: null });
+  });
+
+  it("não limpa o que o status não deixa alterar", () => {
+    const dto = mapUpdateEventFormToDto(
+      { ...values, address: "", city: "", state: "" },
+      { ...eventIn(EVENT_STATUSES.CLOSED), address: "Rua A, 1", city: "Campinas", state: "SP" },
+    );
+
+    expect(dto).toEqual({ observations: "Observação" });
+  });
 });
