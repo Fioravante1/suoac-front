@@ -4,13 +4,19 @@ import { type AnimationEvent, type FormEventHandler, useId } from "react";
 import { type UseFormReturn, useWatch } from "react-hook-form";
 import { Check, LockKeyhole } from "lucide-react";
 
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH, pluralize, usePasswordTruncationNotice } from "@/shared/lib";
+import {
+  formatElapsedTime,
+  formatInstantTime,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  pluralize,
+  usePasswordTruncationNotice,
+} from "@/shared/lib";
 import { PasswordFieldNext } from "@/shared/ui/password-field-next";
 import { PasswordStrengthMeter } from "@/shared/ui/password-strength-meter";
 import { VisuallyHidden } from "@/shared/ui/visually-hidden";
 
 import type { PasswordChangeContext } from "../../api/password-change-context";
-import { formatClockTime, formatLastAccess } from "../../lib/password-change-format";
 import type { VoluntaryChangePasswordValues } from "../../model/voluntary-change-password-schema";
 
 import styles from "./password-change-form-step.module.css";
@@ -42,7 +48,7 @@ function describeOtherSessions(context: PasswordChangeContext, now: Date): strin
 
   if (!context.lastOtherSessionAt) return connected;
 
-  return `${connected} · último acesso ${formatLastAccess(context.lastOtherSessionAt, now)}`;
+  return `${connected} · último acesso ${formatElapsedTime(context.lastOtherSessionAt, now)}`;
 }
 
 /**
@@ -130,7 +136,7 @@ export function PasswordChangeFormStep({
           <LockKeyhole size={18} strokeWidth={1.9} aria-hidden="true" />
           <div className={styles.lockBody}>
             <p className={styles.lockText}>
-              Muitas tentativas incorretas. Tente de novo às {formatClockTime(lockedUntil)}.
+              Muitas tentativas incorretas. Tente de novo às {formatInstantTime(lockedUntil)}.
             </p>
             <button type="button" className={styles.lockAction} onClick={onForgotPassword}>
               Redefinir pelo e-mail

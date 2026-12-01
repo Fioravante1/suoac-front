@@ -7,7 +7,7 @@ import { createSession, toSessionLifetime } from "@/shared/auth/session";
 import { SESSION_EXPIRED_MESSAGE } from "@/shared/auth";
 import { routes } from "@/shared/config";
 
-import { formatClockTime } from "../lib/password-change-format";
+import { formatInstantTime } from "@/shared/lib/date";
 import { changePasswordSchema } from "../model/change-password-schema";
 import type { ChangePasswordResponseDto } from "./change-password.dto";
 
@@ -29,7 +29,7 @@ function mapTooManyRequests(body: HttpError["body"]): ChangePasswordState {
     return { error: TOO_MANY_REQUESTS_ERROR };
   }
 
-  return { error: `Muitas tentativas incorretas. Tente de novo às ${formatClockTime(body.lockedUntil)}.` };
+  return { error: `Muitas tentativas incorretas. Tente de novo às ${formatInstantTime(body.lockedUntil)}.` };
 }
 
 /** Mapeia a falha do backend para o estado do formulário usando early returns. */

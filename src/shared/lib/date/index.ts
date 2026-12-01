@@ -13,3 +13,4 @@ export {
   toDateStringInTimeZone,
   getTodayDateString,
 } from "./date-formatters";
+export { BRAZIL_TIME_ZONE, formatElapsedTime, formatInstantDate, formatInstantTime } from "./instant-formatters";

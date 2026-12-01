@@ -1,49 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  describeWrongCurrentPassword,
-  formatChangedAt,
-  formatClockTime,
-  formatCountdown,
-  formatInstantDate,
-  formatLastAccess,
-} from "./password-change-format";
+import { describeWrongCurrentPassword, formatChangedAt, formatCountdown } from "./password-change-format";
 
-// 15:00 em Sao Paulo (UTC-3).
+// 15:00 em Sao Paulo (UTC-3). Sempre instantes com `Z`: o resultado nao pode depender do fuso da maquina.
 const now = new Date("2026-11-30T18:00:00.000Z");
-
-function before(ms: number): string {
-  return new Date(now.getTime() - ms).toISOString();
-}
-
-const MINUTE = 60_000;
-const HOUR = 60 * MINUTE;
-const DAY = 24 * HOUR;
-
-describe("formatLastAccess", () => {
-  it.each([
-    [10_000, "agora"],
-    [5 * MINUTE, "há 5 minutos"],
-    [3 * HOUR, "há 3 horas"],
-    [DAY, "ontem"],
-    [2 * DAY, "anteontem"],
-    [10 * DAY, "há 10 dias"],
-    [65 * DAY, "há 2 meses"],
-    [800 * DAY, "há 2 anos"],
-  ])("escolhe a unidade para %i ms atrás", (elapsed, expected) => {
-    expect(formatLastAccess(before(elapsed), now)).toBe(expected);
-  });
-
-  it("não aponta o futuro quando o relógio do aparelho está atrasado", () => {
-    expect(formatLastAccess(new Date(now.getTime() + HOUR).toISOString(), now)).toBe("agora");
-  });
-});
-
-describe("formatClockTime", () => {
-  it("escreve hora e minuto com dois dígitos", () => {
-    expect(formatClockTime("2026-11-30T12:05:00.000Z")).toBe("09:05");
-  });
-});
 
 describe("formatChangedAt", () => {
   it("diz Hoje quando a troca foi no mesmo dia", () => {
@@ -58,13 +18,6 @@ describe("formatChangedAt", () => {
 
   it("escreve a data completa quando foi em outro dia", () => {
     expect(formatChangedAt("2026-08-15T17:30:00.000Z", now)).toBe("15/08/2026, 14:30");
-  });
-});
-
-describe("formatInstantDate", () => {
-  it("lê o instante no fuso do Brasil, não em UTC", () => {
-    // 01:30 UTC de 16/08 ainda e noite de 15/08 em Sao Paulo.
-    expect(formatInstantDate("2026-08-16T01:30:00.000Z")).toBe("15/08/2026");
   });
 });
 
