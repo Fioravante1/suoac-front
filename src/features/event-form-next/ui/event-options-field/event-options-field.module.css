@@ -1,0 +1,6 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-lg);
+}

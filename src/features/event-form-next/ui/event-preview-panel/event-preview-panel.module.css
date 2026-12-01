@@ -1,0 +1,188 @@
+/* O painel é a identidade da marca e fica navy nos dois temas, como a faixa do evento. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-5);
+  padding: var(--suoac-space-6) var(--suoac-space-5);
+  background: var(--suoac-color-navy);
+  color: var(--suoac-color-text-inverse);
+}
+
+.overline {
+  color: var(--suoac-color-on-navy-text-muted);
+  font-size: var(--suoac-font-size-overline);
+  font-weight: var(--suoac-font-weight-medium);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-2);
+}
+
+.title {
+  font-size: var(--suoac-font-size-h2);
+  font-weight: var(--suoac-font-weight-semibold);
+  line-height: var(--suoac-line-height-tight);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.title[data-empty] {
+  color: var(--suoac-color-on-navy-text-faint);
+}
+
+.venue {
+  color: var(--suoac-color-on-navy-text-soft);
+  font-size: var(--suoac-font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--suoac-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 3.25rem;
+  height: 3.75rem;
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-on-navy-tile);
+}
+
+.weekday {
+  font-size: var(--suoac-font-size-overline-sm);
+  font-weight: var(--suoac-font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.day {
+  font-size: var(--suoac-font-size-h3);
+  font-weight: var(--suoac-font-weight-semibold);
+  line-height: 1.1;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--suoac-space-3);
+  margin: 0;
+  padding-top: var(--suoac-space-4);
+  border-top: 1px solid var(--suoac-color-on-navy-rule);
+}
+
+.summary div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-1);
+}
+
+.summary dt {
+  color: var(--suoac-color-on-navy-text-muted);
+  font-size: var(--suoac-font-size-caption);
+}
+
+.summary dd {
+  margin: 0;
+  font-size: var(--suoac-font-size-lead);
+  font-weight: var(--suoac-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-3);
+  margin-top: auto;
+  padding: var(--suoac-space-4);
+  border: 1px solid var(--suoac-color-on-navy-panel-border);
+  border-radius: var(--suoac-radius-lg);
+  background: var(--suoac-color-on-navy-panel);
+}
+
+.checklistHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--suoac-space-3);
+}
+
+.checklistTitle {
+  margin: 0;
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.count {
+  color: var(--suoac-color-brand-panel-highlight);
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-3);
+  color: var(--suoac-color-on-navy-text-muted);
+  font-size: var(--suoac-font-size-small);
+}
+
+.check[data-done] {
+  color: var(--suoac-color-text-inverse);
+}
+
+.mark {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--suoac-color-on-navy-marker);
+  color: var(--suoac-color-navy);
+}
+
+.check[data-done] .mark {
+  background: var(--suoac-color-brand-panel-highlight);
+  box-shadow: none;
+}
+
+.checkLabel {
+  flex: 1;
+  min-width: 0;
+}
+
+.soon {
+  flex-shrink: 0;
+  padding: 0 var(--suoac-space-2);
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-on-navy-tint);
+  font-size: var(--suoac-font-size-caption);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+@media (min-width: 80rem) {
+  .root {
+    padding: var(--suoac-space-8) 1.75rem;
+  }
+}
