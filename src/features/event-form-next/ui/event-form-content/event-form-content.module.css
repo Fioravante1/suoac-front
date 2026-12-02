@@ -1,0 +1,243 @@
+/* Modal de 1040px do `v3`; abaixo do desktop, o `wide` do `ModalNext` (tablet 620px, celular tela cheia). */
+.modal {
+  --modal-next-width: 65rem;
+}
+
+/*
+ * Celular e tablet: uma coluna que rola por conta propria dentro do painel de altura limitada,
+ * com a previa abaixo do formulario e as acoes numa barra fixa no pe.
+ */
+.layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "main"
+    "preview"
+    "actions";
+  grid-template-rows: auto auto 1fr;
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.main {
+  display: flex;
+  grid-area: main;
+  flex-direction: column;
+  gap: var(--suoac-space-5);
+  min-width: 0;
+  padding: var(--suoac-space-5);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--suoac-space-3);
+}
+
+.headings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-1);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: var(--suoac-color-text-primary);
+  font-size: var(--suoac-font-size-h3);
+  font-weight: var(--suoac-font-weight-semibold);
+  line-height: var(--suoac-line-height-heading);
+  letter-spacing: -0.015em;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.close {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--suoac-button-height-sm);
+  height: var(--suoac-button-height-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-surface-muted);
+  color: var(--suoac-color-text-secondary);
+  cursor: pointer;
+  transition: color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
+}
+
+.close:hover {
+  color: var(--suoac-color-text-primary);
+}
+
+.close:focus-visible {
+  outline: none;
+  box-shadow: var(--suoac-shadow-focus-ring);
+}
+
+.banner {
+  padding: var(--suoac-space-3) var(--suoac-space-4);
+  border: 1px solid var(--suoac-color-critical);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-critical-soft);
+  color: var(--suoac-color-critical-dark);
+  font-size: var(--suoac-font-size-small);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pair,
+.money {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--suoac-space-3);
+}
+
+.textareaField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-2);
+}
+
+.textareaLabel {
+  color: var(--suoac-color-text-primary);
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 4.5rem;
+  padding: var(--suoac-space-3) 0.875rem;
+  border: 1.5px solid var(--suoac-color-border-strong);
+  border-radius: var(--suoac-radius-control);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+  font-family: inherit;
+  /* 16px: abaixo disso o iOS da zoom ao focar. */
+  font-size: var(--suoac-font-size-body);
+  resize: vertical;
+  transition:
+    border-color var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard),
+    box-shadow var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard);
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: var(--suoac-color-primary);
+  box-shadow: var(--suoac-shadow-focus-ring);
+}
+
+.textarea[aria-invalid="true"] {
+  border-color: var(--suoac-color-critical);
+}
+
+.textarea:disabled {
+  border-color: transparent;
+  background: var(--suoac-color-surface-muted);
+  cursor: not-allowed;
+}
+
+.fieldError {
+  color: var(--suoac-color-critical);
+  font-size: var(--suoac-font-size-caption);
+}
+
+.preview {
+  grid-area: preview;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.preview > * {
+  flex: 1;
+}
+
+/* Barra fixa no pe do celular e do tablet: as acoes seguem a vista enquanto o formulario rola. */
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  grid-area: actions;
+  align-self: end;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-3) var(--suoac-space-5);
+  padding-bottom: max(var(--suoac-space-3), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--suoac-color-border);
+  background: var(--suoac-color-surface);
+}
+
+.actions > * {
+  flex: 1;
+}
+
+@media (min-width: 47.5rem) {
+  .main {
+    padding: var(--suoac-space-6);
+  }
+
+  .pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .money {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .actions {
+    justify-content: flex-end;
+    padding: var(--suoac-space-3) var(--suoac-space-6);
+  }
+
+  .actions > * {
+    flex: 0 0 auto;
+  }
+}
+
+/* Desktop: a grade de duas colunas do `v3`, com a previa navy na altura inteira a direita. */
+@media (min-width: 80rem) {
+  .layout {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) 26.25rem;
+    grid-template-areas:
+      "main preview"
+      "actions preview";
+    grid-template-rows: 1fr auto;
+    overflow-y: visible;
+  }
+
+  .main {
+    gap: var(--suoac-space-5);
+    padding: 1.875rem 2rem 0;
+  }
+
+  .title {
+    font-size: var(--suoac-font-size-h2);
+  }
+
+  .actions {
+    position: static;
+    padding: var(--suoac-space-5) 2rem 1.625rem;
+    border-top: 0;
+    background: transparent;
+  }
+}

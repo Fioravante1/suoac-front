@@ -69,6 +69,65 @@
   --suoac-color-brand-panel-critical-ring: rgb(240 114 114 / 0.35);
   --suoac-color-brand-panel-text-secondary: rgb(255 255 255 / 0.6);
 
+  /*
+   * Controles sobre o navy do painel — faixa do evento no desktop e topo do celular
+   * (`SUOAC Dashboard v3.dc.html`). Branco translucido sobre navy nos dois temas, como
+   * o painel de apresentacao acima: o navy do tema escuro so escurece o fundo.
+   */
+  /* #f58a8a, nao #f07272: o selo Cancelado precisa de 4,5:1 sobre o fundo translucido (4,86:1). */
+  --suoac-color-on-navy-status-cancelled: #f58a8a;
+  --suoac-color-on-navy-status-cancelled-soft: rgb(240 114 114 / 0.18);
+  --suoac-color-on-navy-status-draft-dot: #9aa8a3;
+  --suoac-color-on-navy-status-draft-text: rgb(255 255 255 / 0.8);
+  --suoac-color-on-navy-control: rgb(255 255 255 / 0.06);
+  --suoac-color-on-navy-control-hover: rgb(255 255 255 / 0.12);
+  --suoac-color-on-navy-control-active: rgb(255 255 255 / 0.14);
+  --suoac-color-on-navy-border: rgb(255 255 255 / 0.14);
+  --suoac-color-on-navy-text-muted: rgb(255 255 255 / 0.6);
+  /* Ponto de status neutro (rascunho, nenhum evento ativo) sobre o navy. */
+  --suoac-color-on-navy-status-neutral: rgb(255 255 255 / 0.4);
+  /* Linha de apoio da marca na faixa ("Circuito SP-17"). */
+  --suoac-color-on-navy-text-soft: rgb(255 255 255 / 0.66);
+  /* Divisor vertical entre a marca e o seletor de evento. */
+  --suoac-color-on-navy-divider: rgb(255 255 255 / 0.15);
+  /* Hover dos botoes de icone e do avatar, mais leve que o dos controles com borda. */
+  --suoac-color-on-navy-icon-hover: rgb(255 255 255 / 0.1);
+  /* Avatar do usuario na faixa: verde claro com texto verde escuro, igual nos dois temas. */
+  --suoac-color-on-navy-avatar: #e6f4ef;
+  --suoac-color-on-navy-avatar-text: #174e40;
+  /*
+   * Resumo do evento sobre o navy (SUC-108): pilula de status, chips, blocos de data, linha
+   * de etapas e abas. Os tons de status sao os do `v3` sobre navy, iguais nos dois temas, e
+   * nao os de `--suoac-color-event-*`, feitos para fundo claro.
+   */
+  --suoac-color-on-navy-chip: rgb(255 255 255 / 0.07);
+  --suoac-color-on-navy-tile: rgb(255 255 255 / 0.08);
+  /* Contador das abas, botao "Ver inscritos" e pilula de status neutra. */
+  --suoac-color-on-navy-tint: rgb(255 255 255 / 0.1);
+  /* Divisoria das abas e do bloco de datas, mais leve que `on-navy-divider`. */
+  --suoac-color-on-navy-rule: rgb(255 255 255 / 0.1);
+  --suoac-color-on-navy-panel: rgb(255 255 255 / 0.05);
+  --suoac-color-on-navy-panel-border: rgb(255 255 255 / 0.08);
+  /* Trilho da linha de etapas e aro das etapas por vir. */
+  --suoac-color-on-navy-track: rgb(255 255 255 / 0.14);
+  --suoac-color-on-navy-marker: rgb(255 255 255 / 0.28);
+  /* Contorno dos botoes secundarios do resumo, como Encerrar inscricoes. */
+  --suoac-color-on-navy-outline: rgb(255 255 255 / 0.22);
+  --suoac-color-on-navy-text-emphasis: rgb(255 255 255 / 0.88);
+  --suoac-color-on-navy-text-quiet: rgb(255 255 255 / 0.75);
+  --suoac-color-on-navy-text-faint: rgb(255 255 255 / 0.55);
+  --suoac-color-on-navy-status-open: #4fb393;
+  --suoac-color-on-navy-status-open-text: #7fcfb4;
+  --suoac-color-on-navy-status-open-soft: rgb(79 179 147 / 0.16);
+  --suoac-color-on-navy-status-open-pulse: rgb(79 179 147 / 0.55);
+  --suoac-color-on-navy-status-closed: #f2c14b;
+  --suoac-color-on-navy-status-closed-soft: rgb(242 193 75 / 0.16);
+  --suoac-color-on-navy-status-finished: #82a9ff;
+  /* Acao principal sobre o navy, como Cadastrar passageiro: verde claro, branco no hover. */
+  --suoac-color-on-navy-action: #e6f4ef;
+  --suoac-color-on-navy-action-text: #174e40;
+  --suoac-color-on-navy-action-hover: #ffffff;
+
   /* Semantic backgrounds */
   --suoac-color-info-soft: #e8f0ff;
   --suoac-color-success-soft: #e7f6ee;
@@ -96,6 +155,8 @@
   --suoac-font-size-label: 0.8125rem;
   --suoac-font-size-small: 0.875rem;
   --suoac-font-size-body: 1rem;
+  /* 15px: itens de lista das sheets do painel no celular. */
+  --suoac-font-size-item: 0.9375rem;
   /* 17px: paragrafo de destaque, um degrau acima do corpo. */
   --suoac-font-size-lead: 1.0625rem;
   --suoac-font-size-h3: 1.25rem;
@@ -103,6 +164,14 @@
   --suoac-font-size-h1: 2rem;
   /* 40px: titulos de abertura, maiores que o H1 de dentro do app. */
   --suoac-font-size-display: 2.5rem;
+  /* 10px e 11px: dia da semana nos blocos de data do resumo do evento (celular e desktop). */
+  --suoac-font-size-overline-sm: 0.625rem;
+  --suoac-font-size-overline: 0.6875rem;
+  /* 19px e 22px: numero do dia nos blocos de data do resumo do evento (celular e desktop). */
+  --suoac-font-size-day-tile-sm: 1.1875rem;
+  --suoac-font-size-day-tile: 1.375rem;
+  /* 36px: titulo do resumo do evento no desktop. */
+  --suoac-font-size-event-title: 2.25rem;
   --suoac-line-height-tight: 1.2;
   --suoac-line-height-heading: 1.25;
   --suoac-line-height-body: 1.5;
@@ -126,12 +195,22 @@
   /* 6px: caixas de selecao. */
   --suoac-radius-xs: 0.375rem;
   --suoac-radius-sm: 0.5rem;
+  /* 10px: itens dos menus suspensos do painel. */
+  --suoac-radius-item: 0.625rem;
   --suoac-radius-md: 0.75rem;
   --suoac-radius-lg: 1rem;
   --suoac-radius-xl: 1.25rem;
   --suoac-radius-pill: 999px;
   /* 14px: campos e botoes altos do redesign, entre o md e o lg da escala. */
   --suoac-radius-control: 0.875rem;
+  /* 22px: modais do painel no desktop. */
+  --suoac-radius-modal: 1.375rem;
+  /* 24px: sheets e modais do painel no celular e no tablet. */
+  --suoac-radius-sheet: 1.5rem;
+  /* 9px: marca do SUOAC na faixa do evento. */
+  --suoac-radius-brand-mark: 0.5625rem;
+  /* 18px: menu da conta, aberto pelo avatar da faixa do evento. */
+  --suoac-radius-account-menu: 1.125rem;
 
   /* Shadows */
   --suoac-shadow-xs: 0 1px 2px rgb(16 24 40 / 0.06);
@@ -141,8 +220,16 @@
   --suoac-shadow-dropdown: 0 24px 60px rgb(13 43 69 / 0.28);
   --suoac-shadow-menu: 0 18px 40px rgb(13 43 69 / 0.2);
   --suoac-shadow-modal: 0 40px 100px rgb(10 26 41 / 0.45);
+  /* Projetada para cima: o sheet nasce colado na borda inferior da tela. */
+  --suoac-shadow-sheet: 0 -10px 40px rgb(10 26 41 / 0.25);
+  /* Modal largo do tablet (cadastrar passageiro, busca). */
+  --suoac-shadow-modal-wide: 0 30px 80px rgb(10 26 41 / 0.35);
   --suoac-shadow-button-primary: 0 6px 16px rgb(31 110 90 / 0.25);
   --suoac-shadow-button-primary-strong: 0 10px 24px rgb(31 110 90 / 0.28);
+  /* Pilula de navegacao flutuante do tablet. */
+  --suoac-shadow-floating-nav: 0 12px 32px rgb(13 43 69 / 0.16);
+  /* Botao "+" central da navegacao do celular e do tablet. */
+  --suoac-shadow-fab: 0 10px 24px rgb(31 110 90 / 0.35);
   /*
    * Anel de foco dos campos. Nao tem par escuro porque nao precisa: a cor sai de
    * `--suoac-color-primary-light`, que ja muda de tema. Esta e a unica sombra
@@ -153,12 +240,16 @@
   /* Scrim & overlay */
   --suoac-color-scrim: rgb(16 24 40 / 0.45);
   --suoac-color-modal-scrim: rgb(10 26 41 / 0.55);
+  /* Mais leve que o do modal do desktop, e sem desfoque: o do painel no celular e no tablet. */
+  --suoac-color-sheet-scrim: rgb(10 26 41 / 0.45);
   --suoac-color-overlay: rgb(247 249 248 / 0.72);
   --suoac-overlay-blur: 4px;
 
   /* Elevation (z-index scale) */
   --suoac-z-dropdown: 50;
   --suoac-z-modal: 100;
+  /* Menu aberto de dentro de um modal: acima dele, abaixo do toast. */
+  --suoac-z-modal-dropdown: 110;
   --suoac-z-toast: 120;
   --suoac-z-overlay: 200;
 
@@ -166,6 +257,8 @@
   --suoac-layout-mobile-nav-height: 4.5rem;
   --suoac-layout-sidebar-width: 17rem;
   --suoac-layout-content-max-width: 75rem;
+  /* 440px: largura maxima do painel no celular, centralizado em telas um pouco maiores. */
+  --suoac-layout-compact-max-width: 27.5rem;
 
   /*
    * Larguras de corte do web responsivo (SUC-83), do handoff: celular abaixo de
@@ -173,12 +266,20 @@
    * dividido de desktop e tablet paisagem. Acima de 1200px o espacamento do
    * desktop volta ao tamanho cheio.
    *
+   * O painel (area logada, Fatia 2) corta em outro lugar: usa o layout de tablet
+   * ate 1279px e o de desktop a partir de 1280px. Decisao do usuario em
+   * 28/10/2026 (SUC-6). O README do handoff diz 1100px, mas o desktop do
+   * `SUOAC Dashboard v3.dc.html` aplica `min-width: 1280px`, e cortar antes criaria
+   * rolagem horizontal entre 1100 e 1279px. Consequencia assumida: o tablet em
+   * paisagem (1180px) fica com o layout de tablet.
+   *
    * `@media` nao le `var()`: os CSS Modules escrevem estes mesmos valores, em
    * `min-width`, e `breakpoints.test.ts` falha se algum se afastar daqui.
    */
   --suoac-breakpoint-tablet: 47.5rem;
   --suoac-breakpoint-desktop: 64rem;
   --suoac-breakpoint-desktop-wide: 75rem;
+  --suoac-breakpoint-panel-desktop: 80rem;
 
   /* Motion */
   --suoac-motion-duration-fast: 180ms;
@@ -206,12 +307,49 @@
   /* Component defaults */
   --suoac-button-height: 2.75rem;
   --suoac-button-height-sm: 2.25rem;
+  /* 48px: botoes de acao das sheets do painel. */
+  --suoac-button-height-md: 3rem;
   /* 54px: botao de acao principal das telas de acesso. */
   --suoac-button-height-lg: 3.375rem;
   --suoac-input-height: 3rem;
   /* 50px: campos das telas de acesso. */
   --suoac-input-height-lg: 3.125rem;
   --suoac-card-padding: var(--suoac-space-6);
+  /* 38px: controles da faixa do evento, como o seletor de evento. */
+  --suoac-strip-control-height: 2.375rem;
+  /* 40px: itens de acao dos menus suspensos do painel. */
+  --suoac-menu-item-height: 2.5rem;
+  /* 56px: itens de lista das sheets do painel no celular. */
+  --suoac-sheet-item-height: 3.5rem;
+  /* 68px: faixa do evento no desktop. */
+  --suoac-strip-height: 4.25rem;
+  /* 40px: botoes de icone da faixa do evento (busca, notificacoes, tema). */
+  --suoac-strip-icon-button-size: 2.5rem;
+  /* 34px: marca do SUOAC na faixa do evento. */
+  --suoac-brand-mark-size: 2.125rem;
+  /* 26px: pilula de status do resumo do evento. */
+  --suoac-event-pill-height: 1.625rem;
+  /* 30px: chips de local, horario e valor do resumo do evento. */
+  --suoac-event-chip-height: 1.875rem;
+  /* 42px: botoes de acao do resumo do evento no desktop. */
+  --suoac-event-action-height: 2.625rem;
+  /* 52px: abas do painel no desktop. */
+  --suoac-event-tab-height: 3.25rem;
+  /* 22px: marcador de cada etapa da linha de etapas do evento. */
+  --suoac-stage-marker-size: 1.375rem;
+  /* 36px na faixa do evento; 44px no cabecalho do menu da conta. */
+  --suoac-avatar-size: 2.25rem;
+  --suoac-avatar-size-lg: 2.75rem;
+  /* 64px: topo do painel no celular e no tablet. */
+  --suoac-mobile-header-height: 4rem;
+  /* 48px: barra "Mais" das telas empilhadas. */
+  --suoac-stacked-bar-height: 3rem;
+  /* 52px: itens da navegacao inferior; o alvo de toque passa dos 44px. */
+  --suoac-bottom-nav-item-height: 3.25rem;
+  /* 58px: botao "+" central da navegacao inferior. */
+  --suoac-fab-size: 3.625rem;
+  /* 560px: largura maxima da pilula de navegacao do tablet. */
+  --suoac-floating-nav-max-width: 35rem;
 
   --background: var(--suoac-color-background);
   --foreground: var(--suoac-color-text-primary);
@@ -267,6 +405,35 @@
   }
 }
 
+/*
+ * As tres entradas abaixo sao do painel no celular e no tablet
+ * (`SUOAC Dashboard Mobile.dc.html`). Partem de elementos ja centralizados por
+ * `translate(-50%)`, como o toast, e por isso so servem a quem se posiciona assim.
+ */
+
+/* Sheet: sobe da borda inferior da tela. */
+@keyframes suoac-sheet-in {
+  from {
+    transform: translate(-50%, 100%);
+  }
+}
+
+/* Modal central do tablet, no lugar do sheet: centralizado nos dois eixos. */
+@keyframes suoac-modal-centered-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -47%) scale(0.97);
+  }
+}
+
+/* Modal largo do tablet (cadastrar passageiro, busca): ancorado no topo. */
+@keyframes suoac-modal-wide-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.98);
+  }
+}
+
 /* Toast inferior central — ja centralizado por translate(-50%). */
 @keyframes suoac-pop {
   from {
@@ -316,6 +483,37 @@
 }
 
 /*
+ * Modal de alterar senha (SUC-125). O balanco e o do campo de senha que a API recusou, mais curto
+ * que o `suoac-shake` do formulario inteiro; o pop e o do icone das etapas "e-mail enviado" e
+ * "senha alterada". Os dois seguem as duracoes `--suoac-motion-*`, que caem a 1ms sob
+ * `prefers-reduced-motion`: o icone aparece no estado final e o campo nao balanca.
+ */
+@keyframes suoac-pw-shake {
+  15%,
+  55% {
+    transform: translateX(-5px);
+  }
+  35%,
+  75% {
+    transform: translateX(5px);
+  }
+  90% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes suoac-pw-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/*
  * Nomes dos keyframes acima, expostos como token.
  *
  * Existem por uma limitacao concreta: CSS Modules escopam *nomes de animacao*,
@@ -346,12 +544,17 @@
   --suoac-animation-swap: suoac-swap;
   --suoac-animation-fade: suoac-fade;
   --suoac-animation-modal-in: suoac-modal-in;
+  --suoac-animation-sheet-in: suoac-sheet-in;
+  --suoac-animation-modal-centered-in: suoac-modal-centered-in;
+  --suoac-animation-modal-wide-in: suoac-modal-wide-in;
   --suoac-animation-pop: suoac-pop;
   --suoac-animation-grow: suoac-grow;
   --suoac-animation-seat: suoac-seat;
   --suoac-animation-draw: suoac-draw;
   --suoac-animation-shake: suoac-shake;
   --suoac-animation-spin: suoac-spin;
+  --suoac-animation-pw-shake: suoac-pw-shake;
+  --suoac-animation-pw-pop: suoac-pw-pop;
 }
 
 /*
@@ -423,7 +626,12 @@ html[data-theme="dark"] {
   --suoac-color-attention-soft: #342b10;
   --suoac-color-critical-soft: #3a1d1d;
   --suoac-color-neutral-soft: #1c2623;
-  --suoac-color-glass: rgb(21 29 27 / 0.78);
+  /*
+   * O handoff pede 0.78, mas as barras de vidro do painel passam sobre telas v1, que ficam claras
+   * no `LegacyThemeScope`: com 0.78 o fundo claro vaza e os rotulos caem para 3.3:1. Com 0.92 ficam
+   * acima de 5.3:1 mesmo sobre branco, e sobre fundo escuro nada muda (SUC-115).
+   */
+  --suoac-color-glass: rgb(21 29 27 / 0.92);
 
   /* Shadows */
   --suoac-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
@@ -433,8 +641,12 @@ html[data-theme="dark"] {
   --suoac-shadow-dropdown: 0 24px 60px rgb(0 0 0 / 0.5);
   --suoac-shadow-menu: 0 18px 40px rgb(0 0 0 / 0.45);
   --suoac-shadow-modal: 0 40px 100px rgb(0 0 0 / 0.6);
+  --suoac-shadow-sheet: 0 -10px 40px rgb(0 0 0 / 0.45);
+  --suoac-shadow-modal-wide: 0 30px 80px rgb(0 0 0 / 0.55);
   --suoac-shadow-button-primary: 0 6px 16px rgb(0 0 0 / 0.35);
   --suoac-shadow-button-primary-strong: 0 10px 24px rgb(0 0 0 / 0.4);
+  --suoac-shadow-floating-nav: 0 12px 32px rgb(0 0 0 / 0.45);
+  --suoac-shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
 
   /* Scrim & overlay */
   --suoac-color-scrim: rgb(0 0 0 / 0.6);
@@ -476,7 +688,8 @@ html[data-theme="dark"] {
     --suoac-color-attention-soft: #342b10;
     --suoac-color-critical-soft: #3a1d1d;
     --suoac-color-neutral-soft: #1c2623;
-    --suoac-color-glass: rgb(21 29 27 / 0.78);
+    /* 0.92, e nao o 0.78 do handoff: ver o bloco `html[data-theme="dark"]`. */
+    --suoac-color-glass: rgb(21 29 27 / 0.92);
 
     /* Shadows */
     --suoac-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
@@ -486,8 +699,12 @@ html[data-theme="dark"] {
     --suoac-shadow-dropdown: 0 24px 60px rgb(0 0 0 / 0.5);
     --suoac-shadow-menu: 0 18px 40px rgb(0 0 0 / 0.45);
     --suoac-shadow-modal: 0 40px 100px rgb(0 0 0 / 0.6);
+    --suoac-shadow-sheet: 0 -10px 40px rgb(0 0 0 / 0.45);
+    --suoac-shadow-modal-wide: 0 30px 80px rgb(0 0 0 / 0.55);
     --suoac-shadow-button-primary: 0 6px 16px rgb(0 0 0 / 0.35);
     --suoac-shadow-button-primary-strong: 0 10px 24px rgb(0 0 0 / 0.4);
+    --suoac-shadow-floating-nav: 0 12px 32px rgb(0 0 0 / 0.45);
+    --suoac-shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
 
     /* Scrim & overlay */
     --suoac-color-scrim: rgb(0 0 0 / 0.6);
@@ -499,13 +716,21 @@ html {
   height: 100%;
 }
 
-html,
-body {
+html {
   max-width: 100vw;
   overflow-x: hidden;
 }
 
 body {
+  max-width: 100vw;
+  /*
+   * `clip`, e nao so `hidden`: com `hidden` o body vira um contêiner de rolagem que nao rola, e todo
+   * `position: sticky` dentro dele (o topo do painel no celular e no tablet) nunca gruda. O `html`
+   * segue com `hidden`, que e o que a pagina usa para rolar. A linha de `hidden` e para quem nao
+   * conhece `clip` (Safari anterior ao 16), que ignora a segunda e fica como estava.
+   */
+  overflow-x: hidden;
+  overflow-x: clip;
   min-height: 100%;
   transition:
     background-color var(--suoac-motion-theme) ease,

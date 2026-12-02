@@ -1,2 +1,9 @@
-export type { Congregation } from "./model/congregation";
-export { congregationSelectOptions } from "./api";
+export { formatCongregationScope, CONGREGATION_LIST_STATUSES, countUnfinalizedCongregations } from "./model";
+export type { Congregation, CongregationEventStatus, CongregationListStatus } from "./model";
+export {
+  congregationDetailOptions,
+  congregationEventStatusOptions,
+  congregationEventStatusesOptions,
+  congregationListOptions,
+  congregationSelectOptions,
+} from "./api";

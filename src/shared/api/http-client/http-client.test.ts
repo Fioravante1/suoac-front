@@ -94,6 +94,50 @@ describe("httpClient", () => {
     }
   });
 
+  it("expoe o corpo JSON do erro, com o campo e o codigo que a API aponta", async () => {
+    mockGetAccessToken.mockResolvedValue(null);
+
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ message: "Já existe um dia nesta data", field: "date", code: "DAY_EXISTS" }),
+    });
+
+    const error = await httpClient("/fail", { method: "POST", body: {} }).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(HttpError);
+    expect((error as HttpError).body).toEqual({
+      message: "Já existe um dia nesta data",
+      field: "date",
+      code: "DAY_EXISTS",
+    });
+  });
+
+  it("junta com virgula as mensagens quando a API devolve uma lista de erros de validacao", async () => {
+    mockGetAccessToken.mockResolvedValue(null);
+
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve({ message: ["title is too short", "venue is required"] }),
+    });
+
+    const error = await httpClient("/fail", { method: "POST", body: {} }).catch((caught: unknown) => caught);
+
+    expect((error as HttpError).message).toBe("title is too short, venue is required");
+  });
+
+  it("deixa o corpo indefinido quando a resposta de erro nao e um objeto JSON", async () => {
+    mockGetAccessToken.mockResolvedValue(null);
+
+    fetchMock.mockResolvedValue({ ok: false, status: 500, json: () => Promise.resolve(["x"]) });
+
+    const error = await httpClient("/fail").catch((caught: unknown) => caught);
+
+    expect((error as HttpError).body).toBeUndefined();
+    expect((error as HttpError).message).toBe("Request failed with status 500");
+  });
+
   it("lanca HttpError com mensagem padrao quando body nao tem message", async () => {
     mockGetAccessToken.mockResolvedValue(null);
 
@@ -165,6 +209,69 @@ describe("httpClient", () => {
 
     expect(mockRefreshSession).toHaveBeenCalledOnce();
     expect(mockDeleteSession).not.toHaveBeenCalled();
+  });
+
+  it("401 com code de negocio → lanca HttpError com o corpo, sem renovar nem refazer a requisicao", async () => {
+    const body = {
+      statusCode: 401,
+      code: "INVALID_CURRENT_PASSWORD",
+      message: "Senha atual incorreta",
+      remainingAttempts: 4,
+    };
+    fetchMock.mockResolvedValue({ ok: false, status: 401, json: () => Promise.resolve(body) });
+
+    await expect(httpClient("/auth/change-password", { method: "POST", body: {} })).rejects.toMatchObject({
+      status: 401,
+      message: "Senha atual incorreta",
+      body,
+    });
+
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(mockRefreshSession).not.toHaveBeenCalled();
+    expect(mockDeleteSession).not.toHaveBeenCalled();
+  });
+
+  it("junta a lista de mensagens do ValidationPipe numa só mensagem", async () => {
+    mockGetAccessToken.mockResolvedValue(null);
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve({ statusCode: 400, message: ["newPassword muito curta", "email invalido"] }),
+    });
+
+    await expect(httpClient("/fail", { method: "POST", body: {} })).rejects.toMatchObject({
+      status: 400,
+      message: "newPassword muito curta, email invalido",
+    });
+  });
+
+  it("usa a mensagem padrao quando a lista de mensagens vem vazia", async () => {
+    mockGetAccessToken.mockResolvedValue(null);
+    fetchMock.mockResolvedValue({ ok: false, status: 400, json: () => Promise.resolve({ message: [] }) });
+
+    await expect(httpClient("/fail")).rejects.toMatchObject({ message: "Request failed with status 400" });
+  });
+
+  it("401 sem code → refresh → repeticao devolve 401 com code: o corpo chega ao HttpError", async () => {
+    const body = { code: "INVALID_CURRENT_PASSWORD", message: "Senha atual incorreta", remainingAttempts: 3 };
+    fetchMock
+      .mockResolvedValueOnce({ ok: false, status: 401, json: () => Promise.resolve({ message: "Unauthorized" }) })
+      .mockResolvedValueOnce({ ok: false, status: 401, json: () => Promise.resolve(body) });
+    mockRefreshSession.mockResolvedValue("new-access-token");
+
+    await expect(httpClient("/auth/change-password", { method: "POST", body: {} })).rejects.toMatchObject({
+      status: 401,
+      body,
+    });
+    expect(mockRefreshSession).toHaveBeenCalledOnce();
+  });
+
+  it("guarda o corpo da resposta de erro no HttpError", async () => {
+    mockGetAccessToken.mockResolvedValue(null);
+    const body = { code: "PASSWORD_CHANGE_LOCKED", message: "Muitas tentativas", retryAfterSeconds: 900 };
+    fetchMock.mockResolvedValue({ ok: false, status: 429, json: () => Promise.resolve(body) });
+
+    await expect(httpClient("/fail")).rejects.toMatchObject({ status: 429, body });
   });
 
   it("401 com token → refresh null → deleta sessao e lanca HttpError 401", async () => {

@@ -32,9 +32,54 @@ const brandPanelColors = {
   brandPanelTextSecondary: "rgb(255 255 255 / 0.6)",
 } as const;
 
+/**
+ * Controles sobre o navy do painel (faixa do evento e topo do celular). Branco
+ * translucido nos dois temas, pelo mesmo motivo de `brandPanelColors`.
+ */
+const onNavyColors = {
+  onNavyStatusCancelled: "#F58A8A",
+  onNavyStatusCancelledSoft: "rgb(240 114 114 / 0.18)",
+  onNavyStatusDraftDot: "#9AA8A3",
+  onNavyStatusDraftText: "rgb(255 255 255 / 0.8)",
+  onNavyControl: "rgb(255 255 255 / 0.06)",
+  onNavyControlHover: "rgb(255 255 255 / 0.12)",
+  onNavyControlActive: "rgb(255 255 255 / 0.14)",
+  onNavyBorder: "rgb(255 255 255 / 0.14)",
+  onNavyTextMuted: "rgb(255 255 255 / 0.6)",
+  onNavyStatusNeutral: "rgb(255 255 255 / 0.4)",
+  onNavyTextSoft: "rgb(255 255 255 / 0.66)",
+  onNavyDivider: "rgb(255 255 255 / 0.15)",
+  onNavyIconHover: "rgb(255 255 255 / 0.1)",
+  onNavyAvatar: "#E6F4EF",
+  onNavyAvatarText: "#174E40",
+  onNavyChip: "rgb(255 255 255 / 0.07)",
+  onNavyTile: "rgb(255 255 255 / 0.08)",
+  onNavyTint: "rgb(255 255 255 / 0.1)",
+  onNavyRule: "rgb(255 255 255 / 0.1)",
+  onNavyPanel: "rgb(255 255 255 / 0.05)",
+  onNavyPanelBorder: "rgb(255 255 255 / 0.08)",
+  onNavyTrack: "rgb(255 255 255 / 0.14)",
+  onNavyMarker: "rgb(255 255 255 / 0.28)",
+  onNavyOutline: "rgb(255 255 255 / 0.22)",
+  onNavyTextEmphasis: "rgb(255 255 255 / 0.88)",
+  onNavyTextQuiet: "rgb(255 255 255 / 0.75)",
+  onNavyTextFaint: "rgb(255 255 255 / 0.55)",
+  onNavyStatusOpen: "#4FB393",
+  onNavyStatusOpenText: "#7FCFB4",
+  onNavyStatusOpenSoft: "rgb(79 179 147 / 0.16)",
+  onNavyStatusOpenPulse: "rgb(79 179 147 / 0.55)",
+  onNavyStatusClosed: "#F2C14B",
+  onNavyStatusClosedSoft: "rgb(242 193 75 / 0.16)",
+  onNavyStatusFinished: "#82A9FF",
+  onNavyAction: "#E6F4EF",
+  onNavyActionText: "#174E40",
+  onNavyActionHover: "#FFFFFF",
+} as const;
+
 export const themeTokens = {
   color: {
     ...brandPanelColors,
+    ...onNavyColors,
     primary: "#1F6E5A",
     primaryDark: "#174E40",
     primaryLight: "#E6F4EF",
@@ -64,6 +109,7 @@ export const themeTokens = {
     glass: "rgb(255 255 255 / 0.78)",
     scrim: "rgb(16 24 40 / 0.45)",
     modalScrim: "rgb(10 26 41 / 0.55)",
+    sheetScrim: "rgb(10 26 41 / 0.45)",
     overlay: "rgb(247 249 248 / 0.72)",
   },
   event: {
@@ -86,11 +132,17 @@ export const themeTokens = {
       label: "0.8125rem",
       small: "0.875rem",
       body: "1rem",
+      item: "0.9375rem",
       lead: "1.0625rem",
       h3: "1.25rem",
       h2: "1.5rem",
       h1: "2rem",
       display: "2.5rem",
+      overlineSm: "0.625rem",
+      overline: "0.6875rem",
+      dayTileSm: "1.1875rem",
+      dayTile: "1.375rem",
+      eventTitle: "2.25rem",
     },
     lineHeight: {
       tight: "1.2",
@@ -118,11 +170,16 @@ export const themeTokens = {
   radius: {
     xs: "6px",
     sm: "8px",
+    item: "10px",
     md: "12px",
     lg: "16px",
     xl: "20px",
     pill: "999px",
     control: "14px",
+    modal: "22px",
+    sheet: "24px",
+    brandMark: "9px",
+    accountMenu: "18px",
   },
   shadow: {
     xs: "0 1px 2px rgb(16 24 40 / 0.06)",
@@ -132,8 +189,12 @@ export const themeTokens = {
     dropdown: "0 24px 60px rgb(13 43 69 / 0.28)",
     menu: "0 18px 40px rgb(13 43 69 / 0.2)",
     modal: "0 40px 100px rgb(10 26 41 / 0.45)",
+    sheet: "0 -10px 40px rgb(10 26 41 / 0.25)",
+    modalWide: "0 30px 80px rgb(10 26 41 / 0.35)",
     buttonPrimary: "0 6px 16px rgb(31 110 90 / 0.25)",
     buttonPrimaryStrong: "0 10px 24px rgb(31 110 90 / 0.28)",
+    floatingNav: "0 12px 32px rgb(13 43 69 / 0.16)",
+    fab: "0 10px 24px rgb(31 110 90 / 0.35)",
     focusRing: "0 0 0 4px var(--suoac-color-primary-light)",
   },
   overlay: {
@@ -158,6 +219,7 @@ export const themeTokens = {
   zIndex: {
     dropdown: 50,
     modal: 100,
+    modalDropdown: 110,
     toast: 120,
     overlay: 200,
   },
@@ -165,19 +227,40 @@ export const themeTokens = {
     mobileNavHeight: "4.5rem",
     sidebarWidth: "17rem",
     contentMaxWidth: "75rem",
+    compactMaxWidth: "27.5rem",
   },
   breakpoint: {
     tablet: "47.5rem",
     desktop: "64rem",
     desktopWide: "75rem",
+    panelDesktop: "80rem",
   },
   component: {
     buttonHeight: "2.75rem",
     buttonHeightSm: "2.25rem",
+    buttonHeightMd: "3rem",
     buttonHeightLg: "3.375rem",
     inputHeight: "3rem",
     inputHeightLg: "3.125rem",
     cardPadding: "1.5rem",
+    stripControlHeight: "2.375rem",
+    menuItemHeight: "2.5rem",
+    sheetItemHeight: "3.5rem",
+    stripHeight: "4.25rem",
+    stripIconButtonSize: "2.5rem",
+    brandMarkSize: "2.125rem",
+    eventPillHeight: "1.625rem",
+    eventChipHeight: "1.875rem",
+    eventActionHeight: "2.625rem",
+    eventTabHeight: "3.25rem",
+    stageMarkerSize: "1.375rem",
+    avatarSize: "2.25rem",
+    avatarSizeLg: "2.75rem",
+    mobileHeaderHeight: "4rem",
+    stackedBarHeight: "3rem",
+    bottomNavItemHeight: "3.25rem",
+    fabSize: "3.625rem",
+    floatingNavMaxWidth: "35rem",
   },
 } as const;
 
@@ -206,8 +289,9 @@ export interface ThemeVariant {
 
 export const darkThemeTokens: ThemeVariant = {
   color: {
-    // Identicas ao tema claro, de proposito — ver `brandPanelColors`.
+    // Identicas ao tema claro, de proposito — ver `brandPanelColors` e `onNavyColors`.
     ...brandPanelColors,
+    ...onNavyColors,
     primary: "#4FB393",
     primaryDark: "#7FCFB4",
     primaryLight: "#183229",
@@ -235,10 +319,13 @@ export const darkThemeTokens: ThemeVariant = {
     attentionSoft: "#342B10",
     criticalSoft: "#3A1D1D",
     neutralSoft: "#1C2623",
-    glass: "rgb(21 29 27 / 0.78)",
+    // 0.92, e nao o 0.78 do handoff: as barras de vidro passam sobre telas v1 claras (SUC-115).
+    glass: "rgb(21 29 27 / 0.92)",
     scrim: "rgb(0 0 0 / 0.6)",
     // O handoff define um unico scrim de modal, igual nos dois temas.
     modalScrim: "rgb(10 26 41 / 0.55)",
+    // Idem para o scrim do sheet.
+    sheetScrim: "rgb(10 26 41 / 0.45)",
     overlay: "rgb(14 20 19 / 0.72)",
   },
   event: {
@@ -261,8 +348,12 @@ export const darkThemeTokens: ThemeVariant = {
     dropdown: "0 24px 60px rgb(0 0 0 / 0.5)",
     menu: "0 18px 40px rgb(0 0 0 / 0.45)",
     modal: "0 40px 100px rgb(0 0 0 / 0.6)",
+    sheet: "0 -10px 40px rgb(0 0 0 / 0.45)",
+    modalWide: "0 30px 80px rgb(0 0 0 / 0.55)",
     buttonPrimary: "0 6px 16px rgb(0 0 0 / 0.35)",
     buttonPrimaryStrong: "0 10px 24px rgb(0 0 0 / 0.4)",
+    floatingNav: "0 12px 32px rgb(0 0 0 / 0.45)",
+    fab: "0 10px 24px rgb(0 0 0 / 0.45)",
     // Mesma declaracao do tema claro: a cor vem de um token que ja muda.
     focusRing: "0 0 0 4px var(--suoac-color-primary-light)",
   },

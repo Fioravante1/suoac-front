@@ -4,6 +4,7 @@ export const endpoints = {
     logout: "/auth/logout",
     refresh: "/auth/refresh",
     changePassword: "/auth/change-password",
+    passwordChangeContext: "/auth/password-change-context",
     passwordResetRequests: "/auth/password-reset-requests",
     passwordResetVerifications: "/auth/password-reset-verifications",
     passwordResets: "/auth/password-resets",
@@ -16,6 +17,10 @@ export const endpoints = {
     renewalRequests: (token: string) => `/invitations/${encodeURIComponent(token)}/renewal-requests` as const,
     declines: (token: string) => `/invitations/${encodeURIComponent(token)}/declines` as const,
   },
+  circuits: {
+    summary: (circuitId: string) => `/circuits/${circuitId}/summary` as const,
+    own: "/circuits/me",
+  },
   congregations: {
     list: (circuitId: string) => `/circuits/${circuitId}/congregations` as const,
     detail: (id: string) => `/congregations/${id}` as const,
@@ -25,6 +30,7 @@ export const endpoints = {
   },
   events: {
     list: (circuitId: string) => `/circuits/${circuitId}/events` as const,
+    current: (circuitId: string) => `/circuits/${circuitId}/events/current` as const,
     detail: (id: string) => `/events/${id}` as const,
     create: (circuitId: string) => `/circuits/${circuitId}/events` as const,
     update: (id: string) => `/events/${id}` as const,
@@ -33,9 +39,14 @@ export const endpoints = {
     delete: (id: string) => `/events/${id}` as const,
     dashboard: (eventId: string) => `/events/${eventId}/dashboard` as const,
     financialSummary: (eventId: string) => `/events/${eventId}/financial-summary` as const,
+    congregationStatus: (eventId: string, congregationId: string) =>
+      `/events/${eventId}/congregation-statuses/${congregationId}` as const,
+    congregationStatuses: (eventId: string) => `/events/${eventId}/congregation-statuses` as const,
   },
   eventDays: {
     list: (eventId: string) => `/events/${eventId}/days` as const,
+    create: (eventId: string) => `/events/${eventId}/days` as const,
+    delete: (id: string) => `/event-days/${id}` as const,
     detail: (id: string) => `/event-days/${id}` as const,
     update: (id: string) => `/event-days/${id}` as const,
     cancel: (id: string) => `/event-days/${id}/cancel` as const,

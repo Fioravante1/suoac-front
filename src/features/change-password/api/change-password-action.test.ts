@@ -7,6 +7,7 @@ const { httpClientMock, createSessionMock, redirectMock, HttpError } = vi.hoiste
     constructor(
       public readonly status: number,
       message: string,
+      public readonly body?: Record<string, unknown>,
     ) {
       super(message);
       this.name = "HttpError";
@@ -113,6 +114,28 @@ describe("changePasswordAction", () => {
 
     expect(result).toEqual({ field: "currentPassword", error: "Senha atual incorreta." });
     expect(redirectMock).not.toHaveBeenCalled();
+  });
+
+  it("429 do bloqueio por tentativas → diz até quando, sem chamar de erro de campo", async () => {
+    httpClientMock.mockRejectedValue(
+      new HttpError(429, "Muitas tentativas", {
+        code: "PASSWORD_CHANGE_LOCKED",
+        lockedUntil: "2026-11-30T22:50:00.000Z",
+      }),
+    );
+
+    const result = await changePasswordAction(undefined, formDataOf(validInput));
+
+    expect(result.field).toBeUndefined();
+    expect(result.error).toMatch(/^Muitas tentativas incorretas\. Tente de novo às \d{2}:\d{2}\.$/);
+  });
+
+  it("429 sem o código do bloqueio → mensagem genérica de muitas requisições", async () => {
+    httpClientMock.mockRejectedValue(new HttpError(429, "Too Many Requests"));
+
+    expect(await changePasswordAction(undefined, formDataOf(validInput))).toEqual({
+      error: "Muitas requisições em pouco tempo. Tente novamente em instantes.",
+    });
   });
 
   it("trata 401 de credenciais inválidas como sessão expirada", async () => {

@@ -265,21 +265,22 @@ src/
       api/
         change-password-action.ts
 
-    create-event/
-      index.ts
-      ui/
-        create-event-form.tsx
-      model/
-        create-event-schema.ts
-      api/
-        create-event.mutation.ts
+    event/                     # grupo dos slices do evento: so a pasta, sem index.ts
+      create-event/
+        index.ts
+        ui/
+          create-event-form.tsx
+        model/
+          create-event-schema.ts
+        api/
+          create-event.mutation.ts
 
-    publish-event/
-      index.ts
-      ui/
-        publish-event-button.tsx
-      api/
-        publish-event.mutation.ts
+      publish-event/
+        index.ts
+        ui/
+          publish-event-button.tsx
+        api/
+          publish-event.mutation.ts
 
     enroll-passenger/
       index.ts
@@ -495,6 +496,36 @@ Blocos grandes e autocontidos de interface.
 No SUOAC:
 
 - `app-shell`
+- `app-shell-next` — shell novo da Fatia 2, ao lado do `app-shell` ate o corte (SUC-114); a
+  fachada no layout privado escolhe `AppShellNext` pela flag `REDESIGN_APP_SHELL` (SUC-115),
+  desligada por padrão. O widget é a fronteira cliente que monta `SelectedEventProvider`; o
+  `SessionGuard` fica fora dele, no layout, porque o `PanelEventState` troca o conteúdo do Início
+  pelos estados alternativos. `LegacyThemeScope` envolve apenas o conteúdo v1; `/more` e os estados
+  alternativos do painel permanecem fora da contenção, assim como o shell. O conteúdo v1 e os
+  estados alternativos dividem o mesmo contêiner, com o respiro do `main` do handoff. Os contadores
+  das abas só consultam no desktop (`min-width: 80rem`), sem alternar a árvore renderizada por
+  largura. Tem a faixa do evento e o menu da conta (SUC-106) e o resumo do evento (SUC-108): no
+  desktop, `EventSummary`, com a linha de etapas e as abas; no celular e no tablet,
+  `EventHomeHero`, o hero da tela Inicio. A regra das etapas e da contagem
+  regressiva fica no `model` do widget, como funcao pura sobre o evento e o "hoje" de Sao Paulo.
+  A navegacao do celular e do tablet (SUC-110) e do circuito: `PanelTopBar` (circuito e evento, que
+  abre a sheet de eventos, busca e notificacoes "Em breve" e o avatar), `PanelBottomNav` (Inicio,
+  Passageiros, o "+" de Cadastrar passageiro, Financeiro e Mais; barra no celular, pilula no
+  tablet), `StackedScreenBar` (o "‹ Mais" de Onibus, Congregacoes e Listas) e `MoreScreen`, a tela
+  Mais, servida pela rota `/more` (`pages/more`). Os itens e o que marca cada um como ativo ficam
+  no `model` (`panel-nav`). Os papeis da congregacao (SUC-113) tem topo, abas e barra inferior
+  proprios: congregacao e codigo no lugar do circuito, Pagamentos no lugar de Financeiro e, para o
+  coordenador do arranjo de onibus na congregacao, Equipe no lugar de Mais (o avatar segue levando
+  a tela Mais). O `FinalizeListToggle` finaliza ou reabre a propria lista pela feature
+  `finalize-congregation-list`; o assistente o ve desabilitado, com o motivo.
+
+  O formulario de evento (SUC-112) e montado pelo `EventFormHost`, que mora no widget porque
+  `select-event` e `event-form-next` nao se importam. O host guarda o estado aberto/fechado,
+  entrega `openCreate` e `openEdit` pelo `EventFormActionsContext` (lido por `useEventFormActions`:
+  faixa, sheet do topo, "Criar evento" do estado vazio, "Editar evento" do rascunho e as pendencias
+  do checklist) e seleciona o evento criado. O seletor recebe as acoes por props
+  (`onCreateEvent`, `onEditEvent`) e repassa o gatilho para onde o foco volta ao fechar.
+
 - `event-overview`
 - `financial-summary`
 - `congregation-status-list`
@@ -517,6 +548,10 @@ No SUOAC:
 - `event-detail`
 - `passengers`
 - `financial`
+- `buses` — aba Onibus do painel; estado vazio ate a Fatia 7 (SUC-11)
+- `lists` — aba Listas e exportacoes; a exportacao de inscritos ate a Fatia 8 (SUC-12)
+- `team` — aba Equipe do coordenador do arranjo de onibus na congregacao; estado vazio ate a Fatia 6
+  (SUC-74)
 - `settings`
 
 Pages podem compor widgets, features e entities. Pequenas logicas especificas de uma unica tela
@@ -574,18 +609,31 @@ Error boundaries (`error.tsx` e `global-error.tsx`) ficam em `/app` e sao Client
 | ----------------------------- | ------- | ----------------------------------------- |
 | `sign-in`                     | feature | Login por e-mail/senha e futuro OAuth     |
 | `change-password`             | feature | Troca de senha obrigatoria no 1º acesso   |
-| `create-event`                | feature | Criacao de assembleia/congresso           |
-| `publish-event`               | feature | Mudanca de status para inscricoes abertas |
+| `event/create-event`          | feature | Criacao de assembleia/congresso           |
+| `event/publish-event`         | feature | Mudanca de status para inscricoes abertas |
+| `event/close-registrations`   | feature | Encerrar e reabrir as inscricoes          |
 | `update-event-day`            | feature | Edicao de horarios de saida/retorno       |
 | `cancel-event-day`            | feature | Cancelamento de dia individual do evento  |
-| `cancel-event`                | feature | Cancelamento do evento inteiro            |
+| `event/cancel-event`          | feature | Cancelamento do evento inteiro            |
 | `enroll-passenger`            | feature | Inscricao em evento                       |
 | `select-event-days`           | feature | Escolha de dias e calculo de valor        |
+| `select-event`                | feature | Evento selecionado e seletor do shell     |
+| `event-form-next`             | feature | Formulario novo de evento (SUC-112)       |
 | `register-payment`            | feature | Pagamento total/parcial/isento            |
 | `finalize-congregation-list`  | feature | Fechamento da lista da congregacao        |
 | `export-event-passenger-list` | feature | Exportacao futura                         |
 | `check-in-passenger`          | feature | Pos-MVP                                   |
 | `start-bus-tracking-session`  | feature | Pos-MVP, dependente do servico Go         |
+
+`event-form-next` (SUC-112) e o formulario de criar e editar evento do shell novo: modal de 1040px
+no desktop, com a previa navy e o checklist "Pronto para publicar" a direita, e a previa abaixo do
+formulario no tablet e no celular. Nasce ao lado de `event/create-event` e `event/update-event`
+(v1) e nunca importa deles; as telas `/events` e `/events/[id]` seguem intactas ate o corte
+(SUC-114). O slice leva as proprias Server Actions (criar, atualizar, publicar, excluir e cancelar
+evento; adicionar, remover, atualizar e cancelar dia), o schema, as regras de bloqueio por status e
+papel e o mapeamento das recusas da API (`field`, `fields` e `code` do corpo do erro, lidos de
+`HttpError.body`) ao campo certo. Quem o abre e o widget `app-shell-next`, nao o `select-event`:
+as duas features nao se importam, entao a composicao sobe.
 
 ---
 
@@ -617,6 +665,14 @@ Regra inicial:
 
 Evitar colocar todos os endpoints em `shared/api/endpoints` se eles ja tiverem dono claro no
 dominio. `shared/api` nao deve virar um monolito de requests.
+
+**A API autenticada nao e chamada durante a renderizacao de Server Components.** O proxy nao renova
+o access token; quem renova e o `httpClient`, e renovar grava cookie, o que o Next so permite em
+Server Action e Route Handler. Num Server Component, o token vencido rotacionaria o refresh token no
+backend sem o cookie novo ser gravado, e o usuario cairia da sessao. Por isso todo dado autenticado
+chega por Server Action consumida com TanStack Query. Ler cookie num Server Component continua
+permitido, como o tema faz. Exemplo: o evento selecionado do shell novo (`features/select-event`,
+SUC-104) le o proprio cookie dentro da Server Action que resolve o evento, nao no layout.
 
 ### 7.3 DTOs e mappers
 
@@ -700,7 +756,7 @@ Se a regra depender fortemente de `User`, mover ou expor composicoes via `entiti
 Regras especificas de features ficam na propria feature:
 
 ```txt
-features/publish-event/model/...    # regra especifica para publicar evento
+features/event/publish-event/model/...    # regra especifica para publicar evento
 ```
 
 ---
@@ -721,7 +777,7 @@ O projeto usa **React Hook Form + Zod + `@hookform/resolvers`** como padrao para
 Exemplos:
 
 ```txt
-features/create-event/model/create-event-schema.ts
+features/event/create-event/model/create-event-schema.ts
 features/enroll-passenger/model/enroll-passenger-schema.ts
 features/register-payment/model/payment-schema.ts
 entities/passenger/model/rg-schema.ts
@@ -780,12 +836,16 @@ Componentes genericos:
 - EmptyState.
 - ErrorState.
 - Modal.
+- ModalNext (modal do painel novo: `sheet` e `wide`; com `chrome="none"` nao desenha cabecalho,
+  corpo nem rodape e o conteudo monta o painel inteiro, como o formulario de evento de duas
+  colunas do `v3`, sem perder portal, scrim, trava de rolagem, foco e `Esc`).
 - PageHeader.
 - Pagination.
 - Skeleton.
 - Spinner.
 - Table.
 - TextField.
+- VisuallyHidden (texto so para leitor de tela).
 
 Cada componente deve ter seu proprio diretorio e `index.ts`:
 
@@ -1129,16 +1189,20 @@ Status atual da fatia de eventos:
 
 - `entities/event` contem model, constantes de status/tipo, labels, variants, helpers de regra de negocio para dias (`canUpdateEventDayTimes`, `canCancelEventDay`) e para o evento (`canCancelEventStatus`, `isLastActiveDayInEvent`), queries e query options para listagem e detalhe. Regra de cancelamento: tanto `canCancelEventStatus` quanto `canCancelEventDay` exigem que o evento esteja em `OPEN`; eventos em `DRAFT` devem ser excluidos via DELETE.
 - `entities/event-day` contem model, queries e query options para listagem e detalhe de dias.
-- `features/create-event` contem schema Zod, mapper de DTO, Server Action e modal de criacao.
+- As features do evento ficam no grupo `features/event/` (create, update, delete, cancel, publish e
+  close-registrations): o Steiger recusa mais de 20 slices soltos numa camada.
+- `features/event/create-event` contem schema Zod, mapper de DTO, Server Action e modal de criacao.
 - `features/update-event-day` contem schema Zod (horarios HH:mm), DTO com deteccao de alteracoes, Server Action (PATCH) e modal de edicao de horarios.
 - `features/cancel-event-day` contem Server Action para cancelamento de dia (PATCH /event-days/:id/cancel).
-- `features/cancel-event` contem Server Action para cancelamento do evento inteiro via endpoint dedicado (PATCH /events/:id/cancel, sem body).
+- `features/event/cancel-event` contem Server Action para cancelamento do evento inteiro via endpoint dedicado (PATCH /events/:id/cancel, sem body).
 - `pages/events` consome eventos por circuito via TanStack Query, exibe cards paginados e abre o modal de criacao. Os cards usam botoes `size="small"` nas acoes, layout com grid auto-fit para distribuicao equilibrada e hierarquia visual clara (tipo + badge no header, titulo linkavel, meta com icones, footer com preco/local e acoes alinhadas a direita).
 - `pages/event-detail` exibe detalhe do evento com acoes de editar, excluir, publicar, cancelar evento, editar horarios de dia e cancelar dia. Cancelar dia so esta disponivel quando o evento esta em `OPEN`. Ao cancelar o ultimo dia ativo, o dialog avisa que o evento tambem sera cancelado.
 - A grade de eventos usa dois cards por linha em telas maiores e um card por linha em telas menores.
-- A publicacao do evento (`DRAFT` -> `OPEN`) foi implementada em `features/publish-event`.
-- A edicao por campos permitidos em cada status foi implementada em `features/update-event`.
-- A exclusao de eventos em rascunho foi implementada em `features/delete-event`.
+- A publicacao do evento (`DRAFT` -> `OPEN`) foi implementada em `features/event/publish-event`.
+- A edicao por campos permitidos em cada status foi implementada em `features/event/update-event`.
+- A exclusao de eventos em rascunho foi implementada em `features/event/delete-event`.
+- Encerrar e reabrir as inscricoes (`OPEN` <-> `CLOSED`, reabrir so antes do prazo) foi implementado em
+  `features/event/close-registrations`, com a confirmacao de encerrar (SUC-109).
 
 Status atual da fatia de passageiros e inscricoes:
 

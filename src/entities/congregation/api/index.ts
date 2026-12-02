@@ -1,2 +1,8 @@
-export { fetchCongregations, fetchCongregation } from "./congregation.queries";
-export { congregationListOptions, congregationSelectOptions, congregationDetailOptions } from "./congregation.options";
+export { fetchCongregationEventStatuses, fetchCongregations, fetchCongregation } from "./congregation.queries";
+export {
+  congregationEventStatusOptions,
+  congregationDetailOptions,
+  congregationEventStatusesOptions,
+  congregationListOptions,
+  congregationSelectOptions,
+} from "./congregation.options";

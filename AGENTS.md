@@ -1,8 +1,10 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 
@@ -22,7 +24,7 @@ e os arquivos de `.claude/rules/` correspondentes aos caminhos listados nas tabe
 
 - **Runtime**: Node.js `v24.x`
 - **Package manager**: Yarn `v1.x` (`yarn.lock` e a fonte de verdade)
-- **Framework**: Next.js `16.4.2` com App Router
+- **Framework**: Next.js `16.4.6` com App Router
 - **React**: `19.2.4`
 - **Linguagem**: TypeScript com `strict: true`
 - **Server state**: TanStack Query `@tanstack/react-query`
@@ -74,9 +76,10 @@ o que vale igual no backend e no frontend. **Nao edite esses arquivos aqui** —
 
 | Regra (`.claude/rules/compartilhado/`) | Vale para                                                                                     |
 | -------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `postura-do-agente.md`                 | sempre — decisoes sao do usuario, dependencias pendentes e verificacao obrigatoria            |
+| `postura-do-agente.md`                 | sempre — decisoes sao do usuario, o card vai ate o fim e verificacao obrigatoria              |
 | `jira.md`                              | sempre — rastreamento obrigatorio de cards no projeto `SUC`                                   |
-| `branches-e-prs.md`                    | sempre — nome de branch, template de PR e regra de so commitar quando pedido explicitamente   |
+| `branches-e-prs.md`                    | sempre — nome de branch, template de PR e quando commitar (pedido explícito ou fluxo do card) |
+| `fluxo-de-implementacao.md`            | sempre — "implementa o card": implementador (Sonnet), revisor (Opus), correção e PR aberto    |
 | `commits.md`                           | sempre — Conventional Commits em portugues, organizacao por significado, sem trailer de IA    |
 | `idioma-do-codigo.md`                  | `**/*.{ts,tsx}`, `**/*.{js,mjs,cjs}` — identificadores em ingles, textos humanos em portugues |
 | `aninhamento-e-ternarios.md`           | `**/*.{ts,tsx}` — early returns obrigatorios, proibido `if` ou ternario aninhado              |

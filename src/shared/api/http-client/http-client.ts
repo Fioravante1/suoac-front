@@ -8,6 +8,8 @@ export class HttpError extends Error {
   constructor(
     public readonly status: number,
     message: string,
+    /** Corpo JSON da resposta de erro, quando houver (`code`, `field`, `fields`, `remainingAttempts`, `lockedUntil`...). */
+    public readonly body?: Record<string, unknown>,
   ) {
     super(message);
     this.name = "HttpError";
@@ -53,19 +55,33 @@ async function performRequest(path: string, options: HttpClientOptions, token: s
   });
 }
 
-async function parseErrorMessage(response: Response): Promise<string> {
-  let message = `Request failed with status ${response.status}`;
-
+async function readErrorBody(response: Response): Promise<Record<string, unknown> | undefined> {
   try {
-    const errorBody = (await response.json()) as { message?: string };
-    if (errorBody.message) {
-      message = errorBody.message;
-    }
-  } catch {
-    // Use default message if body parsing fails
-  }
+    const errorBody: unknown = await response.json();
 
-  return message;
+    if (typeof errorBody !== "object" || errorBody === null || Array.isArray(errorBody)) return undefined;
+
+    return errorBody as Record<string, unknown>;
+  } catch {
+    // Corpo ausente ou que nao e JSON: so o status descreve a falha.
+    return undefined;
+  }
+}
+
+/** `message` e texto, ou lista de textos quando o ValidationPipe do backend recusa varios campos (`400`). */
+function readMessage(body: Record<string, unknown> | undefined): string | undefined {
+  const message = body?.message;
+
+  if (typeof message === "string") return message || undefined;
+  if (!Array.isArray(message)) return undefined;
+
+  return message.filter((item): item is string => typeof item === "string" && item.length > 0).join(", ") || undefined;
+}
+
+async function buildHttpError(response: Response): Promise<HttpError> {
+  const body = await readErrorBody(response);
+
+  return new HttpError(response.status, readMessage(body) ?? `Request failed with status ${response.status}`, body);
 }
 
 /**
@@ -112,8 +128,18 @@ export async function httpClient<T>(path: string, options: HttpClientOptions = {
   }
 
   if (response.status !== 401 || !token) {
-    const message = await parseErrorMessage(response);
-    throw new HttpError(response.status, message);
+    throw await buildHttpError(response);
+  }
+
+  /*
+   * `401` com `code` e recusa de negocio (senha atual incorreta), nao token vencido: o `401` do
+   * guard de JWT nao traz `code`. Renovar e refazer a requisicao contaria cada tentativa errada
+   * duas vezes no limite de tentativas da API.
+   */
+  const unauthorized = await buildHttpError(response);
+
+  if (typeof unauthorized.body?.code === "string") {
+    throw unauthorized;
   }
 
   const newToken = await refreshSession();
@@ -126,8 +152,7 @@ export async function httpClient<T>(path: string, options: HttpClientOptions = {
   const retryResponse = await performRequest(path, options, newToken);
 
   if (!retryResponse.ok) {
-    const retryMessage = await parseErrorMessage(retryResponse);
-    throw new HttpError(retryResponse.status, retryMessage);
+    throw await buildHttpError(retryResponse);
   }
 
   return retryResponse.status === 204 ? (undefined as T) : (retryResponse.json() as Promise<T>);

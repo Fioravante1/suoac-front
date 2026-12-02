@@ -1,10 +1,23 @@
 export const queryKeys = {
   all: ["suoac"] as const,
+  auth: {
+    // O contexto e da sessao de quem pede; o id na chave impede que outra conta, no mesmo navegador, leia o da anterior.
+    passwordChangeContext: (userId: string) => ["suoac", "auth", "password-change-context", userId] as const,
+  },
+  circuits: {
+    summary: (circuitId: string) => ["suoac", "circuits", "summary", circuitId] as const,
+    all: ["suoac", "circuits"] as const,
+    // O circuito vem da sessão; o id na chave impede que outra conta, no mesmo navegador, leia o cache da anterior.
+    own: (circuitId: string) => ["suoac", "circuits", "own", circuitId] as const,
+  },
   congregations: {
     all: ["suoac", "congregations"] as const,
     list: (circuitId: string, page: number) => ["suoac", "congregations", "list", circuitId, page] as const,
     select: (circuitId: string) => ["suoac", "congregations", "select", circuitId] as const,
     detail: (id: string) => ["suoac", "congregations", "detail", id] as const,
+    eventStatus: (eventId: string, congregationId: string) =>
+      ["suoac", "congregations", "event-status", eventId, congregationId] as const,
+    eventStatuses: (eventId: string) => ["suoac", "congregations", "event-statuses", eventId] as const,
   },
   events: {
     all: ["suoac", "events"] as const,
@@ -12,6 +25,7 @@ export const queryKeys = {
     select: (circuitId: string) => ["suoac", "events", "select", circuitId] as const,
     detail: (id: string) => ["suoac", "events", "detail", id] as const,
     activeByCircuit: (circuitId: string) => ["suoac", "events", "active", circuitId] as const,
+    selected: (circuitId: string) => ["suoac", "events", "selected", circuitId] as const,
   },
   eventDays: {
     all: ["suoac", "event-days"] as const,

@@ -11,7 +11,7 @@ operacional, controle de eventos, passageiros, pagamentos e dashboards.
 
 - Node.js `v24.x`
 - Yarn `v1.x`
-- Next.js `16.4.2` com App Router
+- Next.js `16.4.6` com App Router
 - React `19.2.4`
 - TypeScript com `strict: true`
 - TanStack Query para server state
@@ -101,9 +101,10 @@ expostas via `@/shared/feature-flags` e avaliadas server-side (`await flag()`).
 Por dependerem de APIs server-only (`async_hooks`), são mantidas fora de `@/shared/config`
 (consumido por Client Components) e só devem ser importadas em Server Components.
 
-| Flag                      | Tipo    | Descrição                                                                                    |
-| ------------------------- | ------- | -------------------------------------------------------------------------------------------- |
-| `SHOW_PENDING_MENU_ITEMS` | boolean | Exibe itens de menu cujas páginas ainda não foram implementadas (Financeiro, Configurações). |
+| Flag                      | Tipo    | Descrição                                                                                                                   |
+| ------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `REDESIGN_APP_SHELL`      | boolean | Shell novo da área autenticada. Desligada por padrão; validação em staging e SUC-116 antes de produção, remoção no SUC-114. |
+| `SHOW_PENDING_MENU_ITEMS` | boolean | Exibe itens de menu cujas páginas ainda não foram implementadas (Financeiro, Configurações).                                |
 
 Os valores das flags são gerenciados no painel do Vercel Flags (ou via `vercel flags`),
 por ambiente (production/preview/development).
@@ -173,6 +174,9 @@ yarn test                # Vitest em watch mode
 yarn test:unit           # testes unitários em modo run
 yarn test:coverage       # cobertura de testes
 yarn architecture:check  # valida FSD com Steiger
+yarn test:e2e            # E2E funcional com Playwright (fora do check)
+yarn test:visual         # regressão visual, no contêiner do Playwright (fora do check)
+yarn test:visual:update  # regrava as baselines visuais
 yarn run check           # validação completa
 yarn validate            # alias seguro para yarn run check
 ```
@@ -198,6 +202,28 @@ Exemplo:
 src/pages/home/ui/home-page.tsx
 src/pages/home/ui/home-page.test.tsx
 ```
+
+### Regressão visual
+
+`yarn test:visual` compara capturas da tela de entrada (`tests/e2e/login.visual.spec.ts`) com as
+baselines de `tests/e2e/__screenshots__/`, nos temas claro e escuro e em três larguras: celular
+(390px), tablet (820px) e desktop (1280px). Não entra em `yarn run check`.
+
+- **Roda sempre no contêiner.** O script sobe a imagem oficial do Playwright, na mesma versão do
+  `@playwright/test` do `package.json`, porque baseline depende de sistema, fonte e navegador.
+  Precisa de Docker, e a primeira execução baixa a imagem. O CI roda o mesmo comando, então o
+  resultado é o mesmo na sua máquina e lá.
+- **Tolerância zero.** Qualquer pixel diferente falha. Afrouxar só com caso concreto, registrado no
+  card.
+- **Quando falha**, o diff fica em `test-results/` (esperado, obtido e diferença) e, no CI, no
+  artefato `visual-diff` do job _Visual Regression_.
+- **Atualizar a baseline** é `yarn test:visual:update`. O diff das imagens se revisa uma a uma, como
+  código: nada de regravar tudo para o teste passar. Commite as imagens junto com a mudança que as
+  alterou.
+- **Upgrade do Playwright** muda a imagem e, quase sempre, os pixels: regrave as baselines no mesmo
+  PR do upgrade.
+- Telas novas do redesign entram aqui junto com a fatia; telas ainda não redesenhadas não têm
+  baseline, porque vão morrer no corte.
 
 ---
 
@@ -237,20 +263,26 @@ PRs abertos pelo owner do repositório não precisam de revisor.
 
 ### CI (GitHub Actions)
 
-Todo push e PR para `main` ou `develop` aciona a pipeline de CI, que executa 5 jobs:
+Todo push e PR para `main` ou `develop` aciona a pipeline de CI:
 
 ```text
 lint ──────────┐
 typecheck ─────┤
-test ──────────┼──▶ build (só roda se todos passarem)
+test ──────────┼──▶ build ──▶ deploy-production (só em push para main)
 architecture ──┘
+e2e
+visual
 ```
 
 - **lint** — ESLint + Prettier (`yarn lint` + `yarn format:check`)
 - **typecheck** — TypeScript (`yarn typecheck`)
 - **test** — Vitest com coverage (`yarn test:coverage`)
 - **architecture** — Steiger FSD (`yarn architecture:check`)
-- **build** — Next.js production build (`yarn build`), executa somente após os 4 checks
+- **e2e** — Playwright (`yarn test:e2e`), em paralelo aos demais
+- **visual** — regressão visual (`yarn test:visual`), em paralelo aos demais
+- **build** — Next.js production build (`yarn build`), executa somente após os 4 primeiros checks
+- **deploy-production** — `vercel deploy --prod`, só em push para `main` e depois do `build`. O
+  auto-deploy da Vercel em `main` fica desligado pelo `vercel.json`, para não duplicar
 
 A configuração fica em `.github/workflows/ci.yml`.
 

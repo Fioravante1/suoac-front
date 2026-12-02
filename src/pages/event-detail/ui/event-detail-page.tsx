@@ -44,16 +44,18 @@ import {
   canUpdateEventDayTimes,
   canUpdateEventStatus,
   isLastActiveDayInEvent,
+  formatEventCityState,
+  formatEventDeadline,
   type Event,
   type EventDayInEvent,
 } from "@/entities/event";
 import { eventDetailOptions } from "@/entities/event/api";
-import { cancelEventAction } from "@/features/cancel-event";
+import { cancelEventAction } from "@/features/event/cancel-event";
 import { cancelEventDayAction } from "@/features/cancel-event-day";
-import { deleteEventAction } from "@/features/delete-event";
-import { publishEventAction } from "@/features/publish-event";
-import { UpdateEventFormModal, type UpdateEventFormValues } from "@/features/update-event";
-import { updateEventAction } from "@/features/update-event/api";
+import { deleteEventAction } from "@/features/event/delete-event";
+import { publishEventAction } from "@/features/event/publish-event";
+import { UpdateEventFormModal, type UpdateEventFormValues } from "@/features/event/update-event";
+import { updateEventAction } from "@/features/event/update-event/api";
 import { UpdateEventDayFormModal, type UpdateEventDayFormValues } from "@/features/update-event-day";
 import { updateEventDayAction } from "@/features/update-event-day/api";
 import { EventEnrollmentsSection } from "@/widgets/event-enrollments";
@@ -79,7 +81,14 @@ export function EventDetailPage({ eventId }: EventDetailPageProps) {
 
   const canManage = isCircuitUser;
 
-  const { data: event, isError, isLoading, refetch } = useQuery(eventDetailOptions(eventId));
+  // `throwOnError: false`: o `ErrorState` da página precisa aparecer no lugar do erro genérico do layout,
+  // senão ele nunca renderiza e o evento que a API nega a este papel (rascunho, outro circuito) derruba a tela.
+  const {
+    data: event,
+    isError,
+    isLoading,
+    refetch,
+  } = useQuery({ ...eventDetailOptions(eventId), throwOnError: false });
 
   const publishMutation = useMutation({
     mutationFn: (id: string) => publishEventAction(id),
@@ -97,8 +106,7 @@ export function EventDetailPage({ eventId }: EventDetailPageProps) {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ ev, values }: { ev: Event; values: UpdateEventFormValues }) =>
-      updateEventAction(ev.id, ev.status, values),
+    mutationFn: ({ ev, values }: { ev: Event; values: UpdateEventFormValues }) => updateEventAction(ev, values),
     onSuccess: (result) => {
       if (!result.success) return;
 
@@ -220,7 +228,7 @@ export function EventDetailPage({ eventId }: EventDetailPageProps) {
       {isError && (
         <ErrorState
           title="Não foi possível carregar o evento"
-          description="Verifique sua conexão e tente novamente."
+          description="Verifique sua conexão e tente novamente. Se o evento ainda não foi publicado, ele só aparece para o circuito."
           action={
             <Button onClick={() => refetch()}>
               <RefreshCw size={18} aria-hidden="true" />
@@ -290,12 +298,12 @@ export function EventDetailPage({ eventId }: EventDetailPageProps) {
                       },
                       {
                         label: "Prazo de inscrição",
-                        value: formatDate(event.registrationDeadline),
+                        value: formatEventDeadline(event.registrationDeadline),
                         icon: <CalendarDays size={20} aria-hidden="true" />,
                       },
                       {
                         label: "Prazo de pagamento",
-                        value: formatDate(event.paymentDeadline),
+                        value: formatEventDeadline(event.paymentDeadline),
                         icon: <Clock size={20} aria-hidden="true" />,
                       },
                       event.observations && {
@@ -321,12 +329,12 @@ export function EventDetailPage({ eventId }: EventDetailPageProps) {
                   },
                   {
                     label: "Endereço",
-                    value: event.address,
+                    value: event.address ?? "—",
                     icon: <MapPin size={20} aria-hidden="true" />,
                   },
                   {
                     label: "Cidade / UF",
-                    value: `${event.city} - ${event.state}`,
+                    value: formatEventCityState(event, " - ") || "—",
                     icon: <MapPin size={20} aria-hidden="true" />,
                   },
                 ]}

@@ -32,6 +32,8 @@ const COLORS_SHARED_BY_BOTH_THEMES = [
   "--suoac-color-text-inverse",
   // O handoff define um unico scrim de modal.
   "--suoac-color-modal-scrim",
+  // E um unico scrim de sheet, o do painel no celular e no tablet.
+  "--suoac-color-sheet-scrim",
 ];
 
 /**
@@ -43,10 +45,10 @@ const SHADOWS_BUILT_ON_COLOR_TOKENS = ["--suoac-shadow-focus-ring"];
 
 /**
  * Famílias de cor que são as mesmas nos dois temas por decisão de design, e não
- * por esquecimento. Hoje só o painel de apresentação da tela de entrada: ele é
- * navy com texto branco independentemente do tema escolhido.
+ * por esquecimento: o painel de apresentação da tela de entrada e os controles
+ * sobre o navy do painel. Os dois são navy com branco independentemente do tema.
  */
-const THEME_AGNOSTIC_COLOR_PREFIXES = ["--suoac-color-brand-panel"];
+const THEME_AGNOSTIC_COLOR_PREFIXES = ["--suoac-color-brand-panel", "--suoac-color-on-navy"];
 
 function isSharedByBothThemes(token: string): boolean {
   if (COLORS_SHARED_BY_BOTH_THEMES.includes(token)) return true;
@@ -147,5 +149,15 @@ describe("espelho TypeScript dos tokens", () => {
     expect(themeTokens.typography.fontSize.body).toBe("1rem");
     expect(themeTokens.radius.xl).toBe("20px");
     expect(themeTokens.zIndex.modal).toBe(100);
+  });
+
+  it("mantém a escala de camadas: menu < modal < menu dentro de modal < toast < overlay", () => {
+    const { dropdown, modal, modalDropdown, toast, overlay } = themeTokens.zIndex;
+
+    expect(modalDropdown).toBe(110);
+    expect([dropdown, modal, modalDropdown, toast, overlay]).toEqual(
+      [dropdown, modal, modalDropdown, toast, overlay].toSorted((a, b) => a - b),
+    );
+    expect(new Set([dropdown, modal, modalDropdown, toast, overlay]).size).toBe(5);
   });
 });

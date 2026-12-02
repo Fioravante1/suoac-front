@@ -11,7 +11,7 @@ import {
   type PaymentStatus,
 } from "@/entities/event-passenger";
 import { eventPassengerListOptions } from "@/entities/event-passenger";
-import { EVENT_TYPES, type Event } from "@/entities/event";
+import { hasSelectableEventDays, type Event } from "@/entities/event";
 import { useMutation, useQuery, useQueryClient, queryKeys } from "@/shared/api";
 import type { ActionResult } from "@/shared/api";
 import { isCircuitRole } from "@/shared/auth";
@@ -29,7 +29,11 @@ import { SkeletonTableRows } from "@/shared/ui/skeleton";
 import { Tooltip } from "@/shared/ui/tooltip";
 import { useToast } from "@/shared/ui/toast";
 
-import { EnrollPassengerModal, enrollPassengerAction, type EnrollPassengerPayload } from "@/features/enroll-passenger";
+import {
+  EnrollPassengerModal,
+  useEnrollPassengerMutation,
+  type EnrollPassengerPayload,
+} from "@/features/enroll-passenger";
 import { ExportPassengersButton } from "@/features/export-event-passengers";
 import { UpdateDaysModal, updateEventPassengerDaysAction } from "@/features/update-event-passenger-days";
 import { removeEventPassengerAction } from "@/features/remove-event-passenger";
@@ -60,7 +64,10 @@ export function EventEnrollmentsSection({ event, userRole, userCongregationId }:
   const queryClient = useQueryClient();
 
   const canManage = canManageEventPassengers(event.status);
-  const isRegionalConvention = event.type === EVENT_TYPES.REGIONAL_CONVENTION;
+  const isCircuitUser = isCircuitRole(userRole);
+  // Os papéis do circuito inscrevem com ou sem congregação; os da congregação precisam da deles.
+  const canEnroll = isCircuitUser || Boolean(userCongregationId);
+  const hasDayChoice = hasSelectableEventDays(event.days ?? []);
 
   const { data: passengersData, isFetching, isError } = useQuery(eventPassengerListOptions(event.id, page));
 
@@ -83,15 +90,7 @@ export function EventEnrollmentsSection({ event, userRole, userCongregationId }:
     queryClient.invalidateQueries({ queryKey: queryKeys.financialSummary.all });
   }
 
-  const enrollMutation = useMutation({
-    mutationFn: (payload: EnrollPassengerPayload) => enrollPassengerAction(event.id, payload),
-    onSuccess: (result) => {
-      if (result.success) {
-        invalidateQueries();
-        toast.success("Passageiro inscrito com sucesso.");
-      }
-    },
-  });
+  const enrollMutation = useEnrollPassengerMutation(event.id);
 
   const updateDaysMutation = useMutation({
     mutationFn: ({ epId, dayIds }: { epId: string; dayIds: string[] }) => updateEventPassengerDaysAction(epId, dayIds),
@@ -143,7 +142,7 @@ export function EventEnrollmentsSection({ event, userRole, userCongregationId }:
         onSelect: () => paymentsModal.open(ep),
       },
       canManage &&
-        isRegionalConvention && {
+        hasDayChoice && {
           id: "days",
           label: "Editar dias",
           icon: <CalendarCheck size={16} aria-hidden="true" />,
@@ -168,7 +167,7 @@ export function EventEnrollmentsSection({ event, userRole, userCongregationId }:
     {
       id: "days",
       header: "Dias",
-      visible: isRegionalConvention,
+      visible: hasDayChoice,
       cell: (ep) => (
         <div className={styles.dayBadges}>
           {sortDaysByDate(ep.days).map((day) => (
@@ -281,23 +280,14 @@ export function EventEnrollmentsSection({ event, userRole, userCongregationId }:
         </>
       )}
 
-      {userCongregationId && (
+      {canEnroll && (
         <EnrollPassengerModal
           open={enrollModal.isOpen}
           onClose={enrollModal.close}
           onSubmit={handleEnroll}
           event={event}
-          congregationId={userCongregationId}
-        />
-      )}
-
-      {!userCongregationId && isCircuitRole(userRole) && (
-        <EnrollPassengerModal
-          open={enrollModal.isOpen}
-          onClose={enrollModal.close}
-          onSubmit={handleEnroll}
-          event={event}
-          congregationId=""
+          isCircuitUser={isCircuitUser}
+          congregationId={userCongregationId ?? ""}
         />
       )}
 

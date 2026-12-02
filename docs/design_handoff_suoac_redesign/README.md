@@ -1,7 +1,7 @@
 # Handoff: Redesign SUOAC (Dashboard do circuito + Login + Convite)
 
 ## Visão geral
-Redesign do painel do **Coordenador do arranjo de ônibus no circuito** no SUOAC: gestão de eventos (congressos/assembleias), ônibus, passageiros, pagamentos, congregações e listas de embarque. Inclui login, recuperação de senha, primeiro acesso por convite e **autocadastro de circuito**.
+Redesign do painel do **Coordenador do arranjo de ônibus no circuito** no SUOAC: gestão de eventos (congressos/assembleias), ônibus, passageiros, pagamentos, congregações e listas de embarque. Inclui login, recuperação de senha, primeiro acesso por convite, **autocadastro de circuito** e **alteração de senha com o usuário logado** (seção 12).
 
 Repositório alvo: `Fioravante1/suoac-front` (branch `main`). Tokens base vieram de `app/globals.css` e `src/app/styles/theme-tokens.ts`; o shell atual (`src/widgets/app-shell/ui/*`, menu lateral) é **substituído** pela navegação descrita abaixo.
 
@@ -17,7 +17,7 @@ Os arquivos `.dc.html` são **referências de design em HTML** — protótipos q
 Nunca usar "coordenador" sozinho: existe também o **coordenador do corpo de anciãos**. Sempre escrever **Coordenador do arranjo de ônibus no circuito** / **na congregação** (forma curta aceitável em espaços estreitos: "Coord. do arranjo").
 
 ## Navegação (sem menu lateral)
-Dashboard: largura mínima de design **1280px** (versão mobile do painel ainda não desenhada). Login e Convite são responsivos (ver seção 9). Fonte única: **Geist** (400/500/600/700, Google Fonts).
+Dashboard: desktop ≥ 1280px, tablet (760–1279px) e celular (< 760px) na seção 10. Login e Convite são responsivos (ver seção 9). Fonte única: **Geist** (400/500/600/700, Google Fonts).
 
 ### Faixa fixa do evento (topo, fundo `--navy`)
 Altura 68px, padding horizontal 40px, texto branco. Da esquerda para a direita:
@@ -29,7 +29,7 @@ Altura 68px, padding horizontal 40px, texto branco. Da esquerda para a direita:
 - **Notificações**: popover com feed; "marcar todas como lidas".
 - **Encerrar inscrições**: abre confirmação "Encerrar inscrições agora?" com consequências; após confirmar, o estado do evento muda (ponto de status e rótulos).
 - **Cadastrar passageiro** (primário): abre o modal "Novo passageiro" (ver abaixo). É o único ponto para cadastro avulso.
-- **Avatar** do usuário: popover com nome, **circuito** e **privilégio "Coordenador do arranjo de ônibus no circuito"**, troca de tema claro/escuro e sair.
+- **Avatar** do usuário: popover com nome, **circuito** e **privilégio "Coordenador do arranjo de ônibus no circuito"**, troca de tema claro/escuro, **Alterar senha** (abre o modal da seção 12) e sair.
 
 Abaixo da faixa: resumo do evento (contagem regressiva "Faltam N dias", KPIs) e **abas**: Visão geral · Passageiros · Financeiro · Congregações · Ônibus · Listas e exportações. Estado `tabC`.
 
@@ -131,7 +131,7 @@ O app é uma única web responsiva (sem app nativo). Breakpoints por largura da 
 - Inputs: focus borda `--primary` + `box-shadow: 0 0 0 4px var(--primary-s)`.
 
 ## Estado (principal)
-`tabC` (aba), `evIdx` (evento), `selDay`, `busPage`, `busFilter`, `busView`; modais: `evOpen, notifOpen, userOpen, searchOpen, confirmOpen, drawerOpen (novo passageiro), payOpen, ncOpen (nova congregação), abOpen (adicionar ônibus), delBus, shOpen, impOpen/imp`; filtros de Passageiros `pq, pCong, pPay, pDays, pSort, pPage, pSel`; Financeiro `finSort, finHover`; Congregações `cgF, cgQ, cgDay`; Listas `lxCols, lxBusAll`. Dados: eventos → dias → ônibus (46 lugares) → passageiros (`legs[dia] = {bus, seat}`, `status`, `total`, `paid`), congregações (nome, código, coordenador, assistente), histórico de passageiros de eventos anteriores (busca por nome/RG).
+`tabC` (aba), `evIdx` (evento), `selDay`, `busPage`, `busFilter`, `busView`; modais: `evOpen, notifOpen, userOpen, searchOpen, confirmOpen, drawerOpen (novo passageiro), payOpen, ncOpen (nova congregação), abOpen (adicionar ônibus), delBus, shOpen, impOpen/imp, pwOpen/pw (alterar senha)`; filtros de Passageiros `pq, pCong, pPay, pDays, pSort, pPage, pSel`; Financeiro `finSort, finHover`; Congregações `cgF, cgQ, cgDay`; Listas `lxCols, lxBusAll`. Dados: eventos → dias → ônibus (46 lugares) → passageiros (`legs[dia] = {bus, seat}`, `status`, `total`, `paid`), congregações (nome, código, coordenador, assistente), histórico de passageiros de eventos anteriores (busca por nome/RG).
 
 ## Design tokens
 Aplicar via CSS custom properties (no protótipo, escopadas em `[data-art]`; tema escuro em `[data-theme="dark"]`).
@@ -174,12 +174,102 @@ Fundo da página fora do app: `#e4e9e7`. Links: `#1f6e5a`, hover `#174e40`.
 - Ícones: SVG inline estilo Lucide; usar a biblioteca de ícones do codebase (ex.: `lucide-react`).
 
 ## Arquivos
-- `SUOAC Dashboard.dc.html` — faixa do evento, abas e todos os modais (fonte da verdade do painel).
-- `SUOAC Navegacao.dc.html` — canvas de exploração da navegação do painel (barra de comando, dock flutuante e hub do evento). Não substitui o Dashboard.
+- `SUOAC Dashboard.dc.html` — versão antiga da navegação (histórico; **não usar** como referência).
 - `SUOAC Login.dc.html` — login, recuperação, nova senha e autocadastro do circuito.
 - `SUOAC Convite.dc.html` — cadastro do coordenador da congregação pelo link de convite.
+- `SUOAC Dashboard Mobile.dc.html` — dashboard para celular e tablet (ver seção 10).
+- `SUOAC Lacunas.dc.html` + `SUOAC Lacunas Vitrine.dc.html` — estados e papéis (seção 11).
+- `SUOAC Dashboard v3.dc.html` — **painel desktop (fonte da verdade)**, com rascunho, cancelado, sem evento, criar/editar evento e papéis da congregação integrados (seção 11) e modal Alterar senha (seção 12).
 - `SUOAC Mobile.dc.html` — vitrine com as 19 telas em celular (390×844), agrupadas por fluxo.
 - `SUOAC Tablet.dc.html` — vitrine em tablet: 9 telas em retrato (820×1180) e 3 em paisagem (1180×820).
 - `support.js` — runtime necessário apenas para abrir os protótipos no navegador.
 - `assets/` — logos.
 - `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito).
+
+
+### 10. Dashboard em celular e tablet
+- **Celular (< 760px): app próprio** — `SUOAC Dashboard Mobile.dc.html` (largura máx. 440px). Não é o desktop comprimido.
+  - Navegação inferior fixa (vidro + blur): Início · Passageiros · **FAB central "+" (Cadastrar passageiro)** · Financeiro · Mais. Alvos ≥ 44px.
+  - Topo navy compacto (64px): nome do evento abre sheet de eventos; busca (tela cheia), notificações (sheet), avatar → aba Mais.
+  - **Início**: hero navy (dias 23/24/25, "Faltam 16 dias", stepper de 4 etapas com rótulo, Encerrar inscrições); KPIs 2×2 tocáveis; Ocupação com segmentado Sex/Sáb/Dom, número de lugares livres, chips Todos/Com vagas/Lotados e carrossel horizontal (scroll-snap) de ônibus com mapa de assentos deitado (12×4); Atenção; Top 5 de menor % pago.
+  - **Passageiros**: busca + chips sticky (status e congregação → sheet); linhas com avatar na cor do status, congregação, dias (SEX/SÁB/DOM), pílula de status e valor em aberto; toque abre sheet com viagens, pagamento e ações; menu ⋯ com Importar/Exportar.
+  - **Financeiro**: card navy (arrecadado, barra pago/parcial/pendente, Ver em aberto, Registrar), aviso de ritmo, segmentado Por congregação / Últimos pagamentos.
+  - **Mais**: card de conta (privilégio "Coordenador do arranjo de ônibus no circuito"), atalhos para Ônibus, Congregações, Listas (telas empilhadas com "‹ Mais" e ação no topo), tema escuro, **alterar senha** (tela cheia no celular, modal 620px no tablet — seção 12; não envia mais link por e-mail direto), sair.
+  - Todos os detalhes e ações abrem como **bottom sheets** (alça, fundo escurecido, máx. 86–92vh): passageiro, ônibus (mapa vertical + lista), congregação, registrar pagamento (valor grande, atalhos R$ 40/80/120, Pix/Dinheiro/Cartão), exportar lista (dia + formato PDF/Excel/WhatsApp), confirmar encerramento.
+  - **Cadastrar passageiro**: tela cheia; primeiro busca no histórico do circuito ("Usar" preenche), ou "Cadastrar como novo"; formulário com dias (mostrando lugares livres), pagamento Pendente/Parcial/Pago (Parcial abre campo de valor) e rodapé fixo com total + Cadastrar.
+  - Inputs 16px (sem zoom no iOS). Estados por hash: `#inicio #passageiros #financeiro #mais #congregacoes #onibus #listas #cadastrar #cadastrar-form #sheet-onibus #sheet-passageiro #sheet-congregacao #alterar-senha #alterar-senha-preenchida #alterar-senha-email #senha-alterada`.
+- **Tablet (760–1279px)**: `SUOAC Dashboard Mobile.dc.html` (o mesmo app, layout próprio ≥ 760px via objeto `T`): navegação em pílula flutuante (máx. 560px, bottom 16px) com FAB; Início em grade (hero com áreas "date btn" / "steps", KPIs 4 colunas, Ocupação | Atenção + Ranking); **Passageiros em mestre-detalhe** (lista + ficha fixa 360px; toque troca a ficha); Financeiro em 2 colunas; Mais, Listas e Congregações em 2 colunas; Ônibus em 4 colunas; sheets viram **modais centrais** (540px, `popM`); Cadastrar e Busca viram modais grandes (620px, 90vh) com fundo escurecido.
+- Alternativa legada para tablet: `SUOAC Dashboard v3.dc.html` — mesmo dashboard do desktop, responsivo via objeto `R` em `renderVals()` (estado `vw`): colunas laterais descem, KPIs 2×2, abas roláveis, faixa do evento empilhada, palco com 3 ônibus, linhas de passageiros em 2 linhas (grid-template-areas), modais com largura máx. 100%. A partir de 1280px = desktop.
+
+
+### 11. Lacunas: estados e papéis (`SUOAC Lacunas.dc.html`)
+Arquivo único e responsivo (celular < 760, tablet 760–1279, desktop ≥ 1280; estado `vw`, objeto `L`). Vitrine com as 10 telas nos 3 tamanhos: `SUOAC Lacunas Vitrine.dc.html`. Hashes entre parênteses.
+- **Circuito sem evento** (`#sem-evento`): card navy com "Nenhum evento em andamento", **Criar evento** e **Duplicar o último**; lista de eventos anteriores com "Duplicar" (copia datas, valor, ônibus e congregações); resumo do circuito (congregações, coordenadores ativos, convites pendentes). Topo mostra "Nenhum evento ativo" com ponto cinza.
+- **Criar / editar evento** (`#criar-evento`, `#editar-evento`): tipo (Assembleia de circuito / Congresso regional / Outro), nome, local; dias de viagem (cada dia com saída/retorno e nº de ônibus; adicionar/remover); valor por dia, prazo de inscrição e de pagamento; stepper de ônibus por dia e lugares por ônibus (padrão 46); toggles "Todas as congregações" e "Avisar coordenadores ao publicar". Coluna lateral (sticky no desktop, abaixo no tablet/celular) com **prévia** de como as congregações veem o evento + checklist "Pronto para publicar". Ações: Salvar rascunho / **Publicar e abrir inscrições** (no celular em barra fixa inferior). Editar adiciona **zona de risco** "Cancelar evento".
+- **Evento em rascunho** (`#rascunho`): pílula "Rascunho" no topo; card tracejado com progresso (3 de 5) e itens pendentes com ação (ex.: Ônibus → Adicionar); "Editar evento" / "Publicar"; nota: é possível publicar sem ônibus. Card "Ao publicar" explica o que acontece.
+- **Evento cancelado** (`#cancelado`): faixa `--crit-s` com data, autor e efeitos (inscrições e pagamentos bloqueados, congregações avisadas) + "Duplicar como novo"; KPIs (afetados, a devolver, já devolvido, congregações quitadas); **devoluções por congregação** com barra e status Devolvido / Em andamento / Pendente; exportar lista.
+- **Papéis da congregação**:
+  - **Coordenador do arranjo de ônibus na congregação** (`#congregacao`): escopo só da própria congregação ("Jardim Paulista · Cód. 31245" no topo). Hero navy com status das inscrições, **Finalizar lista** (envia ao circuito; vira "Reabrir lista") e Cadastrar passageiro; KPIs (inscritos por dia, % pago, em aberto, lugares livres no circuito); passageiros da congregação; prazos; equipe. Navegação: Visão geral · Passageiros · Pagamentos · Equipe.
+  - **Assistente** (`#assistente`): mesmo painel, "Finalizar lista" desabilitado com nota explicando que só o coordenador finaliza; sem aba Equipe.
+  - **Equipe** (`#equipe`, `#equipe-vazia`): card do coordenador (entrou por convite do circuito); assistente atual com "Remover acesso" ou formulário **Promover um assistente** (nome, e-mail, telefone — opcional); tabela de permissões Coordenador × Assistente (assistente não finaliza lista nem gerencia equipe; ninguém vê outras congregações).
+- **Ônibus · detalhe e edição** (`#onibus-detalhe`): planta 46 lugares (guia em `--info`), veículo e motorista (empresa, placa, motorista, telefone, ponto de embarque, saída), guia a bordo com troca, toggle de rastreamento no dia, Excluir ônibus / Lista de embarque / Salvar.
+
+- **Integração no painel desktop** (`SUOAC Dashboard v3.dc.html`, fonte da verdade para desktop): as lacunas vivem dentro do painel real, com a mesma faixa navy, abas, cards e modais.
+  - **Seletor de evento**: inclui eventos em *Rascunho* e *Cancelado*. Rascunho → pílula "Rascunho · só você vê", faixa sem timeline/abas, ações "Editar evento" / "Publicar e abrir inscrições" e painel com checklist (3 de 5) + "Ao publicar". Cancelado → pílula vermelha, ação "Duplicar como novo", faixa `--crit-s`, KPIs e devoluções por congregação.
+  - **Criar novo evento / Editar evento atual** (no mesmo menu): modal central 1040px (padrão do "Novo passageiro"): formulário à esquerda (tipo, nome, local, dias, valor e prazos, ônibus por dia, lugares, toggles) e painel navy à direita com prévia + checklist. Editar tem zona de risco "Cancelar evento". Salvar rascunho → evento vira rascunho; Publicar → evento aberto.
+  - **Circuito sem evento**: faixa só com o topo ("Nenhum evento ativo"), sem abas; card navy com Criar evento / Duplicar o último + eventos anteriores.
+  - **Papéis da congregação**: topo mostra "Jardim Paulista · Cód. 31245", avatar e menu com o usuário do papel (Ana Souza / Paulo Lima) e o privilégio correto. Abas: Visão geral · Passageiros (filtrado na congregação) · Equipe (só coordenador). Botão da faixa vira **Finalizar lista** (assistente: bloqueado com aviso). Visão geral com KPIs, passageiros, prazos e equipe; Equipe com promover/remover assistente e tabela de permissões.
+  - **Protótipo**: menu do avatar → "Ver o protótipo como" (Circuito · Coord. na congregação · Assistente · Circuito sem evento). Hashes: `#rascunho #cancelado #sem-evento #criar-evento #editar-evento #congregacao #assistente #equipe #equipe-vazia`. Estado: `role` (circ/coord/assist), `noEvent`, `evIdx` (1 rascunho, 3 cancelado), `evForm` (create/edit), `ef`, `finalized`, `hasAssist`.
+  - Ônibus · detalhe e edição segue apenas em `SUOAC Lacunas.dc.html` (`#onibus-detalhe`).
+- `SUOAC Lacunas.dc.html` continua como referência de tablet e celular dessas telas; na vitrine, as molduras de desktop já abrem o painel real.
+
+
+### 12. Alterar senha (usuário logado)
+Entrada: menu do avatar → **Alterar senha** (`SUOAC Dashboard v3.dc.html`, todos os papéis: circuito, coordenador e assistente da congregação) e aba **Mais → Alterar senha** (`SUOAC Dashboard Mobile.dc.html`). Diferente da **Nova senha** do login (seção 7), aqui a pessoa já está autenticada: confirma a senha atual em vez de usar um link.
+
+**Decisões de UX**
+- **Modal central**, nunca drawer (padrão do projeto). Desktop 560px; tablet idem; celular < 760px no painel v3 abre ancorado embaixo (mesmo `R.mdM`/`R.mdBR` dos outros modais); no app celular é **tela cheia** com rodapé fixo (teclado + sheet não convivem bem), no tablet modal 620px.
+- **Senha atual obrigatória** — protege contra quem pega o aparelho desbloqueado. Link "Esqueceu a senha atual?" ao lado do rótulo leva ao caminho por e-mail **sem sair do modal**.
+- Reaproveita **exatamente** o padrão da Nova senha (medidor 4 níveis, requisitos 2×2 em tempo real, confirmação "✓ As senhas coincidem") para o usuário reconhecer as regras.
+- **Erros inline** no campo que causou (texto `--crit` 13px com ícone + borda `--crit` + `shake`), não em faixa no topo: o modal é curto e o erro fica ao lado da correção. O erro some ao digitar naquele campo.
+- **CTA sempre clicável**, opacidade .55 enquanto incompleto (como no login): o clique aponta o primeiro problema em vez de um botão "morto" sem explicação.
+- **Desconectar os outros dispositivos**: marcado por padrão, mostra quantos e o último acesso ("3 dispositivos conectados · último acesso ontem, 21:14 (Android)"). A sessão atual **nunca** cai — rodapé diz "Você continua conectado aqui".
+- Fechar (X, Cancelar, Esc, clique fora) **descarta** o que foi digitado, sem confirmação; senhas nunca ficam em estado ao reabrir.
+
+**Anatomia (estado formulário)**
+- Cabeçalho (padding 26px 28px; celular 22px 18px): ícone 44×44 radius 14 (`--primary-s`/`--primary`, cadeado), título "Alterar senha" 600 22px, subtítulo 13px `--text2` "{e-mail} · Última alteração há N meses" (ellipsis), fechar 36×36.
+- **Senha atual**: rótulo 500 13px `--text2` + link "Esqueceu a senha atual?" (500 13px `--primary`). Input 48px, radius 12, borda 1.5px `--border2`, fundo `--bg`, ícone chave, mostrar/ocultar (botão 38×38 com `aria-label`), `autocomplete="current-password"`.
+- Divisor 1px `--border`.
+- **Nova senha**: input igual (ícone cadeado, `autocomplete="new-password"`, `aria-describedby` → requisitos) + medidor 4 segmentos 4px (Fraca `--crit` → Razoável `--attn` → Boa `--primary` → Forte `--succ`) + rótulo do nível (`aria-live="polite"`).
+- **Requisitos** em `--muted`, radius 14, padding 14px 16px, grade 2×2 (1 coluna < 760px): 8+ caracteres, maiúscula, número, símbolo — bolinha 18px vira `--succ` com check.
+- **Confirme a nova senha**: à direita do rótulo "✓ As senhas coincidem" (`--succ`) / "As senhas não coincidem" (`--crit`); borda vira `--succ` quando coincide.
+- **Desconectar os outros dispositivos**: card clicável (borda `--border`, radius 14, padding 14px 16px), checkbox 20px radius 6 (`role="checkbox"`, `aria-checked`).
+- Rodapé (fundo `--bg`, borda superior, padding 16px 28px): nota "Você continua conectado aqui" (oculta no celular) · **Cancelar** (ghost 46px) · **Alterar senha** (primário 46px, sombra `0 6px 16px rgb(31 110 90/.25)`, spinner + "Salvando…"). No celular os dois botões dividem a largura.
+
+**Validação (ordem do clique / Enter em qualquer campo)**
+1. Senha atual vazia → "Informe sua senha atual".
+2. Requisitos incompletos → "A nova senha ainda não atende a todos os requisitos".
+3. Nova = atual → "A nova senha precisa ser diferente da atual".
+4. Confirmação diferente → "As senhas não coincidem".
+5. Servidor: senha atual errada → limpa o campo, foca nele, "Senha atual incorreta · N tentativas restantes" (5 tentativas).
+6. **Tentativas esgotadas**: faixa `--crit-s` no topo ("Por segurança, a troca usando a senha atual fica bloqueada por 15 minutos…") com botão **Redefinir pelo e-mail**; campos e CTA desabilitados (opacidade .45). O limite e o tempo de bloqueio vêm do backend.
+
+**Esqueceu a senha atual** (mesmo modal, transição `slideL`)
+- "Redefinir pelo e-mail": envia link para o e-mail da conta; nota em `--muted`: link vale 30 min e é de uso único; a sessão atual continua até criar a nova senha. Rodapé: ‹ Voltar · **Enviar link**.
+- "Confira seu e-mail": ícone envelope `--info-s` com `pwPop`; "Reenviar em 0:59" (contagem de 60s) → vira link "Reenviar link" (toast "Link reenviado…"). Rodapé: **Concluir**. O link abre a **Nova senha** do Login (seção 7).
+
+**Sucesso**
+- Ícone escudo 60×60 `--succ-s`/`--succ` (`pwPop`), "Senha alterada" (`role="status"`), texto conforme a opção de dispositivos, resumo em `--muted` (Conta · Outros dispositivos "3 desconectados"/"Mantidos conectados" · Alterada em "Hoje, 14:32"), aviso: "Enviamos um aviso de segurança para seu e-mail…". Rodapé: **Concluir**.
+
+**Implementação (requisitos para o front/back)**
+- Endpoint autenticado com `senhaAtual`, `novaSenha`, `encerrarOutrasSessoes`; ao sucesso o backend revoga os outros refresh tokens/sessões, mantém a atual e envia e-mail de aviso.
+- Rate limit por usuário (5 tentativas / 15 min) e resposta com tentativas restantes.
+- Para gerenciadores de senha: o `<form>` real deve conter um campo `username` oculto visualmente (não `display:none`) com o e-mail e `autocomplete="username"`; submit nativo do form.
+- Foco inicial na senha atual; Esc fecha; Enter envia; foco preso no modal (`role="dialog"`, `aria-modal`, `aria-labelledby`).
+- Animações: `pwShake` (erro), `pwSpin` (spinner), `pwPop` (ícones de estado); keyframes no `<helmet>` dos dois arquivos.
+
+**Protótipo**
+- Estado: `pwOpen`, `pw` = `{ cur, p1, p2, s0–s2 (mostrar), out, focus, status: idle|loading|done, step: form|forgot|sent, err, errF (0 atual · 1 nova · 2 confirmação), tries, sentAt, at }`. Lógica em `pwVals()` (igual nos dois arquivos).
+- Digite qualquer senha atual que contenha **"errada"** para simular senha incorreta; 5 erros levam ao bloqueio.
+- Hashes — `SUOAC Dashboard v3.dc.html`: `#alterar-senha #alterar-senha-preenchida #alterar-senha-erro #alterar-senha-bloqueada #alterar-senha-email #senha-alterada`; `SUOAC Dashboard Mobile.dc.html`: `#alterar-senha #alterar-senha-preenchida #alterar-senha-email #senha-alterada`.
+- Ainda sem captura em `screenshots/` e fora das vitrines `SUOAC Mobile.dc.html` / `SUOAC Tablet.dc.html`.
