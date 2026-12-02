@@ -263,20 +263,26 @@ PRs abertos pelo owner do repositório não precisam de revisor.
 
 ### CI (GitHub Actions)
 
-Todo push e PR para `main` ou `develop` aciona a pipeline de CI, que executa 5 jobs:
+Todo push e PR para `main` ou `develop` aciona a pipeline de CI:
 
 ```text
 lint ──────────┐
 typecheck ─────┤
-test ──────────┼──▶ build (só roda se todos passarem)
+test ──────────┼──▶ build ──▶ deploy-production (só em push para main)
 architecture ──┘
+e2e
+visual
 ```
 
 - **lint** — ESLint + Prettier (`yarn lint` + `yarn format:check`)
 - **typecheck** — TypeScript (`yarn typecheck`)
 - **test** — Vitest com coverage (`yarn test:coverage`)
 - **architecture** — Steiger FSD (`yarn architecture:check`)
-- **build** — Next.js production build (`yarn build`), executa somente após os 4 checks
+- **e2e** — Playwright (`yarn test:e2e`), em paralelo aos demais
+- **visual** — regressão visual (`yarn test:visual`), em paralelo aos demais
+- **build** — Next.js production build (`yarn build`), executa somente após os 4 primeiros checks
+- **deploy-production** — `vercel deploy --prod`, só em push para `main` e depois do `build`. O
+  auto-deploy da Vercel em `main` fica desligado pelo `vercel.json`, para não duplicar
 
 A configuração fica em `.github/workflows/ci.yml`.
 
