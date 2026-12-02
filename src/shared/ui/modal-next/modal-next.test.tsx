@@ -355,4 +355,63 @@ describe("ModalNext", () => {
     rerender(<Harness open={false} />);
     expect(document.documentElement.style.overflow).toBe("");
   });
+  describe('com chrome="none"', () => {
+    it("não desenha cabeçalho, alça nem rodapé e nomeia o diálogo por aria-label", () => {
+      render(
+        <ModalNext open onClose={vi.fn()} title="Novo evento" chrome="none" variant="wide" footer={<span>rodapé</span>}>
+          <p>conteúdo próprio</p>
+        </ModalNext>,
+      );
+
+      const dialog = screen.getByRole("dialog", { name: "Novo evento" });
+
+      expect(dialog).toHaveAttribute("aria-label", "Novo evento");
+      expect(dialog).not.toHaveAttribute("aria-labelledby");
+      expect(screen.getByText("conteúdo próprio")).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: "Novo evento" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Fechar" })).not.toBeInTheDocument();
+      expect(screen.queryByText("rodapé")).not.toBeInTheDocument();
+    });
+
+    it("mantém Esc, foco no painel e o clique no fundo", () => {
+      const onClose = vi.fn();
+      const { baseElement } = render(
+        <ModalNext open onClose={onClose} title="Novo evento" chrome="none">
+          <p>conteúdo próprio</p>
+        </ModalNext>,
+      );
+
+      expect(screen.getByRole("dialog", { name: "Novo evento" })).toHaveFocus();
+
+      fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+      fireEvent.click(baseElement.querySelector('[aria-hidden="true"]') as HTMLElement);
+
+      expect(onClose).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it("não devolve o foco ao gatilho quando outra camada já tomou o foco", async () => {
+    const trigger = document.createElement("button");
+    document.body.append(trigger);
+    const other = document.createElement("div");
+    other.setAttribute("role", "dialog");
+    other.setAttribute("aria-modal", "true");
+    other.tabIndex = -1;
+    document.body.append(other);
+
+    const { unmount } = render(
+      <ModalNext open onClose={vi.fn()} title="Trocar evento" returnFocusRef={{ current: trigger }}>
+        conteúdo
+      </ModalNext>,
+    );
+
+    other.focus();
+    unmount();
+    await Promise.resolve();
+
+    expect(document.activeElement).toBe(other);
+
+    trigger.remove();
+    other.remove();
+  });
 });

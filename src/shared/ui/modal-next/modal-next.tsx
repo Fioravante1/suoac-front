@@ -42,6 +42,18 @@ import styles from "./modal-next.module.css";
  */
 export type ModalNextVariant = "sheet" | "wide";
 
+/**
+ * Estrutura interna do painel:
+ *
+ * - `default`: titulo, corpo e rodape fixos (o que todo modal do painel usa).
+ * - `none`: sem cabecalho, corpo nem rodape; quem usa desenha o painel inteiro, como os modais
+ *   de duas colunas do `v3` (formulario de evento, 1040px). Portal, scrim, trava de rolagem,
+ *   armadilha de foco, `Esc` e retorno de foco continuam valendo, e `title` vira o `aria-label`
+ *   do dialogo. Em `none`, o conteudo e filho direto de um painel flex de altura limitada no
+ *   celular e no tablet: ele mesmo rola.
+ */
+export type ModalNextChrome = "default" | "none";
+
 type ModalNextProps = Readonly<{
   open: boolean;
   onClose: () => void;
@@ -53,6 +65,7 @@ type ModalNextProps = Readonly<{
   children: ReactNode;
   footer?: ReactNode;
   variant?: ModalNextVariant;
+  chrome?: ModalNextChrome;
   className?: string;
   /**
    * Para onde o foco volta ao fechar. Sem ele, volta a quem tinha o foco quando o
@@ -75,6 +88,7 @@ export function ModalNext({
   children,
   footer,
   variant = "sheet",
+  chrome = "default",
   className,
   returnFocusRef,
 }: ModalNextProps) {
@@ -150,6 +164,9 @@ export function ModalNext({
       // foco so volta depois que o painel saiu de fato do documento.
       queueMicrotask(() => {
         if (panel.isConnected || !returnTarget?.isConnected) return;
+        // Outra camada tomou o foco, como o formulário que abre no mesmo clique que fecha o
+        // sheet: devolver o foco ao gatilho o levaria para trás do fundo escurecido dela.
+        if (document.activeElement?.closest('[aria-modal="true"]')) return;
 
         returnTarget.focus();
       });
@@ -158,7 +175,8 @@ export function ModalNext({
 
   if (!open || !isClient) return null;
 
-  const isSheet = variant === "sheet";
+  const isChromeless = chrome === "none";
+  const hasHandle = variant === "sheet" && !isChromeless;
   // Sem icone nem subtitulo o cabecalho e so o titulo, como sempre foi.
   const hasHeading = Boolean(icon) || Boolean(subtitle);
   const titleElement = (
@@ -175,41 +193,50 @@ export function ModalNext({
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-label={isChromeless ? title : undefined}
+        aria-labelledby={isChromeless ? undefined : titleId}
         tabIndex={-1}
-        className={[styles.panel, VARIANT_CLASS[variant], className].filter(Boolean).join(" ")}
+        className={[styles.panel, VARIANT_CLASS[variant], isChromeless && styles.chromeless, className]
+          .filter(Boolean)
+          .join(" ")}
       >
-        {isSheet && (
+        {isChromeless && <LayerDepthProvider>{children}</LayerDepthProvider>}
+
+        {hasHandle && (
           <div className={styles.handle} aria-hidden="true" onClick={onClose}>
             <span className={styles.handleBar} />
           </div>
         )}
 
-        <header className={styles.header}>
-          {!hasHeading && titleElement}
-          {hasHeading && (
-            <div className={styles.heading}>
-              {icon && (
-                <span className={styles.icon} aria-hidden="true">
-                  {icon}
-                </span>
-              )}
-              <div className={styles.headingText}>
-                {titleElement}
-                {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+        {!isChromeless && (
+          <header className={styles.header}>
+            {!hasHeading && titleElement}
+            {hasHeading && (
+              <div className={styles.heading}>
+                {icon && (
+                  <span className={styles.icon} aria-hidden="true">
+                    {icon}
+                  </span>
+                )}
+                <div className={styles.headingText}>
+                  {titleElement}
+                  {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+                </div>
               </div>
-            </div>
-          )}
-          <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Fechar">
-            <X size={18} aria-hidden="true" />
-          </button>
-        </header>
+            )}
+            <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Fechar">
+              <X size={18} aria-hidden="true" />
+            </button>
+          </header>
+        )}
 
-        <LayerDepthProvider>
-          <div className={styles.body}>{children}</div>
+        {!isChromeless && (
+          <LayerDepthProvider>
+            <div className={styles.body}>{children}</div>
 
-          {footer && <footer className={styles.footer}>{footer}</footer>}
-        </LayerDepthProvider>
+            {footer && <footer className={styles.footer}>{footer}</footer>}
+          </LayerDepthProvider>
+        )}
       </div>
     </div>,
     document.body,

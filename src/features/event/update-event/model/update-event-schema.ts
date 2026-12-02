@@ -21,13 +21,19 @@ export const updateEventSchema = z.object({
   registrationDeadline: z.string().refine(isValidDate, dateMessage),
   paymentDeadline: z.string().refine(isValidDate, dateMessage),
   venue: z.string().trim().min(2, "Informe pelo menos 2 caracteres.").max(200, "Use no máximo 200 caracteres."),
-  address: z.string().trim().min(2, "Informe pelo menos 2 caracteres.").max(300, "Use no máximo 300 caracteres."),
-  city: z.string().trim().min(2, "Informe pelo menos 2 caracteres.").max(100, "Use no máximo 100 caracteres."),
+  // Opcionais: o evento criado pelo formulário novo vem sem endereço, cidade e UF.
+  address: z.string().trim().max(300, "Use no máximo 300 caracteres.").optional(),
+  city: z
+    .string()
+    .trim()
+    .max(100, "Use no máximo 100 caracteres.")
+    .refine((value) => value === "" || value.length >= 2, "Informe pelo menos 2 caracteres.")
+    .optional(),
   state: z
     .string()
     .trim()
-    .length(2, "Use a sigla com 2 letras.")
-    .regex(/^[A-Za-z]{2}$/, "Use apenas letras."),
+    .refine((value) => value === "" || /^[A-Za-z]{2}$/.test(value), "Use a sigla com 2 letras.")
+    .optional(),
   observations: z.string().trim().optional(),
 });
 

@@ -3,3 +3,4 @@
 export { SelectedEventProvider, useEventSwitcher, useSelectedEvent, useWorkingEvent } from "./model";
 export type { EventSwitcherItem, EventSwitcherState, SelectedEventState, WorkingEventState } from "./model";
 export { EventSwitcherMenu, EventSwitcherSheet } from "./ui";
+export type { EventSwitcherAction } from "./ui";

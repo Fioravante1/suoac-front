@@ -44,6 +44,9 @@ const finished: EventSwitcherItem = {
   isSelected: false,
 };
 
+const onCreateEvent = vi.fn();
+const onEditEvent = vi.fn();
+
 function mockSwitcher(overrides: Partial<EventSwitcherState> = {}): EventSwitcherState {
   const state: EventSwitcherState = {
     current: congress,
@@ -55,8 +58,8 @@ function mockSwitcher(overrides: Partial<EventSwitcherState> = {}): EventSwitche
     prefetchEvents: vi.fn(),
     isSelecting: false,
     selectEvent: vi.fn(),
-    createEventHref: "/events",
-    editEventHref: "/events/evt-congresso",
+    canCreateEvent: true,
+    canEditEvent: true,
     ...overrides,
   };
   mocks.useEventSwitcher.mockReturnValue(state);
@@ -78,7 +81,7 @@ describe("EventSwitcherMenu", () => {
   it("mostra no botão o evento selecionado e o período, com o menu fechado", () => {
     mockSwitcher();
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
 
     const trigger = screen.getByRole("button", { name: /Congresso Regional 2026/ });
     expect(trigger).toHaveTextContent("23–25 out");
@@ -88,9 +91,9 @@ describe("EventSwitcherMenu", () => {
   });
 
   it("circuito sem evento atual mostra 'Nenhum evento ativo', com o ponto neutro da faixa", () => {
-    mockSwitcher({ current: null, editEventHref: null });
+    mockSwitcher({ current: null, canEditEvent: false });
 
-    const { container } = render(<EventSwitcherMenu />);
+    const { container } = render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
 
     expect(screen.getByRole("button", { name: /Nenhum evento ativo/ })).toBeInTheDocument();
     expect(container.querySelector('[data-variant="neutral"]')).toHaveAttribute("data-surface", "navy");
@@ -99,7 +102,7 @@ describe("EventSwitcherMenu", () => {
   it("com a troca a caminho, o botão mostra o carregamento", () => {
     mockSwitcher({ isSelecting: true });
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
 
     const trigger = screen.getByRole("button", { name: /Congresso Regional 2026/ });
     expect(trigger).toHaveAttribute("aria-busy", "true");
@@ -109,7 +112,7 @@ describe("EventSwitcherMenu", () => {
   it("abre com os eventos do circuito, período e status, e o selecionado marcado", () => {
     mockSwitcher();
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     const menu = openMenu();
 
     const items = within(menu).getAllByRole("menuitemradio");
@@ -128,7 +131,7 @@ describe("EventSwitcherMenu", () => {
   it("ao abrir, o foco vai para o evento selecionado", () => {
     mockSwitcher();
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     openMenu();
 
     expect(screen.getByRole("menuitemradio", { name: /Congresso Regional 2026/ })).toHaveFocus();
@@ -137,13 +140,13 @@ describe("EventSwitcherMenu", () => {
   it("abrindo antes de a lista chegar, o foco espera no menu e desce para o evento selecionado", () => {
     mockSwitcher({ events: [], isLoadingEvents: true });
 
-    const { rerender } = render(<EventSwitcherMenu />);
+    const { rerender } = render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     const menu = openMenu();
 
     expect(menu).toHaveFocus();
 
     mockSwitcher();
-    rerender(<EventSwitcherMenu />);
+    rerender(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
 
     expect(screen.getByRole("menuitemradio", { name: /Congresso Regional 2026/ })).toHaveFocus();
   });
@@ -151,7 +154,7 @@ describe("EventSwitcherMenu", () => {
   it("trocar de evento fecha o menu, devolve o foco ao botão e troca o evento do shell", () => {
     const switcher = mockSwitcher();
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     openMenu();
     fireEvent.click(screen.getByRole("menuitemradio", { name: /Assembleia de Circuito/ }));
 
@@ -163,7 +166,7 @@ describe("EventSwitcherMenu", () => {
   it("as setas andam entre os itens e dão a volta nas pontas", () => {
     mockSwitcher();
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     const menu = openMenu();
 
     fireEvent.keyDown(menu, { key: "ArrowDown" });
@@ -180,7 +183,7 @@ describe("EventSwitcherMenu", () => {
   it("a seta para baixo no botão abre o menu", () => {
     mockSwitcher();
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     fireEvent.keyDown(screen.getByRole("button", { name: /Congresso Regional 2026/ }), { key: "ArrowDown" });
 
     expect(screen.getByRole("menu")).toBeInTheDocument();
@@ -190,7 +193,7 @@ describe("EventSwitcherMenu", () => {
   it("a seta para cima no botão abre o menu pelo último item", () => {
     mockSwitcher();
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     fireEvent.keyDown(screen.getByRole("button", { name: /Congresso Regional 2026/ }), { key: "ArrowUp" });
 
     expect(screen.getByRole("menuitem", { name: "Editar evento atual" })).toHaveFocus();
@@ -199,7 +202,7 @@ describe("EventSwitcherMenu", () => {
   it("Esc fecha e devolve o foco ao botão", () => {
     mockSwitcher();
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     const menu = openMenu();
     fireEvent.keyDown(menu, { key: "Escape" });
 
@@ -222,37 +225,38 @@ describe("EventSwitcherMenu", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
-  it("Espaço ativa os links do menu, como Enter", () => {
+  it("criar e editar abrem o formulário de evento e fecham o menu", () => {
     mockSwitcher();
-    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
 
-    render(<EventSwitcherMenu />);
-    const menu = openMenu();
-    const create = screen.getByRole("menuitem", { name: "Criar novo evento" });
-    create.focus();
-    fireEvent.keyDown(menu, { key: " " });
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
+    openMenu();
 
-    expect(click).toHaveBeenCalled();
-    click.mockRestore();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Criar novo evento" }));
+    expect(onCreateEvent).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    // O gatilho do seletor segue na tela e é para onde o foco volta quando o formulário fechar.
+    const [returnFocusRef] = onCreateEvent.mock.calls[0];
+    expect(returnFocusRef.current).toBe(screen.getByRole("button", { name: /Congresso Regional 2026/ }));
+
+    openMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Editar evento atual" }));
+    expect(onEditEvent).toHaveBeenCalledTimes(1);
   });
 
-  it("criar e editar levam às telas de eventos", () => {
+  it("sem destino para criar e editar, o menu não oferece as ações", () => {
     mockSwitcher();
 
     render(<EventSwitcherMenu />);
     openMenu();
 
-    expect(screen.getByRole("menuitem", { name: "Criar novo evento" })).toHaveAttribute("href", "/events");
-    expect(screen.getByRole("menuitem", { name: "Editar evento atual" })).toHaveAttribute(
-      "href",
-      "/events/evt-congresso",
-    );
+    expect(screen.queryByRole("menuitem", { name: "Criar novo evento" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Editar evento atual" })).not.toBeInTheDocument();
   });
 
   it("sem permissão para criar nem editar, o menu só lista os eventos", () => {
-    mockSwitcher({ createEventHref: null, editEventHref: null });
+    mockSwitcher({ canCreateEvent: false, canEditEvent: false });
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     openMenu();
 
     expect(screen.queryByRole("menuitem")).not.toBeInTheDocument();
@@ -262,7 +266,7 @@ describe("EventSwitcherMenu", () => {
   it("mostra o carregamento da lista dentro do menu", () => {
     mockSwitcher({ events: [], isLoadingEvents: true });
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     const menu = openMenu();
 
     expect(menu).toHaveAttribute("aria-busy", "true");
@@ -272,7 +276,7 @@ describe("EventSwitcherMenu", () => {
   it("falha ao carregar a lista mostra o erro dentro do menu, que continua aberto, e tenta de novo", () => {
     const switcher = mockSwitcher({ events: [], isEventsError: true });
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     const menu = openMenu();
     fireEvent.click(screen.getByRole("menuitem", { name: "Tentar de novo" }));
 
@@ -284,9 +288,9 @@ describe("EventSwitcherMenu", () => {
   });
 
   it("circuito sem eventos diz isso, orienta a criar o primeiro e mantém a ação de criar", () => {
-    mockSwitcher({ current: null, events: [], editEventHref: null });
+    mockSwitcher({ current: null, events: [], canEditEvent: false });
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     fireEvent.click(screen.getByRole("button", { name: /Nenhum evento ativo/ }));
 
     expect(screen.getByRole("menu")).toHaveAccessibleDescription(
@@ -296,9 +300,9 @@ describe("EventSwitcherMenu", () => {
   });
 
   it("papel sem permissão de criar, num circuito sem eventos, fica sabendo que eles aparecem ali", () => {
-    mockSwitcher({ current: null, events: [], createEventHref: null, editEventHref: null });
+    mockSwitcher({ current: null, events: [], canCreateEvent: false, canEditEvent: false });
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     fireEvent.click(screen.getByRole("button", { name: /Nenhum evento ativo/ }));
 
     expect(screen.getByText("Quando o circuito criar um evento, ele aparece aqui.")).toBeInTheDocument();
@@ -307,7 +311,7 @@ describe("EventSwitcherMenu", () => {
   it("busca a lista antes de abrir, quando o ponteiro ou o foco chegam ao botão", () => {
     const switcher = mockSwitcher();
 
-    render(<EventSwitcherMenu />);
+    render(<EventSwitcherMenu onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     const trigger = screen.getByRole("button", { name: /Congresso Regional 2026/ });
     fireEvent.pointerEnter(trigger);
     fireEvent.focus(trigger);

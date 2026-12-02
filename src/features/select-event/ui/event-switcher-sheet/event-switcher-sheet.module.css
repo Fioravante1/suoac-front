@@ -53,6 +53,10 @@
 
 .create {
   display: flex;
+  width: 100%;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
   align-items: center;
   justify-content: center;
   gap: var(--suoac-space-2);

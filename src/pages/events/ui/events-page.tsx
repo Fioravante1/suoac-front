@@ -40,6 +40,7 @@ import {
   canDeleteEventStatus,
   canEnrollPassengers,
   canUpdateEventStatus,
+  formatEventCityState,
   formatEventDeadline,
   type Event,
 } from "@/entities/event";
@@ -143,10 +144,12 @@ function EventCard({
           <Clock size={16} aria-hidden="true" />
           Pagamento até {formatEventDeadline(event.paymentDeadline)}
         </span>
-        <span className={styles.metaItem}>
-          <MapPin size={16} aria-hidden="true" />
-          {event.city}, {event.state}
-        </span>
+        {formatEventCityState(event) && (
+          <span className={styles.metaItem}>
+            <MapPin size={16} aria-hidden="true" />
+            {formatEventCityState(event)}
+          </span>
+        )}
       </div>
 
       <div className={styles.cardFooter}>

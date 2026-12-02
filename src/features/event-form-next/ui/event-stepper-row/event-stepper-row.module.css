@@ -1,0 +1,91 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-3) var(--suoac-space-4);
+  border-top: 1px solid var(--suoac-color-border);
+}
+
+.row[data-first] {
+  border-top: 0;
+}
+
+.text {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: var(--suoac-space-1);
+  min-width: 0;
+}
+
+.label {
+  color: var(--suoac-color-text-primary);
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.description {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+}
+
+.soon {
+  order: 3;
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: var(--suoac-space-1) var(--suoac-space-2);
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-attention-soft);
+  color: var(--suoac-color-attention-text);
+  font-size: var(--suoac-font-size-caption);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.stepper {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--suoac-space-1);
+  padding: 3px;
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-surface-muted);
+}
+
+.stepButton {
+  width: 1.875rem;
+  height: 1.875rem;
+  border: 0;
+  border-radius: var(--suoac-radius-sm);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+  font-family: inherit;
+  font-size: var(--suoac-font-size-body);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.value {
+  min-width: 1.875rem;
+  text-align: center;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tablet e desktop: rótulo, aviso e controle numa linha só. */
+@media (min-width: 47.5rem) {
+  .text {
+    flex: 1;
+  }
+
+  .soon {
+    order: 0;
+    margin-left: 0;
+  }
+}
+
+.stepButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

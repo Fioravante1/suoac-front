@@ -20,6 +20,9 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
 /** Teto de dias de um evento do tipo Outro; a API recusa mais que isso. */
 export const MAX_OTHER_EVENT_DAYS = 7;
 
+/** Teto de dias de qualquer evento na API (`days` de 1 a 14); o tipo Outro tem o teto menor acima. */
+export const MAX_EVENT_DAYS = 14;
+
 /** A assembleia é sempre de 1 dia e não tem data final; os outros tipos têm. */
 export function usesEventEndDate(type: EventType): boolean {
   return type !== EVENT_TYPES.ASSEMBLY;
@@ -230,6 +233,17 @@ export function isLastActiveDayInEvent(days: readonly EventDayInEvent[]): boolea
   return days.filter((day) => day.status === EVENT_DAY_STATUSES.ACTIVE).length === 1;
 }
 
+/**
+ * Cidade e UF do evento ("Campinas, SP"), com o que houver: o formulário novo não pede os dois e
+ * o evento chega com `null`. Vazio quando nenhum dos dois existe.
+ */
+export function formatEventCityState(event: Pick<Event, "city" | "state">, separator = ", "): string {
+  return [event.city, event.state]
+    .map((part) => part?.trim())
+    .filter(Boolean)
+    .join(separator);
+}
+
 /** Primeiro e último dia do evento, como datas ISO. */
 export interface EventPeriod {
   start: string;
@@ -308,9 +322,10 @@ export interface Event {
   /** Mesma regra de `registrationDeadline`. */
   paymentDeadline: string;
   venue: string;
-  address: string;
-  city: string;
-  state: string;
+  /** `null` em evento criado pelo formulário novo, que informa só o local (`venue`). */
+  address: string | null;
+  city: string | null;
+  state: string | null;
   observations: string | null;
   /**
    * Quando as inscrições abriram: a publicação do rascunho. `null` em rascunho e em evento

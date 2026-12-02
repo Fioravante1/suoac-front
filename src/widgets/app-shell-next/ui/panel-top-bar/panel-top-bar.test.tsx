@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EVENT_STATUSES, EVENT_STATUS_LABELS } from "@/entities/event";
 import { USER_ROLES, type SessionUser } from "@/shared/auth";
 
+const formActions = vi.hoisted(() => ({ openCreate: vi.fn(), openEdit: vi.fn() }));
+vi.mock("../../model", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../model")>()),
+  useEventFormActions: () => formActions,
+}));
 import { PanelTopBar } from "./panel-top-bar";
 
 const mocks = vi.hoisted(() => ({
@@ -30,7 +35,25 @@ vi.mock("@/entities/circuit", async (importOriginal) => {
 });
 vi.mock("@/features/select-event", () => ({
   useEventSwitcher: mocks.useEventSwitcher,
-  EventSwitcherSheet: ({ open }: { open: boolean }) => open && <div role="dialog" aria-label="Eventos do circuito" />,
+  EventSwitcherSheet: ({
+    open,
+    onCreateEvent,
+    onEditEvent,
+  }: {
+    open: boolean;
+    onCreateEvent?: () => void;
+    onEditEvent?: () => void;
+  }) =>
+    open && (
+      <div role="dialog" aria-label="Eventos do circuito">
+        <button type="button" onClick={onCreateEvent}>
+          sheet cria
+        </button>
+        <button type="button" onClick={onEditEvent}>
+          sheet edita
+        </button>
+      </div>
+    ),
 }));
 
 const coordinator: SessionUser = {
@@ -79,6 +102,17 @@ describe("PanelTopBar", () => {
 
     expect(screen.getByRole("dialog", { name: "Eventos do circuito" })).toBeInTheDocument();
     expect(mocks.useEventSwitcher).toHaveBeenLastCalledWith({ isOpen: true });
+  });
+
+  it("liga a sheet ao formulário de evento do shell", () => {
+    render(<PanelTopBar />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Assembleia de Circuito/ }));
+    fireEvent.click(screen.getByRole("button", { name: "sheet cria" }));
+    fireEvent.click(screen.getByRole("button", { name: "sheet edita" }));
+
+    expect(formActions.openCreate).toHaveBeenCalledTimes(1);
+    expect(formActions.openEdit).toHaveBeenCalledTimes(1);
   });
 
   it("busca a lista de eventos antes de a sheet abrir", () => {

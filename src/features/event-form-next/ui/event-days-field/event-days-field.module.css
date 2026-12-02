@@ -1,0 +1,216 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.header {
+  display: flex;
+  float: left;
+  width: 100%;
+  justify-content: space-between;
+  gap: var(--suoac-space-3);
+  padding: 0;
+  margin-bottom: var(--suoac-space-3);
+}
+
+.header + * {
+  clear: both;
+}
+
+.label {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.count {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-small);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Celular: o bloco da data em cima, os campos embaixo e as ações ao lado do bloco. */
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "tile . actions"
+    "fields fields fields";
+  align-items: center;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-3);
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-background);
+}
+
+.row[data-cancelled] {
+  opacity: 0.7;
+}
+
+.tile {
+  display: flex;
+  grid-area: tile;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.5rem;
+  border-radius: var(--suoac-radius-sm);
+  background: var(--suoac-color-primary-light);
+  color: var(--suoac-color-primary);
+  line-height: 1;
+}
+
+.weekday {
+  font-size: var(--suoac-font-size-day-tile-sm);
+  font-weight: var(--suoac-font-weight-semibold);
+  text-transform: uppercase;
+}
+
+.dayNumber {
+  font-size: var(--suoac-font-size-body);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.fields {
+  display: grid;
+  grid-area: fields;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--suoac-space-3);
+  min-width: 0;
+}
+
+.dateField {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  grid-area: actions;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--suoac-space-2);
+}
+
+.cancelledBadge {
+  padding: var(--suoac-space-1) var(--suoac-space-2);
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-critical-soft);
+  color: var(--suoac-color-critical);
+  font-size: var(--suoac-font-size-caption);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--suoac-radius-sm);
+  background: transparent;
+  color: var(--suoac-color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
+}
+
+.remove:hover {
+  background: var(--suoac-color-surface-muted);
+  color: var(--suoac-color-text-primary);
+}
+
+.remove:focus-visible {
+  outline: none;
+  box-shadow: var(--suoac-shadow-focus-ring);
+}
+
+.add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--suoac-space-2);
+  min-height: var(--suoac-button-height-md);
+  border: 1.5px dashed var(--suoac-color-border-strong);
+  border-radius: var(--suoac-radius-md);
+  background: transparent;
+  color: var(--suoac-color-primary);
+  font-family: inherit;
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-semibold);
+  cursor: pointer;
+  transition: background-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
+}
+
+.add:hover:not(:disabled) {
+  background: var(--suoac-color-primary-light);
+}
+
+.add:focus-visible {
+  outline: none;
+  box-shadow: var(--suoac-shadow-focus-ring);
+}
+
+.add:disabled {
+  color: var(--suoac-color-text-secondary);
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.hint {
+  margin: 0;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+}
+
+.error {
+  margin: 0;
+  color: var(--suoac-color-critical);
+  font-size: var(--suoac-font-size-small);
+}
+
+@media (pointer: coarse) {
+  .remove {
+    width: var(--suoac-button-height);
+    height: var(--suoac-button-height);
+  }
+}
+
+/* Tablet e desktop: a data, os dois horários e as ações numa linha, como no `v3`. */
+@media (min-width: 47.5rem) {
+  .row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "tile fields actions";
+    align-items: start;
+  }
+
+  .tile {
+    margin-top: var(--suoac-space-6);
+  }
+
+  .actions {
+    margin-top: var(--suoac-space-6);
+  }
+
+  .fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dateField {
+    grid-column: auto;
+  }
+}

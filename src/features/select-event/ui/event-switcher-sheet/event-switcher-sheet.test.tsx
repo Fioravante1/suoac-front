@@ -33,6 +33,9 @@ const finished: EventSwitcherItem = {
   isSelected: false,
 };
 
+const onCreateEvent = vi.fn();
+const onEditEvent = vi.fn();
+
 function mockSwitcher(overrides: Partial<EventSwitcherState> = {}): EventSwitcherState {
   const state: EventSwitcherState = {
     current: congress,
@@ -44,8 +47,8 @@ function mockSwitcher(overrides: Partial<EventSwitcherState> = {}): EventSwitche
     prefetchEvents: vi.fn(),
     isSelecting: false,
     selectEvent: vi.fn(),
-    createEventHref: "/events",
-    editEventHref: "/events/evt-congresso",
+    canCreateEvent: true,
+    canEditEvent: true,
     ...overrides,
   };
   mocks.useEventSwitcher.mockReturnValue(state);
@@ -61,7 +64,7 @@ describe("EventSwitcherSheet", () => {
   it("fechada, não mostra nada nem busca a lista", () => {
     mockSwitcher();
 
-    render(<EventSwitcherSheet open={false} onClose={vi.fn()} />);
+    render(<EventSwitcherSheet open={false} onClose={vi.fn()} onCreateEvent={onCreateEvent} />);
 
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(mocks.useEventSwitcher).toHaveBeenLastCalledWith({ isOpen: false });
@@ -70,7 +73,7 @@ describe("EventSwitcherSheet", () => {
   it("aberta, lista os eventos do circuito com período e status, e marca o selecionado", () => {
     mockSwitcher();
 
-    render(<EventSwitcherSheet open onClose={vi.fn()} />);
+    render(<EventSwitcherSheet open onClose={vi.fn()} onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
 
     const sheet = screen.getByRole("dialog", { name: "Eventos do circuito" });
     expect(within(sheet).getByRole("button", { name: /Congresso Regional 2026/ })).toHaveAttribute(
@@ -87,29 +90,62 @@ describe("EventSwitcherSheet", () => {
     const switcher = mockSwitcher();
     const onClose = vi.fn();
 
-    render(<EventSwitcherSheet open onClose={onClose} />);
+    render(<EventSwitcherSheet open onClose={onClose} onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     fireEvent.click(screen.getByRole("button", { name: /Assembleia com Representante/ }));
 
     expect(onClose).toHaveBeenCalled();
     expect(switcher.selectEvent).toHaveBeenCalledWith("evt-finalizado");
   });
 
-  it("criar novo evento leva à tela de eventos e fecha a sheet", () => {
+  it("criar novo evento abre o formulário e fecha a sheet", () => {
     mockSwitcher();
     const onClose = vi.fn();
 
-    render(<EventSwitcherSheet open onClose={onClose} />);
-    const create = screen.getByRole("link", { name: "Criar novo evento" });
-    fireEvent.click(create);
+    const trigger = { current: document.createElement("button") };
 
-    expect(create).toHaveAttribute("href", "/events");
+    render(
+      <EventSwitcherSheet
+        open
+        onClose={onClose}
+        onCreateEvent={onCreateEvent}
+        onEditEvent={onEditEvent}
+        returnFocusRef={trigger}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Criar novo evento" }));
+
+    expect(onCreateEvent).toHaveBeenCalledWith(trigger);
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("papel sem permissão de criar não vê a ação", () => {
-    mockSwitcher({ createEventHref: null, editEventHref: null });
+  it("editar evento atual abre o formulário de edição e fecha a sheet", () => {
+    mockSwitcher();
+    const onClose = vi.fn();
 
-    render(<EventSwitcherSheet open onClose={vi.fn()} />);
+    render(<EventSwitcherSheet open onClose={onClose} onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
+    fireEvent.click(screen.getByRole("button", { name: "Editar evento atual" }));
+
+    expect(onEditEvent).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it("sem evento editável ou sem destino, a sheet não oferece editar", () => {
+    mockSwitcher({ canEditEvent: false });
+
+    const { rerender } = render(
+      <EventSwitcherSheet open onClose={vi.fn()} onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />,
+    );
+    expect(screen.queryByRole("button", { name: "Editar evento atual" })).not.toBeInTheDocument();
+
+    mockSwitcher();
+    rerender(<EventSwitcherSheet open onClose={vi.fn()} onCreateEvent={onCreateEvent} />);
+    expect(screen.queryByRole("button", { name: "Editar evento atual" })).not.toBeInTheDocument();
+  });
+
+  it("papel sem permissão de criar não vê a ação", () => {
+    mockSwitcher({ canCreateEvent: false, canEditEvent: false });
+
+    render(<EventSwitcherSheet open onClose={vi.fn()} onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
 
     expect(screen.queryByRole("link", { name: "Criar novo evento" })).not.toBeInTheDocument();
   });
@@ -117,7 +153,7 @@ describe("EventSwitcherSheet", () => {
   it("mostra o carregamento da lista", () => {
     mockSwitcher({ events: [], isLoadingEvents: true });
 
-    render(<EventSwitcherSheet open onClose={vi.fn()} />);
+    render(<EventSwitcherSheet open onClose={vi.fn()} onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
 
     expect(screen.getByRole("status", { name: "Carregando eventos" })).toBeInTheDocument();
   });
@@ -126,7 +162,7 @@ describe("EventSwitcherSheet", () => {
     const switcher = mockSwitcher({ events: [], isEventsError: true });
     const onClose = vi.fn();
 
-    render(<EventSwitcherSheet open onClose={onClose} />);
+    render(<EventSwitcherSheet open onClose={onClose} onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
     fireEvent.click(screen.getByRole("button", { name: "Tentar de novo" }));
 
     expect(screen.getByRole("alert")).toHaveTextContent("Não foi possível carregar os eventos.");
@@ -135,19 +171,19 @@ describe("EventSwitcherSheet", () => {
   });
 
   it("circuito sem eventos diz isso, orienta a criar o primeiro e mantém a ação de criar", () => {
-    mockSwitcher({ current: null, events: [], editEventHref: null });
+    mockSwitcher({ current: null, events: [], canEditEvent: false });
 
-    render(<EventSwitcherSheet open onClose={vi.fn()} />);
+    render(<EventSwitcherSheet open onClose={vi.fn()} onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
 
     expect(screen.getByText("Nenhum evento no circuito ainda.")).toBeInTheDocument();
     expect(screen.getByText("Crie o primeiro evento para começar as inscrições.")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Criar novo evento" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Criar novo evento" })).toBeInTheDocument();
   });
 
   it("papel sem permissão de criar, num circuito sem eventos, fica sabendo que eles aparecem ali", () => {
-    mockSwitcher({ current: null, events: [], createEventHref: null, editEventHref: null });
+    mockSwitcher({ current: null, events: [], canCreateEvent: false, canEditEvent: false });
 
-    render(<EventSwitcherSheet open onClose={vi.fn()} />);
+    render(<EventSwitcherSheet open onClose={vi.fn()} onCreateEvent={onCreateEvent} onEditEvent={onEditEvent} />);
 
     expect(screen.getByText("Quando o circuito criar um evento, ele aparece aqui.")).toBeInTheDocument();
   });

@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { CalendarX, Check, ChevronDown, PenLine, Plus } from "lucide-react";
 
 import { EventStatusDot } from "@/entities/event";
@@ -37,6 +36,16 @@ function findOpeningFocusTarget(panel: HTMLElement, openingFocus: OpeningFocus, 
   return items.at(0) ?? panel;
 }
 
+/** A ação que abre outra camada recebe o gatilho do seletor, para onde o foco deve voltar ao fechá-la. */
+export type EventSwitcherAction = (returnFocusRef?: RefObject<HTMLElement | null>) => void;
+
+type EventSwitcherMenuProps = Readonly<{
+  /** Abre o formulário de criação; sem ele, "Criar novo evento" não aparece. */
+  onCreateEvent?: EventSwitcherAction;
+  /** Abre o formulário de edição do evento atual; sem ele, "Editar evento atual" não aparece. */
+  onEditEvent?: EventSwitcherAction;
+}>;
+
 /**
  * Seletor de evento da faixa do desktop (`SUOAC Dashboard v3.dc.html`). O botão mostra o
  * evento selecionado e abre o menu com os eventos do circuito, para trocar o evento do
@@ -46,7 +55,7 @@ function findOpeningFocusTarget(panel: HTMLElement, openingFocus: OpeningFocus, 
  * entre os itens; Enter e Espaço ativam; Esc fecha e devolve o foco ao botão; Tab fecha e
  * segue adiante.
  */
-export function EventSwitcherMenu() {
+export function EventSwitcherMenu({ onCreateEvent, onEditEvent }: EventSwitcherMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [openingFocus, setOpeningFocus] = useState<OpeningFocus>("selected");
   const switcher = useEventSwitcher({ isOpen });
@@ -56,14 +65,16 @@ export function EventSwitcherMenu() {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const { current, events, isLoadingEvents, isEventsError, isSelecting, createEventHref, editEventHref } = switcher;
+  const { current, events, isLoadingEvents, isEventsError, isSelecting } = switcher;
+  const canCreate = switcher.canCreateEvent && Boolean(onCreateEvent);
+  const canEdit = switcher.canEditEvent && Boolean(onEditEvent);
   const isCurrentPending = current === undefined && switcher.isCurrentLoading;
   const isCurrentUnavailable = current === undefined && !switcher.isCurrentLoading;
   const hasNoCurrent = current === null;
   const hasListContent = !isLoadingEvents && !isEventsError;
   const hasNoEvents = hasListContent && events.length === 0;
   const hasFeedback = isEventsError || hasNoEvents;
-  const hasActions = Boolean(createEventHref || editEventHref);
+  const hasActions = canCreate || canEdit;
 
   // O foco entra no menu ao abrir e volta a entrar quando a lista termina de carregar,
   // para cair no evento selecionado em vez de ficar no painel.
@@ -137,13 +148,6 @@ export function EventSwitcherMenu() {
       return;
     }
 
-    // Link não reage ao Espaço por padrão; num menu, Espaço ativa o item como Enter.
-    if (event.key === " " && active instanceof HTMLAnchorElement) {
-      event.preventDefault();
-      active.click();
-      return;
-    }
-
     const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR));
     const target = findMenuItemToFocus(items, active, event.key);
 
@@ -151,6 +155,11 @@ export function EventSwitcherMenu() {
 
     event.preventDefault();
     target.focus();
+  }
+
+  function handleAction(action: EventSwitcherAction | undefined) {
+    setIsOpen(false);
+    action?.(triggerRef);
   }
 
   function handleSelect(eventId: string) {
@@ -240,7 +249,7 @@ export function EventSwitcherMenu() {
                 <div id={feedbackId} className={styles.emptyText}>
                   <p className={styles.emptyTitle}>Nenhum evento no circuito ainda.</p>
                   <p className={styles.feedbackText}>
-                    {createEventHref
+                    {canCreate
                       ? "Crie o primeiro evento para começar as inscrições."
                       : "Quando o circuito criar um evento, ele aparece aqui."}
                   </p>
@@ -271,30 +280,30 @@ export function EventSwitcherMenu() {
 
           {hasActions && <div className={styles.separator} role="separator" />}
 
-          {createEventHref && (
-            <Link
-              href={createEventHref}
+          {canCreate && (
+            <button
+              type="button"
               role="menuitem"
               tabIndex={-1}
               className={styles.create}
-              onClick={() => setIsOpen(false)}
+              onClick={() => handleAction(onCreateEvent)}
             >
               <Plus size={16} aria-hidden="true" />
               Criar novo evento
-            </Link>
+            </button>
           )}
 
-          {editEventHref && (
-            <Link
-              href={editEventHref}
+          {canEdit && (
+            <button
+              type="button"
               role="menuitem"
               tabIndex={-1}
               className={styles.edit}
-              onClick={() => setIsOpen(false)}
+              onClick={() => handleAction(onEditEvent)}
             >
               <PenLine size={16} aria-hidden="true" />
               Editar evento atual
-            </Link>
+            </button>
           )}
         </div>
       )}

@@ -94,6 +94,50 @@ describe("httpClient", () => {
     }
   });
 
+  it("expoe o corpo JSON do erro, com o campo e o codigo que a API aponta", async () => {
+    mockGetAccessToken.mockResolvedValue(null);
+
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: () => Promise.resolve({ message: "Já existe um dia nesta data", field: "date", code: "DAY_EXISTS" }),
+    });
+
+    const error = await httpClient("/fail", { method: "POST", body: {} }).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(HttpError);
+    expect((error as HttpError).body).toEqual({
+      message: "Já existe um dia nesta data",
+      field: "date",
+      code: "DAY_EXISTS",
+    });
+  });
+
+  it("junta com virgula as mensagens quando a API devolve uma lista de erros de validacao", async () => {
+    mockGetAccessToken.mockResolvedValue(null);
+
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: () => Promise.resolve({ message: ["title is too short", "venue is required"] }),
+    });
+
+    const error = await httpClient("/fail", { method: "POST", body: {} }).catch((caught: unknown) => caught);
+
+    expect((error as HttpError).message).toBe("title is too short, venue is required");
+  });
+
+  it("deixa o corpo indefinido quando a resposta de erro nao e um objeto JSON", async () => {
+    mockGetAccessToken.mockResolvedValue(null);
+
+    fetchMock.mockResolvedValue({ ok: false, status: 500, json: () => Promise.resolve(["x"]) });
+
+    const error = await httpClient("/fail").catch((caught: unknown) => caught);
+
+    expect((error as HttpError).body).toBeUndefined();
+    expect((error as HttpError).message).toBe("Request failed with status 500");
+  });
+
   it("lanca HttpError com mensagem padrao quando body nao tem message", async () => {
     mockGetAccessToken.mockResolvedValue(null);
 

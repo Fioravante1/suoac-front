@@ -45,6 +45,8 @@ export const endpoints = {
   },
   eventDays: {
     list: (eventId: string) => `/events/${eventId}/days` as const,
+    create: (eventId: string) => `/events/${eventId}/days` as const,
+    delete: (id: string) => `/event-days/${id}` as const,
     detail: (id: string) => `/event-days/${id}` as const,
     update: (id: string) => `/event-days/${id}` as const,
     cancel: (id: string) => `/event-days/${id}/cancel` as const,

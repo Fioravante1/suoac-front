@@ -7,6 +7,11 @@ vi.mock("@/shared/api", async (importOriginal) => ({
   useQuery: mocks.query,
 }));
 vi.mock("@/shared/auth", () => ({ useAuthPermissions: () => ({ userCircuitId: "c1" }) }));
+const formActions = vi.hoisted(() => ({ openCreate: vi.fn(), openEdit: vi.fn() }));
+vi.mock("../../model", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../model")>()),
+  useEventFormActions: () => formActions,
+}));
 import { PanelEmptyState } from "./panel-empty-state";
 
 describe("PanelEmptyState", () => {
@@ -24,7 +29,8 @@ describe("PanelEmptyState", () => {
   it("orienta a criar evento e não oferece duplicação sem passado", () => {
     render(<PanelEmptyState />);
     expect(screen.getByRole("heading", { name: "Nenhum evento em andamento" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Criar evento" })).toHaveAttribute("href", "/events");
+    fireEvent.click(screen.getByRole("button", { name: "Criar evento" }));
+    expect(formActions.openCreate).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("button", { name: "Duplicar o último" })).not.toBeInTheDocument();
     expect(screen.getByText("Nenhum evento anterior registrado.")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ver convites" })).toHaveAttribute("href", "/congregations");

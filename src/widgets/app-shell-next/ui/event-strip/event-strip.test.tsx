@@ -3,6 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { USER_ROLES, type SessionUser } from "@/shared/auth";
 
+const menuProps = vi.hoisted(() => ({
+  current: null as null | { onCreateEvent?: () => void; onEditEvent?: () => void },
+}));
+const formActions = vi.hoisted(() => ({ openCreate: vi.fn(), openEdit: vi.fn() }));
+vi.mock("../../model", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../model")>()),
+  useEventFormActions: () => formActions,
+}));
 import { EventStrip } from "./event-strip";
 
 const mocks = vi.hoisted(() => ({ useAuth: vi.fn(), useQuery: vi.fn(), isCircuitUser: true }));
@@ -22,7 +30,11 @@ vi.mock("@/entities/circuit", async (importOriginal) => {
   return { ...original, ownCircuitOptions: (circuitId: string) => ({ queryKey: ["circuit", circuitId] }) };
 });
 vi.mock("@/features/select-event", () => ({
-  EventSwitcherMenu: () => <button type="button">Seletor de evento</button>,
+  EventSwitcherMenu: (props: { onCreateEvent?: () => void; onEditEvent?: () => void }) => {
+    menuProps.current = props;
+
+    return <button type="button">Seletor de evento</button>;
+  },
 }));
 vi.mock("@/shared/ui/theme-toggle", () => ({
   ThemeToggle: () => <button type="button">Alternar tema</button>,
@@ -112,5 +124,15 @@ describe("EventStrip", () => {
         enabled: false,
       }),
     );
+  });
+
+  it("liga o seletor ao formulário de evento do shell", () => {
+    render(<EventStrip />);
+
+    menuProps.current?.onCreateEvent?.();
+    menuProps.current?.onEditEvent?.();
+
+    expect(formActions.openCreate).toHaveBeenCalledTimes(1);
+    expect(formActions.openEdit).toHaveBeenCalledTimes(1);
   });
 });

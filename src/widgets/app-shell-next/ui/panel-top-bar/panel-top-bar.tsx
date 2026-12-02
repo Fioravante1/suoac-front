@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Bell, ChevronDown, Search } from "lucide-react";
 
 import { congregationDetailOptions, formatCongregationScope } from "@/entities/congregation";
@@ -15,6 +15,7 @@ import { routes } from "@/shared/config";
 import { getInitials } from "@/shared/lib";
 import { Spinner } from "@/shared/ui/spinner";
 
+import { useEventFormActions } from "../../model";
 import { EventStatusPill } from "../event-status-pill";
 import { ComingSoonButton } from "../coming-soon-button";
 
@@ -33,7 +34,9 @@ export function PanelTopBar() {
   const { user } = useAuth();
   const { isCircuitUser, userCongregationId, isCongregationAssistant } = useAuthPermissions();
   const [isSwitcherOpen, setIsSwitcherOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const switcher = useEventSwitcher({ isOpen: isSwitcherOpen });
+  const formActions = useEventFormActions();
   // Cada papel consulta apenas o escopo mostrado no topo.
   const { data: circuit } = useQuery({
     ...ownCircuitOptions(user?.circuitId ?? ""),
@@ -54,6 +57,7 @@ export function PanelTopBar() {
   return (
     <header className={styles.bar}>
       <button
+        ref={triggerRef}
         type="button"
         className={styles.event}
         aria-haspopup="dialog"
@@ -100,7 +104,13 @@ export function PanelTopBar() {
         </span>
       </Link>
 
-      <EventSwitcherSheet open={isSwitcherOpen} onClose={() => setIsSwitcherOpen(false)} />
+      <EventSwitcherSheet
+        open={isSwitcherOpen}
+        onClose={() => setIsSwitcherOpen(false)}
+        onCreateEvent={formActions.openCreate}
+        onEditEvent={formActions.openEdit}
+        returnFocusRef={triggerRef}
+      />
     </header>
   );
 }

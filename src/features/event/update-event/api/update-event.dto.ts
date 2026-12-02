@@ -15,9 +15,9 @@ export type UpdateEventDto = Partial<{
   registrationDeadline: string;
   paymentDeadline: string;
   venue: string;
-  address: string;
-  city: string;
-  state: string;
+  address: string | null;
+  city: string | null;
+  state: string | null;
   observations: string;
 }>;
 
@@ -26,7 +26,18 @@ function hasEditableField(status: EventStatus, field: EventUpdateField): boolean
 }
 
 /** O evento como estava ao abrir o formulário: o status e os prazos que o formulário mostrou. */
-export type EventBeingUpdated = Pick<Event, "status" | "registrationDeadline" | "paymentDeadline">;
+export type EventBeingUpdated = Pick<Event, "status" | "registrationDeadline" | "paymentDeadline"> &
+  Partial<Pick<Event, "address" | "city" | "state">>;
+
+/**
+ * Endereço, cidade e UF são opcionais: preenchido vai o valor; vazio num evento que tinha valor
+ * vai `null`, que a API aceita para limpar; vazio num evento que já não tinha, não vai.
+ */
+function mapOptionalPlace(value: string | undefined, original: string | null | undefined): string | null | undefined {
+  if (value) return value;
+
+  return original?.trim() ? null : undefined;
+}
 
 /** O prazo vai só quando pode ser editado e mudou em relação ao dia que o formulário mostrou. */
 function hasDeadlineChanged(
@@ -57,9 +68,13 @@ export function mapUpdateEventFormToDto(values: UpdateEventFormValues, event: Ev
     dto.paymentDeadline = values.paymentDeadline;
   }
   if (hasEditableField(status, EVENT_UPDATE_FIELDS.VENUE)) dto.venue = values.venue.trim();
-  if (hasEditableField(status, EVENT_UPDATE_FIELDS.ADDRESS)) dto.address = values.address.trim();
-  if (hasEditableField(status, EVENT_UPDATE_FIELDS.CITY)) dto.city = values.city.trim();
-  if (hasEditableField(status, EVENT_UPDATE_FIELDS.STATE)) dto.state = values.state.trim().toUpperCase();
+  const address = mapOptionalPlace(values.address?.trim(), event.address);
+  const city = mapOptionalPlace(values.city?.trim(), event.city);
+  const state = mapOptionalPlace(values.state?.trim().toUpperCase(), event.state);
+
+  if (address !== undefined && hasEditableField(status, EVENT_UPDATE_FIELDS.ADDRESS)) dto.address = address;
+  if (city !== undefined && hasEditableField(status, EVENT_UPDATE_FIELDS.CITY)) dto.city = city;
+  if (state !== undefined && hasEditableField(status, EVENT_UPDATE_FIELDS.STATE)) dto.state = state;
   if (hasEditableField(status, EVENT_UPDATE_FIELDS.OBSERVATIONS)) dto.observations = values.observations?.trim() ?? "";
 
   return dto;

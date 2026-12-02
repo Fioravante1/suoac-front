@@ -243,7 +243,7 @@ describe("useEventSwitcher", () => {
     const { result } = renderHook(() => useEventSwitcher({ isOpen: false }));
 
     expect(result.current.current).toBeNull();
-    expect(result.current.editEventHref).toBeNull();
+    expect(result.current.canEditEvent).toBe(false);
   });
 
   it("repassa o carregamento e a falha do evento selecionado", () => {
@@ -301,8 +301,8 @@ describe("useEventSwitcher", () => {
 
     const { result } = renderHook(() => useEventSwitcher({ isOpen: true }));
 
-    expect(result.current.createEventHref).toBe("/events");
-    expect(result.current.editEventHref).toBe("/events/evt-congresso");
+    expect(result.current.canCreateEvent).toBe(true);
+    expect(result.current.canEditEvent).toBe(true);
   });
 
   it("não oferece editar evento finalizado ou cancelado", () => {
@@ -310,8 +310,8 @@ describe("useEventSwitcher", () => {
 
     const { result } = renderHook(() => useEventSwitcher({ isOpen: true }));
 
-    expect(result.current.editEventHref).toBeNull();
-    expect(result.current.createEventHref).toBe("/events");
+    expect(result.current.canEditEvent).toBe(false);
+    expect(result.current.canCreateEvent).toBe(true);
   });
 
   it("papel da congregação não cria nem edita eventos", () => {
@@ -320,8 +320,8 @@ describe("useEventSwitcher", () => {
 
     const { result } = renderHook(() => useEventSwitcher({ isOpen: true }));
 
-    expect(result.current.createEventHref).toBeNull();
-    expect(result.current.editEventHref).toBeNull();
+    expect(result.current.canCreateEvent).toBe(false);
+    expect(result.current.canEditEvent).toBe(false);
   });
 
   it("fora do shell novo, acusa a falta do provider", () => {

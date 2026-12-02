@@ -11,6 +11,11 @@ vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/api")>()),
   useQuery: mocks.query,
 }));
+const formActions = vi.hoisted(() => ({ openCreate: vi.fn(), openEdit: vi.fn() }));
+vi.mock("../../model", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../../model")>()),
+  useEventFormActions: () => formActions,
+}));
 import { PanelDraftState } from "./panel-draft-state";
 
 const event: Event = {
@@ -48,7 +53,8 @@ describe("PanelDraftState", () => {
     expect(screen.getByText(/serão avisados.*em breve/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Publicar e abrir inscrições" }));
     expect(mocks.publish).toHaveBeenCalledOnce();
-    expect(screen.getByRole("link", { name: "Editar evento" })).toHaveAttribute("href", "/events/e1");
+    fireEvent.click(screen.getByRole("button", { name: "Editar evento" }));
+    expect(formActions.openEdit).toHaveBeenCalledTimes(1);
   });
 
   it.each(["422: Nenhum dia ativo", "403: Sem permissão", "Não foi possível publicar o evento."])(
@@ -67,5 +73,13 @@ describe("PanelDraftState", () => {
     expect(screen.getByText("3 de 5 itens prontos")).toBeInTheDocument();
     expect(screen.getAllByText("Pronto")).toHaveLength(3);
     expect(screen.getAllByText("Pendente")).toHaveLength(2);
+  });
+
+  it("abre o formulário de edição pela pendência do checklist", () => {
+    render(<PanelDraftState event={{ ...event, venue: "" }} />);
+
+    fireEvent.click(screen.getAllByRole("button", { name: "Editar" })[0]);
+
+    expect(formActions.openEdit).toHaveBeenCalledTimes(1);
   });
 });

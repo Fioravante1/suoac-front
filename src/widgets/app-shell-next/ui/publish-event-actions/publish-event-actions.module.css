@@ -35,6 +35,16 @@
 .actions button:hover {
   background: var(--suoac-color-text-inverse);
 }
+/* "Editar evento" é a ação secundária: contorno sobre o navy, como era quando era um link. */
+.actions button.edit {
+  background: transparent;
+  border-color: var(--suoac-color-on-navy-outline);
+  color: var(--suoac-color-text-inverse);
+  font-weight: var(--suoac-font-weight-medium);
+}
+.actions button.edit:hover {
+  background: var(--suoac-color-on-navy-control-hover);
+}
 .actions button:disabled {
   opacity: 0.65;
   cursor: wait;

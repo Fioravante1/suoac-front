@@ -88,3 +88,32 @@ describe("buildDraftChecklist", () => {
     );
   });
 });
+
+describe("buildDraftChecklist com o evento do formulário novo", () => {
+  const formEvent = buildEvent({ address: null, city: null, state: null });
+
+  it("dá o nome, o tipo e o local por prontos sem cidade nem UF", () => {
+    const identity = buildDraftChecklist(formEvent).items.find((item) => item.id === "identity");
+
+    expect(identity?.isDone).toBe(true);
+    expect(identity?.subtitle).toBe("Assembleia · Salão");
+  });
+
+  it("leva as pendências de nome, datas e valor ao formulário de edição, e as congregações à lista delas", () => {
+    const items = buildDraftChecklist(formEvent, 3).items;
+    const actions = Object.fromEntries(items.map((item) => [item.id, item.action.kind]));
+
+    expect(actions).toMatchObject({
+      identity: "edit-event",
+      dates: "edit-event",
+      pricing: "edit-event",
+      buses: "coming-soon",
+      congregations: "link",
+    });
+  });
+
+  it("descreve o evento no cabeçalho compacto sem cidade", () => {
+    expect(getDraftEventDescription(formEvent)).toContain("Salão ·");
+    expect(getDraftEventDescription(formEvent)).not.toContain("null");
+  });
+});

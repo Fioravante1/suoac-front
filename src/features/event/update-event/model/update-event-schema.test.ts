@@ -26,4 +26,15 @@ describe("updateEventSchema", () => {
 
     expect(result.success).toBe(false);
   });
+
+  it("aceita o evento do formulário novo, sem endereço, cidade nem UF", () => {
+    const result = updateEventSchema.safeParse({ ...baseValues, address: "", city: "", state: "" });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("segue recusando cidade curta e UF que não são duas letras quando preenchidas", () => {
+    expect(updateEventSchema.safeParse({ ...baseValues, city: "S" }).success).toBe(false);
+    expect(updateEventSchema.safeParse({ ...baseValues, state: "S1" }).success).toBe(false);
+  });
 });

@@ -40,3 +40,5 @@ export { isRedesignedRoute } from "./shell-route";
 export { buildDraftChecklist, getDraftEventDescription, ON_PUBLISH_STEPS } from "./draft-checklist";
 export { formatCancellationHeader } from "./cancelled-summary";
 export { selectPastEvents } from "./past-events";
+export { EventFormActionsContext, useEventFormActions } from "./event-form-actions";
+export type { EventFormActions, ReturnFocusRef } from "./event-form-actions";

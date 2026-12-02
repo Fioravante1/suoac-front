@@ -95,6 +95,10 @@ O import passa pelo grupo (`@/features/event/create-event`), e cada slice do gru
 isolado: nao importa outro slice, nem do mesmo grupo. Feature nova do evento nasce em
 `features/event/`.
 
+Excecao ate o corte: a feature `-next` de um dominio que ja tem grupo (o formulario novo de
+evento, `features/event-form-next`, SUC-112) fica solta ao lado do grupo, porque nasce ao lado
+das telas v1 e nunca importa delas. No corte (SUC-114) ela perde o sufixo e migra para o grupo.
+
 ### Organizacao interna de segmentos
 
 Dentro de qualquer segmento (`api`, `auth`, `ui`, `lib`, `model`, `config`), em qualquer camada

@@ -118,6 +118,8 @@
 .edit,
 .publish {
   display: inline-flex;
+  font-family: inherit;
+  cursor: pointer;
   align-items: center;
   justify-content: center;
   min-height: var(--suoac-button-height);

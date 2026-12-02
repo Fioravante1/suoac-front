@@ -6,6 +6,7 @@ import {
   EVENT_STATUS_LABELS,
   EVENT_TYPE_LABELS,
   daysUntilEventDeadline,
+  formatEventCityState,
 } from "@/entities/event";
 import { Badge } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
@@ -47,9 +48,7 @@ export function EventHeroCard({ event }: EventHeroCardProps) {
       <div className={styles.details}>
         <div className={styles.detailItem}>
           <MapPin size={16} />
-          <span>
-            {event.venue} - {event.city}/{event.state}
-          </span>
+          <span>{[event.venue, formatEventCityState(event, "/")].filter(Boolean).join(" - ")}</span>
         </div>
         {dateRange && (
           <div className={styles.detailItem}>
