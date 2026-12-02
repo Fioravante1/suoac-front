@@ -143,3 +143,41 @@ jobs:
           cache: yarn
       - run: yarn install --frozen-lockfile
       - run: yarn build
+
+  # Deploy de producao dirigido pelo CI (nao depende do webhook do Vercel).
+  # So roda em push para main e apenas se toda a verificacao acima passou.
+  # O auto-deploy do Vercel em main esta desligado via vercel.json
+  # (git.deploymentEnabled.main = false) para nao duplicar o deploy.
+  #
+  # O build roda na infra da Vercel (via `vercel deploy`, sem --prebuilt) de
+  # proposito: o app usa o Vercel Flags SDK, que na avaliacao das flags durante
+  # o build depende de env/token de sistema (FLAGS, VERCEL_OIDC_TOKEN) que a
+  # Vercel injeta no proprio build e nao sao reproduziveis no runner do Actions.
+  # Buildar no Actions com --prebuilt quebra com "@vercel/flags-core: Missing
+  # sdkKey". A verificacao de build ja acontece no job `build` (yarn build).
+  deploy-production:
+    name: Deploy Production (Vercel)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install Vercel CLI
+        run: npm install --global vercel@latest
+      - name: Deploy to production
+        id: deploy
+        run: |
+          url=$(vercel deploy --prod --token="$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deploy de producao concluido: $url"
