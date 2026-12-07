@@ -11,7 +11,7 @@ import { routes } from "@/shared/config";
 import { pluralize } from "@/shared/lib";
 import { Skeleton } from "@/shared/ui/skeleton";
 
-import { selectPastEvents, useEventFormActions } from "../../model";
+import { describeEnrollingCongregations, selectPastEvents, useEventFormActions } from "../../model";
 import { ComingSoonButton } from "../coming-soon-button";
 
 import styles from "./panel-empty-state.module.css";
@@ -44,9 +44,7 @@ export function PanelEmptyState() {
         <h1>Nenhum evento em andamento</h1>
         <p>
           Crie o próximo congresso ou assembleia. Ao publicar, os coordenadores
-          {count !== undefined &&
-            ` ${count === 1 ? "da" : "das"} ${count} ${pluralize(count, "congregação", "congregações")}`}{" "}
-          podem começar a inscrever os passageiros.
+          {describeEnrollingCongregations(count)} podem começar a inscrever os passageiros.
         </p>
         <div className={styles.actions}>
           <button type="button" className={styles.create} onClick={() => formActions.openCreate()}>

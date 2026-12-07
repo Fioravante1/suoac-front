@@ -42,3 +42,4 @@ export { formatCancellationHeader } from "./cancelled-summary";
 export { selectPastEvents } from "./past-events";
 export { EventFormActionsContext, useEventFormActions } from "./event-form-actions";
 export type { EventFormActions, ReturnFocusRef } from "./event-form-actions";
+export { describeEnrollingCongregations } from "./empty-state-copy";

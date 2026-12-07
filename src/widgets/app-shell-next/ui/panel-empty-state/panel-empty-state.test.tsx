@@ -76,6 +76,8 @@ describe("PanelEmptyState", () => {
       .mockReturnValueOnce({ data: { data: [] }, isSuccess: true });
     render(<PanelEmptyState />);
     expect(screen.getAllByText("1 congregação · 1 coordenador ativo · 1 convite pendente")).toHaveLength(2);
-    expect(screen.getByText(/os coordenadores da 1 congregação podem/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/os coordenadores da congregação podem começar a inscrever os passageiros/),
+    ).toBeInTheDocument();
   });
 });
