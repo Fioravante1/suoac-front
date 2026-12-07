@@ -26,7 +26,7 @@ export function StackedScreenBar() {
 
   return (
     <div className={styles.bar}>
-      <Link href={routes.more} className={styles.back}>
+      <Link href={routes.more} className={styles.back} aria-label="Voltar para Mais">
         <ChevronLeft size={20} strokeWidth={2.2} aria-hidden="true" />
         Mais
       </Link>
