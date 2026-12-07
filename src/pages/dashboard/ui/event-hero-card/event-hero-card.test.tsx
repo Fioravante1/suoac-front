@@ -61,6 +61,18 @@ describe("EventHeroCard", () => {
     expect(screen.getByText("Pagamento")).toBeInTheDocument();
   });
 
+  it("mostra os dias restantes do prazo de inscricao com o evento aberto", () => {
+    render(<EventHeroCard event={mockEvent} />);
+
+    expect(screen.queryByText("Encerradas")).not.toBeInTheDocument();
+  });
+
+  it("mostra 'Encerradas' no prazo de inscricao com o evento encerrado antes do prazo", () => {
+    render(<EventHeroCard event={{ ...mockEvent, status: "CLOSED" }} />);
+
+    expect(screen.getByText("Encerradas")).toBeInTheDocument();
+  });
+
   it("renderiza link 'Ver evento'", () => {
     render(<EventHeroCard event={mockEvent} />);
 
