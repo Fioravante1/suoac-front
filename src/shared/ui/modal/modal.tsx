@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useCallback, useRef } from "react";
 
-import { LayerDepthProvider, registerLayer, useLayerDepth, type Layer } from "@/shared/lib";
+import { LayerDepthProvider, lockDocumentScroll, registerLayer, useLayerDepth, type Layer } from "@/shared/lib";
 
 import styles from "./modal.module.css";
 
@@ -42,16 +42,20 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
     [onClose],
   );
 
+  // A trava vai no `<html>`, que e quem rola a pagina, e conta quantos a pediram (SUC-117). Efeito
+  // proprio pelo mesmo motivo da camada: junto do teclado, cada `onClose` novo soltaria e travaria de novo.
   useEffect(() => {
-    if (open) {
-      document.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-    }
+    if (!open) return;
 
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
-    };
+    return lockDocumentScroll();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => document.removeEventListener("keydown", handleKeyDown);
   }, [open, handleKeyDown]);
 
   if (!open) {
