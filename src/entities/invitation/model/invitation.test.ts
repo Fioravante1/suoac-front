@@ -7,21 +7,16 @@ describe("isInvitationRole", () => {
     expect(isInvitationRole(role)).toBe(true);
   });
 
-  it.each(["CONGREGATION_ASSISTANT", "CIRCUIT_COORDINATOR", "CIRCUIT_ASSISTANT", "", "toString"])(
-    "recusa %s",
-    (role) => {
-      // O assistente e promovido pelo coordenador, nunca convidado; convite nunca concede papel de circuito, e chave herdada do objeto
-      // (`toString`) nao pode passar por papel.
-      expect(isInvitationRole(role)).toBe(false);
-    },
-  );
+  it.each(["CIRCUIT_COORDINATOR", "CIRCUIT_ASSISTANT", "", "toString"])("recusa %s", (role) => {
+    // Convite nunca concede papel de circuito, e chave herdada do objeto (`toString`) não pode passar por papel.
+    expect(isInvitationRole(role)).toBe(false);
+  });
 });
 
 describe("rótulos dos papéis", () => {
-  it('seguem a nomenclatura do handoff: nunca "coordenador" sozinho, que também existe no corpo de anciãos', () => {
-    for (const role of Object.values(INVITATION_ROLES)) {
-      expect(INVITATION_ROLE_LABELS[role]).toBe("Coordenador do arranjo de ônibus na congregação");
-    }
+  it("mapeia rótulos completos para coordenador e assistente da congregação", () => {
+    expect(INVITATION_ROLE_LABELS.CONGREGATION_COORDINATOR).toBe("Coordenador do arranjo de ônibus na congregação");
+    expect(INVITATION_ROLE_LABELS.CONGREGATION_ASSISTANT).toBe("Assistente do arranjo de ônibus na congregação");
   });
 });
 

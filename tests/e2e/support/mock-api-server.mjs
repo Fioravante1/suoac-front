@@ -291,6 +291,29 @@ async function handleShellRoute(request, response, url) {
     return true;
   }
 
+  if (method === "GET" && (params = match(/^\/congregations\/([^/]+)\/team$/))) {
+    const congregation = CONGREGATIONS[params[1]];
+
+    if (!congregation) {
+      sendJson(response, 404, { message: "Congregação não encontrada." });
+      return true;
+    }
+
+    sendJson(response, 200, {
+      congregation: { id: congregation.id, name: congregation.name, code: congregation.code },
+      coordinator: {
+        id: USERS.congregationCoordinator.id,
+        name: USERS.congregationCoordinator.name,
+        email: USERS.congregationCoordinator.email,
+        phone: "19999990000",
+        createdAt: "2026-09-21T10:00:00.000Z",
+      },
+      assistant: null,
+      pendingInvitation: null,
+    });
+    return true;
+  }
+
   if (method === "GET" && (params = match(/^\/events\/([^/]+)\/financial-summary$/))) {
     const event = readEvent(params[1]);
 

@@ -249,7 +249,7 @@ test.describe("papéis da congregação", () => {
     await team.click();
     await expect(page).toHaveURL(`${E2E_BASE_URL}/team`);
     await expect(team).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("heading", { name: "Equipe", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Equipe da congregação", exact: true })).toBeVisible();
   });
 
   test("o assistente não finaliza a lista, não tem Equipe e é levado ao painel nas rotas do circuito", async ({

@@ -1,18 +1,20 @@
 import { USER_ROLE_LABELS } from "@/shared/auth";
 
 /**
- * Papel que um convite concede: so o coordenador da congregacao. O assistente
- * nao entra por convite — e promovido pelo proprio coordenador da congregacao
- * —, e convite nunca concede papel de circuito.
+ * Papéis que um convite pode conceder: coordenador da congregação (convidado
+ * pelo circuito) e assistente da congregação (promovido pelo coordenador da
+ * própria congregação, SUC-74). Convite nunca concede papel de circuito.
  */
 export const INVITATION_ROLES = {
   CONGREGATION_COORDINATOR: "CONGREGATION_COORDINATOR",
+  CONGREGATION_ASSISTANT: "CONGREGATION_ASSISTANT",
 } as const;
 
 export type InvitationRole = (typeof INVITATION_ROLES)[keyof typeof INVITATION_ROLES];
 
 export const INVITATION_ROLE_LABELS: Record<InvitationRole, string> = {
   CONGREGATION_COORDINATOR: USER_ROLE_LABELS.CONGREGATION_COORDINATOR,
+  CONGREGATION_ASSISTANT: USER_ROLE_LABELS.CONGREGATION_ASSISTANT,
 };
 
 export function isInvitationRole(value: string): value is InvitationRole {

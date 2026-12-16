@@ -1,6 +1,7 @@
 import Image from "next/image";
 
-import { INVITATION_ROLE_LABELS, isInvitationRole, type Invitation } from "@/entities/invitation";
+import { INVITATION_ROLES, INVITATION_ROLE_LABELS, isInvitationRole, type Invitation } from "@/entities/invitation";
+import { USER_ROLE_LABELS } from "@/shared/auth";
 /*
  * Do modulo, nao do barril `@/shared/lib`: este componente e renderizado no
  * servidor, e o barril reexporta hooks `"use client"` — o build falha ao ver
@@ -92,7 +93,11 @@ export function InvitationTicket({ invitation, badge, footnote }: InvitationTick
           </span>
           <span className={styles.personText}>
             <span className={styles.personName}>Enviado por {invitation.invitedBy}</span>
-            <span className={styles.personRole}>Coordenador do arranjo de ônibus no circuito</span>
+            <span className={styles.personRole}>
+              {invitation.role === INVITATION_ROLES.CONGREGATION_ASSISTANT
+                ? USER_ROLE_LABELS.CONGREGATION_COORDINATOR
+                : USER_ROLE_LABELS.CIRCUIT_COORDINATOR}
+            </span>
           </span>
         </div>
       </div>

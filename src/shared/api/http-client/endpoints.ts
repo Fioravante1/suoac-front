@@ -28,6 +28,14 @@ export const endpoints = {
     update: (id: string) => `/congregations/${id}` as const,
     delete: (id: string) => `/congregations/${id}` as const,
   },
+  congregationTeam: {
+    detail: (congregationId: string) => `/congregations/${congregationId}/team` as const,
+    promoteAssistant: (congregationId: string) => `/congregations/${congregationId}/team/assistant` as const,
+    resendInvitation: (congregationId: string) =>
+      `/congregations/${congregationId}/team/assistant/invitation/resend` as const,
+    revokeInvitation: (congregationId: string) => `/congregations/${congregationId}/team/assistant/invitation` as const,
+    removeAssistant: (congregationId: string) => `/congregations/${congregationId}/team/assistant` as const,
+  },
   events: {
     list: (circuitId: string) => `/circuits/${circuitId}/events` as const,
     current: (circuitId: string) => `/circuits/${circuitId}/events/current` as const,
