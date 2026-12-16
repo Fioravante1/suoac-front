@@ -19,6 +19,7 @@ import {
   buildDashboard,
   buildFinancialSummary,
   buildPassengerPage,
+  buildRefundsSummary,
 } from "./shell-fixtures.mjs";
 
 const port = Number(process.env.E2E_API_PORT ?? "3101");
@@ -299,6 +300,30 @@ async function handleShellRoute(request, response, url) {
     }
 
     sendJson(response, 200, buildFinancialSummary(event));
+    return true;
+  }
+
+  if (method === "GET" && (params = match(/^\/events\/([^/]+)\/refunds\/summary$/))) {
+    const event = readEvent(params[1]);
+
+    if (!event) {
+      sendJson(response, 404, { message: "Evento não encontrado." });
+      return true;
+    }
+
+    sendJson(response, 200, buildRefundsSummary());
+    return true;
+  }
+
+  if (method === "GET" && (params = match(/^\/events\/([^/]+)\/refunds$/))) {
+    const event = readEvent(params[1]);
+
+    if (!event) {
+      sendJson(response, 404, { message: "Evento não encontrado." });
+      return true;
+    }
+
+    sendJson(response, 200, []);
     return true;
   }
 
