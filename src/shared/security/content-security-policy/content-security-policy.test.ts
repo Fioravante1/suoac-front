@@ -21,11 +21,13 @@ describe("buildContentSecurityPolicy", () => {
     expect(csp).toContain("script-src 'self' 'nonce-abc123' 'strict-dynamic'");
   });
 
-  it("bloqueia object e frame-ancestors", () => {
+  it("bloqueia object e frame-ancestors e permite worker/manifest de mesma origem", () => {
     const csp = buildContentSecurityPolicy("abc123", false);
 
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("worker-src 'self'");
+    expect(csp).toContain("manifest-src 'self'");
   });
 
   it("em produção não permite unsafe-eval e força upgrade-insecure-requests", () => {
