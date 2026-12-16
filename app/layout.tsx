@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { appMetadata } from "@/app/config/metadata";
+import { appMetadata, appViewport } from "@/app/config/metadata";
 import { AppProviders } from "@/app/providers/app-providers";
 import { getThemePreference } from "@/shared/theme/theme-cookie";
 import "./globals.css";
@@ -16,6 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = appMetadata;
+export const viewport: Viewport = appViewport;
 
 export default async function RootLayout({
   children,
