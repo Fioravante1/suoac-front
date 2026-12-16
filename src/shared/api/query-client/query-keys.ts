@@ -19,6 +19,10 @@ export const queryKeys = {
       ["suoac", "congregations", "event-status", eventId, congregationId] as const,
     eventStatuses: (eventId: string) => ["suoac", "congregations", "event-statuses", eventId] as const,
   },
+  congregationTeam: {
+    all: ["suoac", "congregation-team"] as const,
+    detail: (congregationId: string) => ["suoac", "congregation-team", "detail", congregationId] as const,
+  },
   events: {
     all: ["suoac", "events"] as const,
     list: (circuitId: string, page: number) => ["suoac", "events", "list", circuitId, page] as const,
