@@ -125,6 +125,19 @@ por ambiente (production/preview/development).
 
 ---
 
+## PWA (instalável no celular)
+
+O SUOAC é instalável como Progressive Web App (SUC-84), sem loja de aplicativos:
+
+- **Manifest e ícones**: gerados via `app/manifest.ts` (`src/app/config/manifest.ts`), ícones em `public/icons/` (`192x192`, `512x512` e `maskable 512x512`) e `app/apple-icon.png` (`180x180` para iOS).
+- **Service Worker (`public/sw.js`) e privacidade**: registrado em produção por `PwaRegistrar` (`src/app/providers/pwa-registrar.tsx`), servido com `Cache-Control: no-cache, no-store, must-revalidate` em `next.config.ts`.
+  - **Entra no cache**: apenas assets públicos imutáveis (`/_next/static/*` e `/icons/*`) e a página estática `public/offline.html` (exibida quando a navegação falha sem rede).
+  - **Nunca entra no cache**: páginas HTML autenticadas, Server Actions, rotas `/api/*` ou qualquer resposta com dados de passageiros/financeiro — preservando a sessão por cookie `HttpOnly` e impedindo vazamento entre usuários.
+- **CSP por nonce**: `content-security-policy.ts` declara `worker-src 'self'` e `manifest-src 'self'` explicitamente (obrigatório sob `script-src ... 'strict-dynamic'`).
+- **Limites no iOS (Safari)**: a instalação é manual via _Compartilhar → Adicionar à Tela de Início_, sem prompt automático do navegador; o app abre em modo `standalone` com `apple-icon.png`. Modo offline completo (leitura/escrita sem rede) está fora do escopo atual.
+
+---
+
 ## Arquitetura
 
 O projeto segue **Feature-Sliced Design**.

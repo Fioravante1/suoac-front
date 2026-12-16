@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d2b45" />
+    <title>Sem conexão — SUOAC</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        background: #f5f7f6;
+        color: #102437;
+      }
+      .card {
+        width: 100%;
+        max-width: 400px;
+        padding: 32px 24px;
+        border-radius: 16px;
+        border: 1px solid rgba(16, 36, 55, 0.1);
+        background: #ffffff;
+        text-align: center;
+      }
+      img {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        margin-bottom: 16px;
+      }
+      h1 {
+        margin: 0 0 8px;
+        font-size: 1.25rem;
+        line-height: 1.3;
+      }
+      p {
+        margin: 0 0 24px;
+        font-size: 0.9375rem;
+        line-height: 1.5;
+        color: #4b5c6b;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0 20px;
+        border-radius: 10px;
+        background: #0d2b45;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.9375rem;
+        text-decoration: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          background: #0a1a29;
+          color: #f3f6f8;
+        }
+        .card {
+          background: #102437;
+          border-color: rgba(255, 255, 255, 0.12);
+        }
+        p {
+          color: #b7c6d4;
+        }
+        a {
+          background: #4fb393;
+          color: #0a1a29;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img src="/icons/icon-192.png" alt="SUOAC" width="56" height="56" />
+      <h1>Você está sem conexão</h1>
+      <p>
+        O SUOAC precisa de internet para carregar os dados do evento com segurança. Verifique sua conexão e tente
+        novamente.
+      </p>
+      <a href="/dashboard">Tentar novamente</a>
+    </main>
+  </body>
+</html>
