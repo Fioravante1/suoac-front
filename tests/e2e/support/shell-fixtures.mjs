@@ -315,6 +315,46 @@ export function buildFinancialSummary(event) {
   };
 }
 
+export function buildRefundsSummary() {
+  return {
+    totals: {
+      affectedPassengers: 42,
+      affectedCongregations: 2,
+      paidPassengers: 33,
+      totalReceived: "1120.00",
+      totalRefunded: "720.00",
+      totalPending: "400.00",
+      refundedPercentage: 64,
+      totalCongregations: 2,
+      settledCongregations: 1,
+    },
+    congregations: [
+      {
+        congregationId: CONG_JARDIM_ID,
+        congregationName: CONGREGATIONS[CONG_JARDIM_ID].name,
+        totalPassengers: 24,
+        paidPassengers: 19,
+        totalReceived: "640.00",
+        totalRefunded: "640.00",
+        pendingAmount: "0.00",
+        refundedPercentage: 100,
+        status: "REFUNDED",
+      },
+      {
+        congregationId: CONG_VILA_ID,
+        congregationName: CONGREGATIONS[CONG_VILA_ID].name,
+        totalPassengers: 18,
+        paidPassengers: 14,
+        totalReceived: "480.00",
+        totalRefunded: "80.00",
+        pendingAmount: "400.00",
+        refundedPercentage: 17,
+        status: "IN_PROGRESS",
+      },
+    ],
+  };
+}
+
 function buildAllPassengers(event) {
   return Array.from({ length: PASSENGER_TOTALS.total }, (_, offset) => {
     const index = offset + 1;
