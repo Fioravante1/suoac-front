@@ -74,4 +74,11 @@ export const endpoints = {
     create: (eventPassengerId: string) => `/event-passengers/${eventPassengerId}/payments` as const,
     delete: (id: string) => `/payments/${id}` as const,
   },
+  refunds: {
+    summary: (eventId: string) => `/events/${eventId}/refunds/summary` as const,
+    list: (eventId: string) => `/events/${eventId}/refunds` as const,
+    create: (eventId: string) => `/events/${eventId}/refunds` as const,
+    delete: (id: string) => `/refunds/${id}` as const,
+    export: (eventId: string, format: "pdf" | "xlsx") => `/events/${eventId}/refunds/export?format=${format}` as const,
+  },
 } as const;
