@@ -12,7 +12,9 @@ export {
   extractDeclarations,
   extractDeclarationsOf,
   createTokenResolver,
+  declaredToken,
   camelToKebab,
   extractKeyframes,
 } from "./css-tokens";
 export type { TokenResolver } from "./css-tokens";
+export { contrastRatio } from "./contrast";
