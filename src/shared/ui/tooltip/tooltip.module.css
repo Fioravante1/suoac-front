@@ -12,7 +12,9 @@
   padding: var(--suoac-space-1) var(--suoac-space-2);
   border-radius: var(--suoac-radius-sm);
   background: var(--suoac-color-text-primary);
-  color: var(--suoac-color-text-inverse);
+  /* `surface`, e nao `text-inverse`: o balao inverte o tema, e `text-inverse` continua branco no
+     escuro, onde o fundo `text-primary` fica claro. No claro os dois valem o mesmo branco. */
+  color: var(--suoac-color-surface);
   font-size: var(--suoac-font-size-label);
   font-weight: var(--suoac-font-weight-medium);
   line-height: var(--suoac-line-height-tight);

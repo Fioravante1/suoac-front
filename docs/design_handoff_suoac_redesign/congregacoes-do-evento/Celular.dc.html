@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Evento: congregações participantes no celular</title>
+<script src="./support.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="ds/suoac/tokens.css">
+<link rel="stylesheet" href="ds/suoac/components/bundle.css">
+<script src="ds/suoac/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--suoac-color-primary)}a:hover{color:var(--suoac-color-primary-dark)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column; background: var(--suoac-color-background); font-family: var(--suoac-font-family-sans); color: var(--suoac-color-text-primary)">
+
+<header style="height: var(--suoac-mobile-header-height); flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; gap: var(--suoac-space-2); padding: 0 var(--suoac-space-4) 0 var(--suoac-space-2); background: var(--suoac-color-surface); border-bottom: 1px solid var(--suoac-color-border)">
+<button type="button" aria-label="Fechar" style="width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border: 0; border-radius: var(--suoac-radius-md); background: transparent; color: var(--suoac-color-text-secondary); cursor: pointer"><x-import component-from-global-scope="SUOAC.X" size="{{ 20 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></button>
+<div style="display: flex; flex-direction: column; min-width: 0">
+<h1 style="margin: 0; font-size: var(--suoac-font-size-lead); font-weight: var(--suoac-font-weight-semibold); line-height: var(--suoac-line-height-tight)">{{ title }}</h1>
+<span style="font-size: var(--suoac-font-size-caption); color: var(--suoac-color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ subtitle }}</span>
+</div>
+</header>
+
+<main style="flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--suoac-space-4); padding: var(--suoac-space-4)">
+
+<x-import component-from-global-scope="SUOAC.TextFieldNext" label="Pagamento até" default-value="05/03/2027"></x-import>
+
+<h2 style="margin: var(--suoac-space-2) 0 0; font-size: var(--suoac-font-size-caption); font-weight: var(--suoac-font-weight-medium); letter-spacing: 0.04em; text-transform: uppercase; color: var(--suoac-color-text-secondary)">Ônibus e congregações</h2>
+
+<div role="group" aria-label="Ônibus e congregações" style="display: flex; flex-direction: column; border: 1px solid var(--suoac-color-border); border-radius: var(--suoac-radius-control); background: var(--suoac-color-surface)">
+
+<div style="display: flex; align-items: center; gap: var(--suoac-space-3); padding: var(--suoac-space-3) var(--suoac-space-4)">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: var(--suoac-font-size-item); font-weight: var(--suoac-font-weight-medium)">Ônibus por dia</span><span style="font-size: var(--suoac-font-size-caption); color: var(--suoac-color-text-secondary)">Pode ajustar cada dia depois</span></div>
+<div style="display: flex; align-items: center; gap: var(--suoac-space-1); padding: 3px; border-radius: var(--suoac-radius-item); background: var(--suoac-color-surface-muted)">
+<button type="button" aria-label="Menos ônibus" onClick="{{ busesDown }}" style="width: 36px; height: 36px; border: 0; border-radius: var(--suoac-radius-sm); background: var(--suoac-color-surface); color: var(--suoac-color-text-primary); font: inherit; font-size: var(--suoac-font-size-body); font-weight: var(--suoac-font-weight-semibold); cursor: pointer">−</button>
+<span style="min-width: 28px; text-align: center; font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-semibold); font-variant-numeric: tabular-nums">{{ buses }}</span>
+<button type="button" aria-label="Mais ônibus" onClick="{{ busesUp }}" style="width: 36px; height: 36px; border: 0; border-radius: var(--suoac-radius-sm); background: var(--suoac-color-surface); color: var(--suoac-color-text-primary); font: inherit; font-size: var(--suoac-font-size-body); font-weight: var(--suoac-font-weight-semibold); cursor: pointer">+</button>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; gap: var(--suoac-space-3); padding: var(--suoac-space-3) var(--suoac-space-4); border-top: 1px solid var(--suoac-color-border)">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span id="all-label" style="font-size: var(--suoac-font-size-item); font-weight: var(--suoac-font-weight-medium)">Todas as congregações participam</span><span style="font-size: var(--suoac-font-size-caption); color: var(--suoac-color-text-secondary)">{{ allHint }}</span></div>
+<button type="button" role="switch" aria-checked="{{ allAria }}" aria-labelledby="all-label" onClick="{{ toggleAll }}" style="width: 44px; height: 26px; flex-shrink: 0; position: relative; padding: 0; border: 0; border-radius: var(--suoac-radius-pill); background: {{ allTrack }}; cursor: pointer"><span style="position: absolute; top: 3px; left: {{ allKnob }}; width: 20px; height: 20px; border-radius: var(--suoac-radius-pill); background: var(--suoac-color-text-inverse); box-shadow: var(--suoac-shadow-xs); transition: left var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard)"></span></button>
+</div>
+
+<sc-if value="{{ showChoice }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ openSheet }}" style="display: flex; align-items: center; gap: var(--suoac-space-3); min-height: var(--suoac-sheet-item-height); padding: var(--suoac-space-2) var(--suoac-space-4); border: 0; border-top: 1px solid var(--suoac-color-border); background: var(--suoac-color-primary-light); color: var(--suoac-color-text-primary); font: inherit; text-align: left; cursor: pointer">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: var(--suoac-font-size-item); font-weight: var(--suoac-font-weight-semibold)">Congregações participantes</span><span style="font-size: var(--suoac-font-size-label); color: var(--suoac-color-text-secondary); font-variant-numeric: tabular-nums">{{ committedLabel }}</span></span>
+<span style="display: flex; align-items: center; gap: 2px; font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-semibold); color: var(--suoac-color-primary)">Escolher<x-import component-from-global-scope="SUOAC.ChevronRight" size="{{ 18 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></span>
+</button>
+</sc-if>
+
+<div style="display: flex; align-items: center; gap: var(--suoac-space-3); padding: var(--suoac-space-3) var(--suoac-space-4); border-top: 1px solid var(--suoac-color-border)">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span id="notify-label" style="font-size: var(--suoac-font-size-item); font-weight: var(--suoac-font-weight-medium)">Avisar coordenadores ao publicar</span><span style="font-size: var(--suoac-font-size-caption); color: var(--suoac-color-text-secondary)">Só as congregações que participam</span></div>
+<button type="button" role="switch" aria-checked="{{ notifyAria }}" aria-labelledby="notify-label" onClick="{{ toggleNotify }}" style="width: 44px; height: 26px; flex-shrink: 0; position: relative; padding: 0; border: 0; border-radius: var(--suoac-radius-pill); background: {{ notifyTrack }}; cursor: pointer"><span style="position: absolute; top: 3px; left: {{ notifyKnob }}; width: 20px; height: 20px; border-radius: var(--suoac-radius-pill); background: var(--suoac-color-text-inverse); box-shadow: var(--suoac-shadow-xs); transition: left var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard)"></span></button>
+</div>
+
+</div>
+
+<sc-if value="{{ showChoice }}" hint-placeholder-val="{{ true }}">
+<div role="note" style="display: flex; gap: var(--suoac-space-3); align-items: flex-start; padding: var(--suoac-space-3); border-radius: var(--suoac-radius-md); background: var(--suoac-color-info-soft); color: var(--suoac-color-text-primary); font-size: var(--suoac-font-size-label); line-height: 1.45">
+<span style="display: grid; color: var(--suoac-color-info); padding-top: 1px"><x-import component-from-global-scope="SUOAC.Info" size="{{ 16 }}" stroke-width="{{ 1.8 }}" aria-hidden="true"></x-import></span>
+<span>Quem ficar de fora não vê o evento, não recebe o aviso de publicação e não entra nas listas. Congregações criadas depois só participam com a opção acima ligada.</span>
+</div>
+</sc-if>
+
+</main>
+
+<footer style="flex-shrink: 0; display: flex; gap: var(--suoac-space-2); padding: var(--suoac-space-3) var(--suoac-space-4) var(--suoac-space-4); background: var(--suoac-color-surface); border-top: 1px solid var(--suoac-color-border)">
+<div style="flex: 1"><x-import component-from-global-scope="SUOAC.Button" variant="secondary" full-width="{{ yes }}">{{ secondaryLabel }}</x-import></div>
+<div style="flex: 1"><x-import component-from-global-scope="SUOAC.Button" full-width="{{ yes }}">{{ primaryLabel }}</x-import></div>
+</footer>
+
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: var(--suoac-color-sheet-scrim)"></div>
+<section role="dialog" aria-modal="true" aria-labelledby="sheet-title" style="position: absolute; left: 0; right: 0; bottom: 0; height: 776px; display: flex; flex-direction: column; background: var(--suoac-color-surface); border-radius: var(--suoac-radius-sheet) var(--suoac-radius-sheet) 0 0; box-shadow: var(--suoac-shadow-sheet)">
+<div style="display: flex; justify-content: center; padding: var(--suoac-space-2) 0 var(--suoac-space-1)"><span style="width: 36px; height: 4px; border-radius: var(--suoac-radius-pill); background: var(--suoac-color-border-strong)"></span></div>
+<div style="display: flex; align-items: flex-start; gap: var(--suoac-space-2); padding: var(--suoac-space-1) var(--suoac-space-2) var(--suoac-space-3) var(--suoac-space-4)">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding-top: var(--suoac-space-1)">
+<h2 id="sheet-title" style="margin: 0; font-size: var(--suoac-font-size-lead); font-weight: var(--suoac-font-weight-semibold); line-height: var(--suoac-line-height-tight)">Congregações participantes</h2>
+<span style="font-size: var(--suoac-font-size-caption); color: var(--suoac-color-text-secondary)">Assembleia de Circuito 2027</span>
+</div>
+<button type="button" aria-label="Fechar" onClick="{{ closeSheet }}" style="width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border: 0; border-radius: var(--suoac-radius-md); background: transparent; color: var(--suoac-color-text-secondary); cursor: pointer"><x-import component-from-global-scope="SUOAC.X" size="{{ 20 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></button>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--suoac-space-3); padding: 0 var(--suoac-space-4) var(--suoac-space-3)">
+<x-import component-from-global-scope="SUOAC.TextFieldNext" label="Buscar congregação" placeholder="Nome, código ou cidade" auto-complete="off" value="{{ query }}" on-change="{{ onQuery }}" icon="{{ searchIcon }}"></x-import>
+
+<sc-if value="{{ hasLocked }}" hint-placeholder-val="{{ false }}">
+<div role="note" style="display: flex; gap: var(--suoac-space-2); align-items: flex-start; padding: var(--suoac-space-3); border-radius: var(--suoac-radius-md); background: var(--suoac-color-attention-soft); color: var(--suoac-color-text-primary); font-size: var(--suoac-font-size-label); line-height: 1.45">
+<span style="display: grid; color: var(--suoac-color-attention-text); padding-top: 1px"><x-import component-from-global-scope="SUOAC.Lock" size="{{ 16 }}" stroke-width="{{ 1.8 }}" aria-hidden="true"></x-import></span>
+<span>{{ lockedNote }}</span>
+</div>
+</sc-if>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: var(--suoac-space-2)">
+<span role="status" aria-live="polite" style="font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-semibold); font-variant-numeric: tabular-nums">{{ draftLabel }}</span>
+<sc-if value="{{ hasVisible }}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="SUOAC.Button" variant="ghost" size="small" on-click="{{ bulkAction }}">{{ bulkLabel }}</x-import></sc-if>
+</div>
+
+<div role="group" aria-label="Congregações" style="flex: 1; min-height: 0; overflow-y: auto; border: 1px solid var(--suoac-color-border); border-radius: var(--suoac-radius-md)">
+<sc-for list="{{ rows }}" as="r" hint-placeholder-count="8">
+<div style="display: flex; align-items: center; gap: var(--suoac-space-2); min-height: var(--suoac-sheet-item-height); box-sizing: border-box; padding: var(--suoac-space-2) var(--suoac-space-3) var(--suoac-space-2) var(--suoac-space-4); border-top: {{ r.border }}">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<x-import component-from-global-scope="SUOAC.Checkbox" label="{{ r.name }}" checked="{{ r.on }}" disabled="{{ r.locked }}" on-change="{{ r.toggle }}"></x-import>
+<span style="padding-left: calc(1.25rem + 0.625rem); font-size: var(--suoac-font-size-caption); color: var(--suoac-color-text-secondary); font-variant-numeric: tabular-nums">{{ r.meta }}</span>
+</div>
+<sc-if value="{{ r.locked }}" hint-placeholder-val="{{ false }}">
+<span style="display: inline-flex; align-items: center; gap: var(--suoac-space-1); padding: 2px var(--suoac-space-2); border-radius: var(--suoac-radius-pill); background: var(--suoac-color-neutral-soft); color: var(--suoac-color-text-secondary); font-size: var(--suoac-font-size-caption); font-weight: var(--suoac-font-weight-medium); white-space: nowrap"><x-import component-from-global-scope="SUOAC.Lock" size="{{ 12 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import>{{ r.lockLabel }}</span>
+</sc-if>
+</div>
+</sc-for>
+<sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+<div style="padding: var(--suoac-space-6) var(--suoac-space-4)">
+<x-import component-from-global-scope="SUOAC.EmptyState" icon="{{ emptyIcon }}" title="Nenhuma congregação encontrada" description="{{ emptyText }}" action="{{ emptyAction }}"></x-import>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; display: flex; align-items: center; gap: var(--suoac-space-2); font-size: var(--suoac-font-size-label); font-weight: var(--suoac-font-weight-medium); color: var(--suoac-color-critical)"><x-import component-from-global-scope="SUOAC.AlertCircle" size="{{ 16 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import>Marque pelo menos uma congregação para confirmar.</p>
+</sc-if>
+</div>
+
+<div style="display: flex; gap: var(--suoac-space-2); padding: var(--suoac-space-3) var(--suoac-space-4) var(--suoac-space-4); border-top: 1px solid var(--suoac-color-border)">
+<div style="flex: 1"><x-import component-from-global-scope="SUOAC.Button" variant="ghost" full-width="{{ yes }}" on-click="{{ closeSheet }}">Cancelar</x-import></div>
+<div style="flex: 2"><x-import component-from-global-scope="SUOAC.Button" full-width="{{ yes }}" on-click="{{ confirm }}">{{ confirmLabel }}</x-import></div>
+</div>
+</section>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tela":{"editor":"enum","options":["formulario","seletor"],"default":"formulario"},"modo":{"editor":"enum","options":["criar","editar"],"default":"criar"},"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"busca":{"editor":null,"default":""},"nenhuma":{"editor":null,"default":""},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = {};
+
+  componentDidMount() {
+    this.applyTheme();
+  }
+
+  componentDidUpdate() {
+    this.applyTheme();
+  }
+
+  applyTheme() {
+    const dark = (this.props.tema ?? 'claro') === 'escuro';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  }
+
+  congregations() {
+    return [
+      ['Barão Geraldo', '31201', 'Campinas'],
+      ['Bosque', '31208', 'Campinas'],
+      ['Cambuí', '31215', 'Campinas'],
+      ['Castelo', '31222', 'Campinas'],
+      ['Guanabara', '31229', 'Campinas'],
+      ['Hortolândia Centro', '31236', 'Hortolândia'],
+      ['Jardim Amanda', '31238', 'Hortolândia'],
+      ['Jardim Aurélia', '31250', 'Campinas'],
+      ['Jardim Chapadão', '31257', 'Campinas'],
+      ['Jardim Garcia', '31264', 'Campinas'],
+      ['Jardim Paulista', '31245', 'Campinas'],
+      ['Jardim Proença', '31271', 'Campinas'],
+      ['Nova Campinas', '31278', 'Campinas'],
+      ['Ouro Verde', '31285', 'Campinas'],
+      ['Parque Prado', '31292', 'Campinas'],
+      ['Paulínia', '31299', 'Paulínia'],
+      ['Sousas', '31306', 'Campinas'],
+      ['Sumaré Centro', '31313', 'Sumaré'],
+      ['Swift', '31320', 'Campinas'],
+      ['Taquaral', '31327', 'Campinas'],
+      ['Valinhos Centro', '31334', 'Valinhos'],
+      ['Vila Costa e Silva', '31348', 'Campinas'],
+      ['Vila Industrial', '31341', 'Campinas'],
+      ['Vinhedo', '31355', 'Vinhedo'],
+    ];
+  }
+
+  enrolledByCongregation() {
+    if ((this.props.modo ?? 'criar') !== 'editar') {
+      return {};
+    }
+    return { 'Jardim Paulista': 38, Cambuí: 24, Taquaral: 17, 'Barão Geraldo': 12, Castelo: 8, Sousas: 5 };
+  }
+
+  initialSelection() {
+    const left = ['Paulínia', 'Vinhedo'];
+    const selection = {};
+    this.congregations().forEach(([name]) => {
+      selection[name] = !left.includes(name);
+    });
+    return selection;
+  }
+
+  emptySelection() {
+    const selection = {};
+    this.congregations().forEach(([name]) => {
+      selection[name] = false;
+    });
+    return selection;
+  }
+
+  normalize(text) {
+    return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  }
+
+  plural(count, one, many) {
+    return count === 1 ? one : many;
+  }
+
+  renderVals() {
+    const h = window.React.createElement;
+    const ds = window.SUOAC;
+    const isEdit = (this.props.modo ?? 'criar') === 'editar';
+    const enrolled = this.enrolledByCongregation();
+    const all = this.state.all ?? false;
+    const notify = this.state.notify ?? true;
+    const buses = this.state.buses ?? 19;
+    const list = this.congregations();
+    const total = list.length;
+    const committed = this.state.selection ?? this.initialSelection();
+    const startsEmpty = (this.props.nenhuma ?? '') === 'sim';
+    const draft = this.state.draft ?? (startsEmpty ? this.emptySelection() : committed);
+    const sheetOpen = this.state.sheet ?? (this.props.tela ?? 'formulario') === 'seletor';
+    const query = this.state.query ?? (this.props.busca ?? '');
+    const term = this.normalize(query.trim());
+    const committedCount = list.filter(([name]) => committed[name]).length;
+    const draftCount = list.filter(([name]) => draft[name]).length;
+    const visible = list.filter(([name, code, city]) => !term || this.normalize(name + ' ' + code + ' ' + city).includes(term));
+    const isLocked = (name) => !!draft[name] && (enrolled[name] ?? 0) > 0;
+    const lockedCount = list.filter(([name]) => isLocked(name)).length;
+    const setDraft = (next) => this.setState({ draft: next });
+
+    const rows = visible.map(([name, code, city], index) => {
+      const on = !!draft[name];
+      const locked = isLocked(name);
+      const enrolledCount = enrolled[name] ?? 0;
+      return {
+        name,
+        on,
+        locked,
+        border: index === 0 ? 'none' : '1px solid var(--suoac-color-border)',
+        meta: 'Cód. ' + code + ' · ' + city,
+        lockLabel: enrolledCount + this.plural(enrolledCount, ' inscrito', ' inscritos'),
+        toggle: () => {
+          if (locked) {
+            return;
+          }
+          setDraft({ ...draft, [name]: !on });
+        },
+      };
+    });
+
+    const searching = term.length > 0;
+    const allVisibleOn = visible.length > 0 && visible.every(([name]) => draft[name]);
+    let bulkLabel = allVisibleOn ? 'Desmarcar todas' : 'Marcar todas';
+    if (searching) {
+      bulkLabel = allVisibleOn ? 'Desmarcar encontradas' : 'Marcar encontradas';
+    }
+    const bulkAction = () => {
+      const next = { ...draft };
+      visible.forEach(([name]) => {
+        if (allVisibleOn && !isLocked(name)) {
+          next[name] = false;
+        }
+        if (!allVisibleOn) {
+          next[name] = true;
+        }
+      });
+      setDraft(next);
+    };
+
+    let draftLabel = draftCount + ' de ' + total + ' participam';
+    if (draftCount === total) {
+      draftLabel = 'As ' + total + ' marcadas';
+    }
+    if (draftCount === 0) {
+      draftLabel = 'Nenhuma marcada';
+    }
+
+    let committedLabel = committedCount + ' de ' + total + ' participam';
+    if (committedCount === total) {
+      committedLabel = 'As ' + total + ' participam';
+    }
+
+    const confirm = () => {
+      if (draftCount === 0) {
+        return;
+      }
+      this.setState({ selection: draft, draft: null, sheet: false, query: '' });
+    };
+
+    return {
+      yes: true,
+      title: isEdit ? 'Editar evento' : 'Novo evento',
+      subtitle: isEdit ? 'Assembleia de Circuito 2027 · inscrições abertas' : 'Circuito SP-17 · ' + total + ' congregações',
+      secondaryLabel: isEdit ? 'Descartar' : 'Salvar rascunho',
+      primaryLabel: isEdit ? 'Salvar' : 'Publicar',
+      buses,
+      busesDown: () => this.setState({ buses: Math.max(0, buses - 1) }),
+      busesUp: () => this.setState({ buses: buses + 1 }),
+      allAria: all ? 'true' : 'false',
+      allTrack: all ? 'var(--suoac-color-primary)' : 'var(--suoac-color-border-strong)',
+      allKnob: all ? '21px' : '3px',
+      allHint: all ? 'Desligue para escolher quais' : 'Só as escolhidas participam',
+      toggleAll: () => this.setState({ all: !all }),
+      notifyAria: notify ? 'true' : 'false',
+      notifyTrack: notify ? 'var(--suoac-color-primary)' : 'var(--suoac-color-border-strong)',
+      notifyKnob: notify ? '21px' : '3px',
+      toggleNotify: () => this.setState({ notify: !notify }),
+      showChoice: !all,
+      committedLabel,
+      openSheet: () => this.setState({ sheet: true, draft: committed, query: '' }),
+      closeSheet: () => this.setState({ sheet: false, draft: null, query: '' }),
+      sheetOpen,
+      query,
+      onQuery: (event) => this.setState({ query: event.target.value }),
+      searchIcon: h(ds.Search, { size: 18, strokeWidth: 1.8, 'aria-hidden': true }),
+      hasLocked: lockedCount > 0,
+      lockedNote: lockedCount + this.plural(lockedCount, ' congregação tem passageiros inscritos e não pode sair.', ' congregações têm passageiros inscritos e não podem sair.') + ' Para tirar uma delas, cancele antes as inscrições.',
+      draftLabel,
+      bulkLabel,
+      bulkAction,
+      rows,
+      noResults: visible.length === 0,
+      hasVisible: visible.length > 0,
+      emptyIcon: h(ds.Search, { size: 36, strokeWidth: 1.6, 'aria-hidden': true }),
+      emptyText: 'Nada com “' + query.trim() + '”. Busque pelo nome, pelo código ou pela cidade.',
+      emptyAction: h(ds.Button, { variant: 'ghost', size: 'small', onClick: () => this.setState({ query: '' }) }, 'Limpar busca'),
+      showError: draftCount === 0,
+      confirmLabel: draftCount === 0 ? 'Confirmar' : 'Confirmar ' + draftCount,
+      confirm,
+    };
+  }
+}
+</script>
+</body>
+</html>

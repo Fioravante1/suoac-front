@@ -183,8 +183,9 @@ Fundo da página fora do app: `#e4e9e7`. Links: `#1f6e5a`, hover `#174e40`.
 - `SUOAC Mobile.dc.html` — vitrine com as 19 telas em celular (390×844), agrupadas por fluxo.
 - `SUOAC Tablet.dc.html` — vitrine em tablet: 9 telas em retrato (820×1180) e 3 em paisagem (1180×820).
 - `support.js` — runtime necessário apenas para abrir os protótipos no navegador.
+- `congregacoes-do-evento/` — escolha das congregações que participam do evento, em desktop, celular e tablet (seção 13). Pasta própria, com cópia do `support.js` e do design system, porque veio do canvas novo.
 - `assets/` — logos.
-- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito).
+- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13), em tamanho real e nos dois temas.
 
 
 ### 10. Dashboard em celular e tablet
@@ -205,7 +206,7 @@ Fundo da página fora do app: `#e4e9e7`. Links: `#1f6e5a`, hover `#174e40`.
 ### 11. Lacunas: estados e papéis (`SUOAC Lacunas.dc.html`)
 Arquivo único e responsivo (celular < 760, tablet 760–1279, desktop ≥ 1280; estado `vw`, objeto `L`). Vitrine com as 10 telas nos 3 tamanhos: `SUOAC Lacunas Vitrine.dc.html`. Hashes entre parênteses.
 - **Circuito sem evento** (`#sem-evento`): card navy com "Nenhum evento em andamento", **Criar evento** e **Duplicar o último**; lista de eventos anteriores com "Duplicar" (copia datas, valor, ônibus e congregações); resumo do circuito (congregações, coordenadores ativos, convites pendentes). Topo mostra "Nenhum evento ativo" com ponto cinza.
-- **Criar / editar evento** (`#criar-evento`, `#editar-evento`): tipo (Assembleia de circuito / Congresso regional / Outro), nome, local; dias de viagem (cada dia com saída/retorno e nº de ônibus; adicionar/remover); valor por dia, prazo de inscrição e de pagamento; stepper de ônibus por dia e lugares por ônibus (padrão 46); toggles "Todas as congregações" e "Avisar coordenadores ao publicar". Coluna lateral (sticky no desktop, abaixo no tablet/celular) com **prévia** de como as congregações veem o evento + checklist "Pronto para publicar". Ações: Salvar rascunho / **Publicar e abrir inscrições** (no celular em barra fixa inferior). Editar adiciona **zona de risco** "Cancelar evento".
+- **Criar / editar evento** (`#criar-evento`, `#editar-evento`): tipo (Assembleia de circuito / Congresso regional / Outro), nome, local; dias de viagem (cada dia com saída/retorno e nº de ônibus; adicionar/remover); valor por dia, prazo de inscrição e de pagamento; stepper de ônibus por dia e lugares por ônibus (padrão 46); toggles "Todas as congregações" e "Avisar coordenadores ao publicar" (desligar "Todas as congregações" abre a escolha das congregações, seção 13). Coluna lateral (sticky no desktop, abaixo no tablet/celular) com **prévia** de como as congregações veem o evento + checklist "Pronto para publicar". Ações: Salvar rascunho / **Publicar e abrir inscrições** (no celular em barra fixa inferior). Editar adiciona **zona de risco** "Cancelar evento".
 - **Evento em rascunho** (`#rascunho`): pílula "Rascunho" no topo; card tracejado com progresso (3 de 5) e itens pendentes com ação (ex.: Ônibus → Adicionar); "Editar evento" / "Publicar"; nota: é possível publicar sem ônibus. Card "Ao publicar" explica o que acontece.
 - **Evento cancelado** (`#cancelado`): faixa `--crit-s` com data, autor e efeitos (inscrições e pagamentos bloqueados, congregações avisadas) + "Duplicar como novo"; KPIs (afetados, a devolver, já devolvido, congregações quitadas); **devoluções por congregação** com barra e status Devolvido / Em andamento / Pendente; exportar lista.
 - **Papéis da congregação**:
@@ -273,3 +274,37 @@ Entrada: menu do avatar → **Alterar senha** (`SUOAC Dashboard v3.dc.html`, tod
 - Digite qualquer senha atual que contenha **"errada"** para simular senha incorreta; 5 erros levam ao bloqueio.
 - Hashes — `SUOAC Dashboard v3.dc.html`: `#alterar-senha #alterar-senha-preenchida #alterar-senha-erro #alterar-senha-bloqueada #alterar-senha-email #senha-alterada`; `SUOAC Dashboard Mobile.dc.html`: `#alterar-senha #alterar-senha-preenchida #alterar-senha-email #senha-alterada`.
 - Ainda sem captura em `screenshots/` e fora das vitrines `SUOAC Mobile.dc.html` / `SUOAC Tablet.dc.html`.
+
+### 13. Escolha das congregações do evento (SUC-98)
+Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-98 · Congregações do evento", desenhado com o design system SUOAC (componentes reais de `src/shared/ui`: Checkbox, TextFieldNext, Button e EmptyState). Completa o formulário de criar e editar evento do `SUOAC Dashboard v3.dc.html` e do `SUOAC Lacunas.dc.html`, que terminava no interruptor "Todas as congregações participam". Arquivos em `congregacoes-do-evento/`:
+- `Main.dc.html` — desktop (≥ 1280px): modal "Novo evento" (1040px) com a lista dentro do formulário. Captura 18.
+- `Desktop-Editar.dc.html` — desktop, evento publicado sendo editado, tema escuro. Captura 19.
+- `Celular.dc.html` — celular (< 760px): o formulário. Captura 20.
+- `Celular-Seletor.dc.html`, `Celular-Busca-Vazia.dc.html`, `Celular-Nenhuma.dc.html` e `Celular-Editar.dc.html` — a sheet de escolha aberta: padrão, busca sem resultado, nenhuma marcada e evento publicado no tema escuro. Capturas 21 a 24.
+- `Tablet.dc.html` — tablet (760–1279px): a escolha num modal central sobre o formulário. Captura 25.
+
+`Main`, `Celular` e `Tablet` aceitam os ajustes `modo` (`criar` ou `editar`) e `tema` (`claro` ou `escuro`); os outros arquivos só importam um deles com os ajustes fixos. Tudo é interativo: buscar, marcar, desmarcar e confirmar.
+
+**Regras** (fechadas no SUC-98 e implementadas na API pelo SUC-102)
+- Interruptor ligado, o padrão: participam todas as congregações ativas do circuito, inclusive as criadas depois (`allCongregations: true`).
+- Desligado: participam só as marcadas (`allCongregations: false` e `congregationIds`). Ao desligar, todas começam marcadas, porque é mais rápido tirar as poucas que não vão.
+- Pelo menos uma marcada. Sem nenhuma, aparece "Marque pelo menos uma congregação" abaixo da lista, e o checklist da prévia desmarca "Congregações participantes" (na API, `422 CONGREGATIONS_REQUIRED`).
+- Quem fica de fora não vê o evento, não recebe o aviso de publicação e não entra nas listas nem no painel. Um aviso informativo no formulário diz isso. "Avisar coordenadores ao publicar" avisa só as congregações que participam.
+- Evento publicado: congregação com passageiros inscritos não pode sair (na API, `422 CONGREGATION_HAS_ENROLLMENTS`). Ela aparece marcada e travada, com o selo de cadeado e o número de inscritos ("38 inscritos"), e um aviso âmbar acima da lista explica que é preciso cancelar antes as inscrições. Sem inscritos, marcar e desmarcar é livre em rascunho e com inscrições abertas.
+
+**Desktop**
+- A lista abre dentro do cartão "Ônibus e congregações", logo abaixo do interruptor: campo "Buscar congregação" (nome, código ou cidade, sem diferença de acento), contagem ("22 de 24 participam", "As 24 marcadas", "Nenhuma marcada"), botões "Marcar todas" e "Desmarcar todas" (com busca ativa, "Marcar as N encontradas"; desmarcar nunca solta as travadas) e a lista com rolagem própria (290px, linhas de 48px com a caixa e o nome à esquerda e "Cód. 31245 · Campinas" à direita).
+- Busca sem resultado: estado vazio com "Nenhuma congregação encontrada" e "Limpar busca".
+- Prévia navy: linha "Visível para 22 de 24 congregações" ("Visível para todas as 24 congregações" com o interruptor ligado). O checklist "Pronto para publicar" mostra "22 de 24" sob "Congregações participantes".
+
+**Celular**
+- Com o interruptor desligado, aparece no cartão a linha "Congregações participantes · 22 de 24 participam · Escolher ›", que abre uma sheet de 776px (alça, título, subtítulo com o evento, fechar).
+- Na sheet: busca, contagem, um só botão que alterna entre "Marcar todas" e "Desmarcar todas", lista com linhas de 56px (nome e, abaixo, código e cidade) e rodapé fixo "Cancelar" / "Confirmar N". A escolha só vale ao confirmar; "Cancelar" e o fechar descartam.
+- Com nenhuma marcada, "Confirmar" não fecha a sheet e o erro aparece abaixo da lista.
+
+**Tablet**
+- A mesma escolha num modal central de 540 × 780px, sobre o formulário escurecido: ícone de 44px no cabeçalho, linhas de 52px com código e cidade à direita, rodapé "Cancelar" / "Confirmar N" alinhado à direita.
+
+**Para abrir fora do canvas**
+- Os arquivos são cópia exata do canvas, com uma diferença: carregam o React 18.3.1 antes de `ds/suoac/components/bundle.js`, porque o pacote do design system lê `window.React` ao carregar. No canvas, o editor já entrega o React pronto.
+- Os arquivos que importam outro (`dc-import`) só abrem por um servidor local, por exemplo `python3 -m http.server` dentro da pasta.

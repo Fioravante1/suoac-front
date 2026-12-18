@@ -91,6 +91,20 @@ export function createTokenResolver(
   };
 }
 
+/**
+ * Token que um bloco de CSS Module usa numa propriedade, como `color: var(--suoac-color-surface)`.
+ * O lookbehind impede que `color` case com `background-color`.
+ */
+export function declaredToken(block: string, property: string): string {
+  const declaration = block.match(new RegExp(`(?<![\\w-])${property}:\\s*var\\((--[\\w-]+)\\)`));
+
+  if (!declaration) {
+    throw new Error(`O bloco não declara ${property} com um token`);
+  }
+
+  return declaration[1];
+}
+
 export function camelToKebab(key: string): string {
   return key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
 }
