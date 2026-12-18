@@ -1,0 +1,82 @@
+{
+  "pkg": "suoac-front",
+  "globalName": "SUOAC",
+  "shape": "package",
+  "entry": "./dist/index.js",
+  "srcDir": "src/shared/ui",
+  "tsconfig": "tsconfig.json",
+  "buildCmd": "rm -rf build/ts && yarn -s tsc -p .design-sync/tsconfig.types.json",
+  "cssEntry": "app/globals.css",
+  "extraEntries": [
+    "./src/shared/theme/theme-context/index.ts",
+    "./src/shared/ui/toast/use-toast.ts",
+    "./.design-sync/app-shell.ts",
+    "./.design-sync/icons.ts"
+  ],
+  "provider": {
+    "component": "ThemeProvider",
+    "props": {
+      "initialPreference": null
+    },
+    "inner": {
+      "component": "ToastProvider"
+    }
+  },
+  "guidelinesGlob": ["docs/design/guia-de-uso.md"],
+  "componentSrcMap": {
+    "Modal": null,
+    "TextField": null,
+    "PasswordField": null,
+    "Table": null,
+    "TableBody": null,
+    "TableCell": null,
+    "TableHead": null,
+    "TableHeader": null,
+    "TableRow": null,
+    "TableWrapper": null,
+    "Toaster": null,
+    "ToastItem": null
+  },
+  "overrides": {
+    "ModalNext": {
+      "cardMode": "single",
+      "viewport": "1280x800"
+    },
+    "ToastProvider": {
+      "cardMode": "single",
+      "viewport": "900x520"
+    },
+    "LoadingOverlay": {
+      "cardMode": "single",
+      "viewport": "900x520"
+    },
+    "Button": {
+      "cardMode": "column"
+    },
+    "Checkbox": {
+      "cardMode": "column"
+    },
+    "Skeleton": {
+      "cardMode": "column"
+    },
+    "PasswordFieldNext": {
+      "cardMode": "column"
+    },
+    "PasswordStrengthMeter": {
+      "cardMode": "column"
+    },
+    "PhoneFieldNext": {
+      "cardMode": "column"
+    },
+    "TextFieldNext": {
+      "cardMode": "column"
+    },
+    "ThemeToggle": {
+      "cardMode": "column"
+    },
+    "InfoCard": {
+      "cardMode": "column"
+    }
+  },
+  "readmeHeader": ".design-sync/conventions.md"
+}
