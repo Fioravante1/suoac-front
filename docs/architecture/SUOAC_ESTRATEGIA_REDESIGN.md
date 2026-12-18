@@ -2,7 +2,7 @@
 
 **Criado em:** 09/10/2026
 **Status:** em execução — Fatia 2 em andamento
-**Última atualização:** 28/10/2026
+**Última atualização:** 18/12/2026
 **Proposta de design:** `docs/design_handoff_suoac_redesign/`
 
 Este documento define **como** o redesign do SUOAC será executado sem parar a aplicação atual, que já
@@ -524,6 +524,45 @@ Sequência fixa, repetida em cada fatia:
 
 Cada um desses PRs roda `yarn run check` e é pequeno o suficiente para ser revisado de verdade.
 
+### 10.1 Onde o desenho novo é feito (18/12/2026, SUC-98)
+
+O Claude Design independente, onde o handoff nasceu, fechou em 14/12/2026. O desenho passou para
+artifacts do claude.ai, em quatro peças com papel fixo e um fluxo de mão única: código → design
+system → canvas → handoff → implementação.
+
+| Peça                       | Onde                                        | Papel                                                                                                |
+| -------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Código                     | `app/globals.css` e `src/shared/ui`         | Fonte dos tokens e dos componentes. Toda mudança de token ou componente começa aqui.                 |
+| Design system "SUOAC"      | artifact do tipo Design System no claude.ai | Espelho do código, com os mesmos nomes `--suoac-*`. A página fica travada: token não se ajusta lá.   |
+| Canvas "SUOAC Telas novas" | artifact do tipo Design no claude.ai        | Rascunho e revisão dos desenhos novos, com uma página por card de desenho e a chave do card no nome. |
+| Handoff                    | `docs/design_handoff_suoac_redesign/`       | Especificação versionada. É o único lugar de onde se implementa.                                     |
+
+O projeto original do Claude Design também foi movido para o claude.ai ("SUOAC Redesign original").
+Ele fica só como arquivo de consulta, porque em 18/12/2026 os protótipos dele eram idênticos aos do
+handoff. Lá estão também o Dashboard v2 e os anexos da época. Desenho novo não é feito nele.
+
+Um card de desenho segue esta sequência:
+
+1. O card vai para `Em andamento`, e o canvas ganha uma página com a chave do card no nome.
+2. Se a tela já existe num protótipo do handoff, só essa tela vira prancheta de partida. O protótipo
+   inteiro não é convertido.
+3. O desenho usa o design system instalado no canvas, nas três larguras e nos dois temas.
+4. A revisão acontece no canvas. As decisões de produto vão para comentários do card.
+5. Aprovado, o desenho entra no handoff pelo PR do card: os `.dc.html` exportados, as capturas em
+   `screenshots/` e uma seção no README, com a lista de arquivos atualizada.
+6. Os cards de implementação citam o arquivo do handoff, nunca o link do canvas.
+
+Regras que valem junto com esse fluxo:
+
+- **O handoff cresce por acréscimo.** Card de desenho traz arquivo novo, e protótipo que já está no
+  handoff não é reescrito. Quando um desenho novo substitui parte de um antigo, o README diz qual
+  vale, como já faz com o `SUOAC Dashboard.dc.html`.
+- **O design system acompanha o código.** Depois de mudar `globals.css` ou `shared/ui`, o design
+  system é sincronizado de novo. O canvas copia os tokens ao instalar o design system, então uma
+  página aberta antes da mudança precisa reinstalá-lo.
+- **A versão oficial é a do git.** O canvas não guarda histórico de versões para quem edita. Antes de
+  mudar muito uma página já aprovada, faça uma cópia dela com "Duplicate".
+
 ---
 
 ## 11. Riscos
@@ -586,5 +625,8 @@ Padrões e práticas que fundamentam este documento:
 - [Flags Explorer — Reference (Vercel)](https://vercel.com/docs/feature-flags/flags-explorer/reference)
 - [Introducing feature flag management from the Vercel Toolbar](https://vercel.com/blog/toolbar-feature-flags)
 - [The developer's guide to design tokens and CSS variables — Penpot](https://penpot.app/blog/the-developers-guide-to-design-tokens-and-css-variables/)
+- [Design Token-Based UI Architecture — Martin Fowler](https://martinfowler.com/articles/design-token-based-ui-architecture.html)
+- [Move from standalone Claude Design to Claude — Claude Help Center](https://support.claude.com/en/articles/17440474-move-from-standalone-claude-design-to-claude)
+- [Share session output as artifacts (`/design-sync`) — Claude Code Docs](https://code.claude.com/docs/en/artifacts)
 - [Building a Dark Mode System in Next.js App Router — Without Layout Flash](https://dev.to/aon_infotech_3a1b6ff525fc/building-a-dark-mode-system-in-nextjs-app-router-without-layout-flash-5gf9)
 - [Playwright Visual Regression: Baselines, Flake & CI Guide](https://testquality.com/playwright-visual-regression-guide/)
