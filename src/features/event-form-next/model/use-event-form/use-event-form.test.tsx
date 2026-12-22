@@ -21,6 +21,8 @@ const mocks = vi.hoisted(() => ({
   cancelEventAction: vi.fn(),
   deleteEventAction: vi.fn(),
   fetchEvent: vi.fn(),
+  fetchCongregations: vi.fn(),
+  fetchFinancialSummary: vi.fn(),
   toastSuccess: vi.fn(),
   redirect: vi.fn(),
 }));
@@ -39,6 +41,20 @@ vi.mock("../../api", () => ({
 vi.mock("@/entities/event", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/event")>()),
   eventDetailOptions: (id: string) => ({ queryKey: ["suoac", "events", "detail", id], queryFn: mocks.fetchEvent }),
+}));
+vi.mock("@/entities/congregation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/congregation")>()),
+  congregationSelectOptions: (circuitId: string) => ({
+    queryKey: ["suoac", "congregations", "select", circuitId],
+    queryFn: mocks.fetchCongregations,
+  }),
+}));
+vi.mock("@/entities/event-passenger", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/event-passenger")>()),
+  financialSummaryOptions: (eventId: string) => ({
+    queryKey: ["suoac", "financial-summary", "detail", eventId],
+    queryFn: mocks.fetchFinancialSummary,
+  }),
 }));
 vi.mock("@/shared/ui/toast", () => ({ useToast: () => ({ success: mocks.toastSuccess, error: vi.fn() }) }));
 vi.mock("@/shared/auth", () => ({ redirectOnAuthError: mocks.redirect }));
@@ -105,6 +121,54 @@ describe("useEventForm", () => {
     vi.clearAllMocks();
     mocks.redirect.mockReturnValue(false);
     mocks.fetchEvent.mockResolvedValue(buildEvent());
+    mocks.fetchCongregations.mockResolvedValue({
+      data: [
+        {
+          id: "c-1",
+          name: "Jardim das Flores",
+          code: "31245",
+          email: null,
+          city: "Campinas",
+          circuitId: "circuit-1",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+        {
+          id: "c-2",
+          name: "São José",
+          code: "48900",
+          email: null,
+          city: "Paulínia",
+          circuitId: "circuit-1",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+      meta: { total: 2, page: 1, limit: 100, totalPages: 1 },
+    });
+    mocks.fetchFinancialSummary.mockResolvedValue({
+      eventId: "event-1",
+      eventTitle: "Assembleia de Circuito",
+      ticketPrice: "40.00",
+      totals: {
+        totalPassengers: 12,
+        totalExpected: "480.00",
+        totalReceived: "480.00",
+        totalPending: "0.00",
+        byStatus: { paid: 12, partial: 0, pending: 0, exempt: 0 },
+      },
+      congregations: [
+        {
+          congregationId: "c-1",
+          congregationName: "Jardim das Flores",
+          totalPassengers: 12,
+          totalExpected: "480.00",
+          totalReceived: "480.00",
+          totalPending: "0.00",
+          byStatus: { paid: 12, partial: 0, pending: 0, exempt: 0 },
+        },
+      ],
+    });
   });
 
   describe("criando", () => {
@@ -218,6 +282,52 @@ describe("useEventForm", () => {
       act(() => result.current.form.setValue("title", "Novo", { shouldDirty: true }));
 
       await waitFor(() => expect(result.current.hasUnsavedChanges).toBe(true));
+    });
+
+    it("ao desligar todas as congregações, começa com todas as ativas marcadas", async () => {
+      const { result } = setup(null);
+
+      await waitFor(() => expect(result.current.congregations).toHaveLength(2));
+
+      act(() => result.current.toggleAllCongregations(false));
+
+      expect(result.current.form.getValues("allCongregations")).toBe(false);
+      expect(result.current.form.getValues("congregationIds")).toEqual(["c-1", "c-2"]);
+    });
+
+    it("ao desligar enquanto a lista ainda carrega, não dispara erro prematuro e marca todas quando chegar", async () => {
+      let resolveCongregations: ((value: unknown) => void) | undefined;
+      mocks.fetchCongregations.mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveCongregations = resolve;
+        }),
+      );
+      const { result } = setup(null);
+
+      act(() => result.current.toggleAllCongregations(false));
+
+      expect(result.current.form.getValues("allCongregations")).toBe(false);
+      expect(result.current.errors.congregationIds).toBeUndefined();
+
+      act(() => {
+        resolveCongregations?.({
+          data: [
+            {
+              id: "c-1",
+              name: "Jardim das Flores",
+              code: "31245",
+              email: null,
+              city: "Campinas",
+              circuitId: "circuit-1",
+              createdAt: "2026-01-01T00:00:00.000Z",
+              updatedAt: "2026-01-01T00:00:00.000Z",
+            },
+          ],
+          meta: { total: 1, page: 1, limit: 100, totalPages: 1 },
+        });
+      });
+
+      await waitFor(() => expect(result.current.form.getValues("congregationIds")).toEqual(["c-1"]));
     });
   });
 
@@ -376,6 +486,46 @@ describe("useEventForm", () => {
       await act(() => result.current.submit("save"));
 
       expect(mocks.removeEventDayAction).toHaveBeenCalledWith("day-2");
+    });
+
+    it("leva 422 CONGREGATION_HAS_ENROLLMENTS ao campo congregationIds e recarrega o resumo de inscritos", async () => {
+      mocks.updateEventAction.mockResolvedValue({
+        success: false,
+        error: "Congregação com passageiros inscritos não pode ser removida.",
+        status: 422,
+        code: "CONGREGATION_HAS_ENROLLMENTS",
+        field: "congregationIds",
+      });
+      const { result } = setup(buildEvent({ status: EVENT_STATUSES.OPEN }));
+
+      await waitFor(() => expect(result.current.enrolledByCongregation).toEqual({ "c-1": 12 }));
+      const callsBefore = mocks.fetchFinancialSummary.mock.calls.length;
+
+      act(() => result.current.toggleAllCongregations(false));
+      act(() => result.current.setCongregationIds(["c-2"]));
+      await act(() => result.current.submit("save"));
+
+      expect(result.current.errors.congregationIds?.message).toBe(
+        "Congregação com passageiros inscritos não pode ser removida.",
+      );
+      await waitFor(() => expect(mocks.fetchFinancialSummary.mock.calls.length).toBeGreaterThan(callsBefore));
+    });
+
+    it("edita evento parcial existente voltando para todas as congregações e detecta alterações não salvas", async () => {
+      mocks.updateEventAction.mockResolvedValue({ success: true, data: buildEvent({ allCongregations: true }) });
+      const { result, onFinished } = setup(
+        buildEvent({ status: EVENT_STATUSES.OPEN, allCongregations: false, congregationIds: ["c-1"] }),
+      );
+
+      expect(result.current.hasUnsavedChanges).toBe(false);
+
+      act(() => result.current.toggleAllCongregations(true));
+      await waitFor(() => expect(result.current.hasUnsavedChanges).toBe(true));
+
+      await act(() => result.current.submit("save"));
+
+      expect(mocks.updateEventAction).toHaveBeenCalledWith("event-1", { allCongregations: true });
+      expect(onFinished).toHaveBeenCalled();
     });
   });
 

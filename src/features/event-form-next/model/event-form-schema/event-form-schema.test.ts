@@ -104,6 +104,11 @@ describe("eventFormSchema", () => {
   it("exige pelo menos um dia", () => {
     expect(issuePaths(buildValues({ days: [] }))).toEqual(["days"]);
   });
+
+  it("exige pelo menos uma congregação quando todas as congregações está desligado", () => {
+    expect(issuePaths(buildValues({ allCongregations: false, congregationIds: [] }))).toEqual(["congregationIds"]);
+    expect(issuePaths(buildValues({ allCongregations: false, congregationIds: ["c-1"] }))).toEqual([]);
+  });
 });
 
 describe("getMaxEventDays", () => {
@@ -161,10 +166,23 @@ describe("buildEditValues", () => {
       registrationDeadline: "2026-10-12",
       paymentDeadline: "2026-10-19",
       observations: "",
+      allCongregations: true,
+      congregationIds: [],
       days: [
         { id: "day-1", status: "CANCELLED", date: "2026-10-23", departureTime: "06:00", returnTime: "18:00" },
         { id: "day-2", status: "ACTIVE", date: "2026-10-24", departureTime: "06:30", returnTime: "18:30" },
       ],
     });
+  });
+
+  it("lê congregações participantes quando allCongregations é false e ordena os IDs", () => {
+    const edited = buildEditValues({
+      ...event,
+      allCongregations: false,
+      congregationIds: ["c-2", "c-1"],
+    });
+
+    expect(edited.allCongregations).toBe(false);
+    expect(edited.congregationIds).toEqual(["c-1", "c-2"]);
   });
 });

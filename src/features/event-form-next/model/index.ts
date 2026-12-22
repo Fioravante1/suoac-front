@@ -1,3 +1,20 @@
+export {
+  clearVisibleIds,
+  filterActiveCongregationIds,
+  filterCongregations,
+  formatAudienceLabel,
+  formatCommittedCount,
+  formatCompactBulkLabel,
+  formatCongregationMeta,
+  formatDesktopBulkLabels,
+  formatEnrolledBadge,
+  formatLockedCongregationsNote,
+  formatSelectionCount,
+  markVisibleIds,
+  normalizeCongregationSearch,
+  sameCongregationIds,
+  sortCongregationIds,
+} from "./event-congregations";
 export { placeEventFormError } from "./event-form-error";
 export type {
   EventFormApiFailure,

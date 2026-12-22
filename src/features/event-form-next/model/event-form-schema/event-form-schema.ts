@@ -54,9 +54,19 @@ export const eventFormSchema = z
     registrationDeadline: z.string().refine(isValidDate, DATE_MESSAGE),
     paymentDeadline: z.string().refine(isValidDate, DATE_MESSAGE),
     observations: z.string().trim().max(1000, "Use no máximo 1000 caracteres.").optional(),
+    allCongregations: z.boolean(),
+    congregationIds: z.array(z.string()),
     days: z.array(daySchema).min(1, "Informe pelo menos um dia de viagem."),
   })
   .superRefine((values, context) => {
+    if (!values.allCongregations && values.congregationIds.length === 0) {
+      context.addIssue({
+        code: "custom",
+        path: ["congregationIds"],
+        message: "Marque pelo menos uma congregação. Para todas participarem, ligue a opção acima.",
+      });
+    }
+
     const maxDays = getMaxEventDays(values.type);
 
     // O teto vale para quem acrescenta dia: o congresso criado pelo formato legado não tinha teto, e um
@@ -113,6 +123,8 @@ export function buildCreateDefaultValues(): EventFormValues {
     registrationDeadline: "",
     paymentDeadline: "",
     observations: "",
+    allCongregations: true,
+    congregationIds: [],
     days: [buildEmptyDay()],
   };
 }
@@ -128,6 +140,7 @@ export function buildEditValues(event: Event): EventFormValues {
       departureTime: day.departureTime,
       returnTime: day.returnTime,
     }));
+  const allCongregations = event.allCongregations ?? true;
 
   return {
     type: event.type,
@@ -137,6 +150,8 @@ export function buildEditValues(event: Event): EventFormValues {
     registrationDeadline: toEventCalendarDate(event.registrationDeadline),
     paymentDeadline: toEventCalendarDate(event.paymentDeadline),
     observations: event.observations ?? "",
+    allCongregations,
+    congregationIds: allCongregations ? [] : [...(event.congregationIds ?? [])].sort((a, b) => a.localeCompare(b)),
     days,
   };
 }

@@ -15,6 +15,8 @@ const baseline: EventFormValues = {
   registrationDeadline: "2026-10-12",
   paymentDeadline: "2026-10-19",
   observations: "",
+  allCongregations: true,
+  congregationIds: [],
   days: [buildEmptyDay({ id: "day-1", date: "2026-10-23" }), buildEmptyDay({ id: "day-2", date: "2026-10-24" })],
 };
 
@@ -111,6 +113,27 @@ describe("planEventSave", () => {
     const values = { ...baseline, days: [baseline.days[0]] };
 
     expect(planEventSave(values, baseline, access("OPEN"))).toEqual([]);
+  });
+
+  it("planeja mudança de congregações em evento aberto ou rascunho e ignora no status CLOSED", () => {
+    const partial: EventFormValues = {
+      ...baseline,
+      allCongregations: false,
+      congregationIds: ["c-2", "c-1"],
+    };
+
+    expect(planEventSave(partial, baseline, access("OPEN", false))).toEqual([
+      { kind: "update-event", fields: { allCongregations: false, congregationIds: ["c-1", "c-2"] } },
+    ]);
+    expect(planEventSave(partial, baseline, access("CLOSED"))).toEqual([]);
+
+    const reordered: EventFormValues = { ...partial, congregationIds: ["c-1", "c-2"] };
+    expect(planEventSave(reordered, partial, access("OPEN"))).toEqual([]);
+
+    const backToAll: EventFormValues = { ...baseline, allCongregations: true, congregationIds: ["c-1", "c-2"] };
+    expect(planEventSave(backToAll, partial, access("OPEN"))).toEqual([
+      { kind: "update-event", fields: { allCongregations: true } },
+    ]);
   });
 });
 

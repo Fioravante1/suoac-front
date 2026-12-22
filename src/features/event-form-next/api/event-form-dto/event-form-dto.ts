@@ -1,5 +1,6 @@
 import type { EventType } from "@/entities/event";
 
+import { sortCongregationIds } from "../../model/event-congregations";
 import type { EventFieldChanges } from "../../model/event-form-plan";
 import type { EventFormValues } from "../../model/event-form-schema";
 
@@ -18,6 +19,8 @@ export interface CreateEventDto {
   paymentDeadline: string;
   venue: string;
   observations?: string;
+  allCongregations: boolean;
+  congregationIds?: string[];
   days: EventDayDto[];
 }
 
@@ -29,6 +32,8 @@ export type UpdateEventDto = Partial<{
   paymentDeadline: string;
   venue: string;
   observations: string;
+  allCongregations: boolean;
+  congregationIds: string[];
 }>;
 
 export type UpdateEventDayDto = Partial<{ departureTime: string; returnTime: string }>;
@@ -54,6 +59,8 @@ export function toCreateEventDto(values: EventFormValues): CreateEventDto {
     paymentDeadline: values.paymentDeadline,
     venue: values.venue.trim(),
     ...(observations ? { observations } : {}),
+    allCongregations: values.allCongregations,
+    ...(!values.allCongregations ? { congregationIds: sortCongregationIds(values.congregationIds) } : {}),
     days,
   };
 }
@@ -67,6 +74,10 @@ export function toUpdateEventDto(fields: EventFieldChanges): UpdateEventDto {
   if (fields.registrationDeadline !== undefined) dto.registrationDeadline = fields.registrationDeadline;
   if (fields.paymentDeadline !== undefined) dto.paymentDeadline = fields.paymentDeadline;
   if (fields.observations !== undefined) dto.observations = fields.observations.trim();
+  if (fields.allCongregations !== undefined) dto.allCongregations = fields.allCongregations;
+  if (fields.allCongregations !== true && fields.congregationIds !== undefined) {
+    dto.congregationIds = sortCongregationIds(fields.congregationIds);
+  }
 
   return dto;
 }

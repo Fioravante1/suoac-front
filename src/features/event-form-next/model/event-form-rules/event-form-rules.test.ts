@@ -47,6 +47,9 @@ describe("getFieldLock", () => {
     expect(getFieldLock(edit(EVENT_STATUSES.OPEN, false), EVENT_UPDATE_FIELDS.PAYMENT_DEADLINE)).toBe("coordinator");
     expect(getFieldLock(edit(EVENT_STATUSES.OPEN, true), EVENT_UPDATE_FIELDS.PAYMENT_DEADLINE)).toBeNull();
     expect(getFieldLock(edit(EVENT_STATUSES.OPEN, false), EVENT_UPDATE_FIELDS.TITLE)).toBeNull();
+    expect(getFieldLock(edit(EVENT_STATUSES.OPEN, false), EVENT_UPDATE_FIELDS.ALL_CONGREGATIONS)).toBeNull();
+    expect(getFieldLock(edit(EVENT_STATUSES.OPEN, false), EVENT_UPDATE_FIELDS.CONGREGATION_IDS)).toBeNull();
+    expect(getFieldLock(edit(EVENT_STATUSES.CLOSED, true), EVENT_UPDATE_FIELDS.CONGREGATION_IDS)).toBe("status");
   });
 });
 
