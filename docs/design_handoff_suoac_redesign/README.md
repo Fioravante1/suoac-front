@@ -185,8 +185,9 @@ Fundo da página fora do app: `#e4e9e7`. Links: `#1f6e5a`, hover `#174e40`.
 - `support.js` — runtime necessário apenas para abrir os protótipos no navegador.
 - `congregacoes-do-evento/` — escolha das congregações que participam do evento, em desktop, celular e tablet (seção 13). Pasta própria, com cópia do `support.js` e do design system, porque veio do canvas novo.
 - `meu-perfil/` — tela Meu perfil e como se chega a ela, em desktop, celular e tablet (seção 14). Pasta própria pelo mesmo motivo.
+- `pagamentos-da-congregacao/` — aba Pagamentos dos papéis da congregação, em desktop, celular e tablet (seção 15). Pasta própria pelo mesmo motivo.
 - `assets/` — logos.
-- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13) e as 26 a 37, de Meu perfil (seção 14), em tamanho real e nos dois temas.
+- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13) as 26 a 37, de Meu perfil (seção 14), e as 38 a 55, dos Pagamentos da congregação (seção 15), em tamanho real e nos dois temas.
 
 
 ### 10. Dashboard em celular e tablet
@@ -220,7 +221,7 @@ Arquivo único e responsivo (celular < 760, tablet 760–1279, desktop ≥ 1280;
   - **Seletor de evento**: inclui eventos em *Rascunho* e *Cancelado*. Rascunho → pílula "Rascunho · só você vê", faixa sem timeline/abas, ações "Editar evento" / "Publicar e abrir inscrições" e painel com checklist (3 de 5) + "Ao publicar". Cancelado → pílula vermelha, ação "Duplicar como novo", faixa `--crit-s`, KPIs e devoluções por congregação.
   - **Criar novo evento / Editar evento atual** (no mesmo menu): modal central 1040px (padrão do "Novo passageiro"): formulário à esquerda (tipo, nome, local, dias, valor e prazos, ônibus por dia, lugares, toggles) e painel navy à direita com prévia + checklist. Editar tem zona de risco "Cancelar evento". Salvar rascunho → evento vira rascunho; Publicar → evento aberto.
   - **Circuito sem evento**: faixa só com o topo ("Nenhum evento ativo"), sem abas; card navy com Criar evento / Duplicar o último + eventos anteriores.
-  - **Papéis da congregação**: topo mostra "Jardim Paulista · Cód. 31245", avatar e menu com o usuário do papel (Ana Souza / Paulo Lima) e o privilégio correto. Abas: Visão geral · Passageiros (filtrado na congregação) · Equipe (só coordenador). Botão da faixa vira **Finalizar lista** (assistente: bloqueado com aviso). Visão geral com KPIs, passageiros, prazos e equipe; Equipe com promover/remover assistente e tabela de permissões.
+  - **Papéis da congregação**: topo mostra "Jardim Paulista · Cód. 31245", avatar e menu com o usuário do papel (Ana Souza / Paulo Lima) e o privilégio correto. Abas: Visão geral · Passageiros (filtrado na congregação) · Pagamentos (seção 15) · Equipe (só coordenador). Botão da faixa vira **Finalizar lista** (assistente: bloqueado com aviso). Visão geral com KPIs, passageiros, prazos e equipe; Equipe com promover/remover assistente e tabela de permissões.
   - **Protótipo**: menu do avatar → "Ver o protótipo como" (Circuito · Coord. na congregação · Assistente · Circuito sem evento). Hashes: `#rascunho #cancelado #sem-evento #criar-evento #editar-evento #congregacao #assistente #equipe #equipe-vazia`. Estado: `role` (circ/coord/assist), `noEvent`, `evIdx` (1 rascunho, 3 cancelado), `evForm` (create/edit), `ef`, `finalized`, `hasAssist`.
   - Ônibus · detalhe e edição segue apenas em `SUOAC Lacunas.dc.html` (`#onibus-detalhe`).
 - `SUOAC Lacunas.dc.html` continua como referência de tablet e celular dessas telas; na vitrine, as molduras de desktop já abrem o painel real.
@@ -344,4 +345,50 @@ Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-96 · Meu perfil",
 **No protótipo**
 - A barra de navegação inferior foi omitida, e o conteúdo do painel atrás do modal é só ilustrativo.
 - No tema escuro, o texto do botão principal aparece claro porque a cópia do design system é anterior à correção do SUC-98. Vale o código: texto em `--suoac-color-on-primary`.
+- Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.
+
+### 15. Pagamentos da congregação (SUC-97)
+Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-97 · Pagamentos da congregação". É o conteúdo da aba **Pagamentos** dos papéis da congregação, que a seção 11 cita sem tela. Parte do Financeiro do redesign: o do `SUOAC Dashboard v3.dc.html` no desktop e o do `SUOAC Dashboard Mobile.dc.html` no celular e no tablet, com o cabeçalho e a navegação do `SUOAC Lacunas.dc.html`. Arquivos em `pagamentos-da-congregacao/`:
+- `Pagamentos-Desktop.dc.html`, `Pagamentos-Celular.dc.html` e `Pagamentos-Tablet.dc.html` — as bases, uma por largura. Aceitam os ajustes `tela` (`painel`, `buscar`, `pagar`, `valor-maior` ou `ultimos`), `estado` (`padrao`, `finalizada`, `prazo-encerrado`, `tudo-pago`, `carregando`, `erro` ou `vazio`), `papel` (`coordenador` ou `assistente`) e `tema` (`claro` ou `escuro`). `ultimos` só muda o celular e o tablet: no desktop, os últimos pagamentos estão sempre à vista.
+- Os outros arquivos só importam uma base com os ajustes fixos. Desktop: `-Escuro`, `-Buscar`, `-Registrar` (escuro), `-Finalizada` (assistente) e `-Tudo-Pago`. Celular: `-Ultimos` (escuro), `-Buscar`, `-Registrar`, `-Valor-Maior` (escuro), `-Finalizada`, `-Prazo` (assistente), `-Vazio`, `-Carregando` e `-Erro`. Tablet: `-Registrar` (escuro).
+- Capturas 38 a 43 (desktop), 44 a 53 (celular) e 54 e 55 (tablet).
+
+**Quem usa:** o Coordenador e o Assistente do arranjo de ônibus na congregação, sempre só com os dados da própria congregação. Os dois registram pagamentos; só o Coordenador do arranjo de ônibus na congregação reabre a lista.
+
+**Desktop**
+- Abas: Visão geral · Passageiros · **Pagamentos** (com o número de passageiros que devem) · Equipe (só o Coordenador do arranjo de ônibus na congregação).
+- Título com o valor por dia e o prazo; ações **Relatório** e **Registrar pagamento**.
+- **Arrecadado até hoje**: valor, meta e percentual; curva acumulada com a linha da meta, a projeção tracejada, os marcos "Fim das inscrições" e "Prazo" e o detalhe do dia ao passar o mouse.
+- **Em aberto**: total, quantos devem e a divisão entre sem nenhum pagamento e com pagamento parcial.
+- **Ritmo de pagamento**: necessário por dia para quitar × média dos últimos 7 dias, com a mensagem de previsão.
+- **Quem está devendo**, no lugar de "Por congregação": passageiro e dias, quanto pagou, barra, total e em aberto. Ordena por **Maior valor** (padrão) ou **Nome (A–Z)**. Clicar na linha abre o pagamento daquele passageiro.
+- **Últimos pagamentos**: nome, forma, valor e hora.
+
+**Celular e tablet**
+- Card navy com arrecadado, barra pago/parcial/pendente, contagens, **Relatório** e **Registrar**; aviso de ritmo; segmentado **Quem deve** / **Últimos pagamentos**. Sem a curva.
+- Tablet em duas colunas: resumo à esquerda, lista à direita.
+- Navegação inferior: Início · Passageiros · + · **Pagamentos** · Equipe (no Assistente, Mais).
+
+**Registrar pagamento** (modal de 540px no desktop e no tablet, sheet no celular)
+1. Buscar o passageiro. Sem busca, aparecem os maiores valores em aberto. Quem abre pela linha do passageiro pula esta etapa.
+2. Valor recebido, já preenchido com o que falta, com os atalhos Tudo, 1 dia e Metade; e a forma de pagamento: **Pix**, **Dinheiro** ou **Transferência**. "Trocar" volta para a busca.
+- Mensagens sob o valor: "Quita a inscrição", "Ficará faltando R$ X", "Maior que o valor em aberto (R$ X)" e "Informe o valor". Nas duas últimas, Confirmar fica desabilitado.
+- Ao confirmar, o modal fecha, os números são atualizados e aparece o toast "R$ X recebido de Nome".
+- As três formas valem em todas as larguras. O **Cartão** do `SUOAC Dashboard Mobile.dc.html` não vale aqui.
+
+**Estados**
+- Lista finalizada ou prazo encerrado: faixa com o motivo e tela só de consulta. Registrar some, Cadastrar passageiro fica desabilitado e Relatório continua.
+- Tudo pago, sem passageiros, carregando e erro (com "Tentar novamente").
+
+**Pendências de backend**
+- Guardar a forma de pagamento.
+- Devolver a arrecadação por dia, para a curva, o ritmo e a projeção.
+- Devolver a hora do registro do pagamento.
+- Listar pendentes e parciais numa só consulta: o filtro `paymentStatus` aceita uma situação por vez.
+- Aceitar pagamento até o prazo de pagamento: hoje a API recusa assim que as inscrições encerram.
+
+**Pendência de desenho:** remover um pagamento não faz parte desta tela. Fica na ficha do passageiro, na aba Passageiros, onde o v3 já mostra o histórico; a ação ainda precisa ser desenhada lá.
+
+**No protótipo**
+- Os nomes, os valores e a curva são ilustrativos.
 - Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.
