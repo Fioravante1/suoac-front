@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pagamentos da congregação no celular</title>
+<script src="./support.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="ds/suoac/tokens.css">
+<link rel="stylesheet" href="ds/suoac/components/bundle.css">
+<script src="ds/suoac/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+@keyframes grow{from{transform:scaleX(0)}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes draw{from{stroke-dashoffset:1}}@keyframes fade{from{opacity:0}}@keyframes sheet{from{transform:translateY(40px);opacity:0}}@keyframes popC2{from{opacity:0;transform:translateY(16px) scale(.97)}}@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(79 179 147/.55)}70%{box-shadow:0 0 0 12px rgb(79 179 147/0)}100%{box-shadow:0 0 0 0 rgb(79 179 147/0)}}@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important}}
+a{color:var(--suoac-color-primary)}a:hover{color:var(--suoac-color-primary-dark)}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column; background: var(--suoac-color-background); font-family: var(--suoac-font-family-sans, Geist, sans-serif); color: var(--suoac-color-text-primary)">
+<header style="position: sticky; top: 0px; z-index: 20; background: var(--suoac-color-navy); color: var(--suoac-color-text-inverse);"><div style="max-width: 100%; margin: 0px auto; box-sizing: border-box; height: 60px; padding: 0px 14px; display: flex; align-items: center; gap: 12px;"><img src="data:image/png;base64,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" alt="SUOAC" style="display: none; width: 34px; height: 34px; border-radius:var(--suoac-radius-brand-mark);"><span style="display: none; flex-direction: column; line-height: 1.15; white-space: nowrap;"><span style="font-family:inherit;font-size:var(--suoac-font-size-lead);font-weight:var(--suoac-font-weight-bold);line-height:normal; letter-spacing: 0.05em;">SUOAC</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal; color: var(--suoac-color-on-navy-text-soft);">Jardim Paulista · Cód. 31245</span></span><span style="display: none; width: 1px; height: 24px; background: var(--suoac-color-on-navy-divider);"></span><div style="flex: 1 1 0%; min-width: 0px; display: flex; flex-direction: column; gap: 1px;"><span style="display: block; font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal; color: var(--suoac-color-on-navy-text-muted);">Jardim Paulista · Cód. 31245</span><span style="display: flex; align-items: center; gap: 8px; min-width: 0px;"><span style="width: 7px; height: 7px; border-radius: 50%; background: var(--suoac-color-on-navy-status-open); flex-shrink: 0;"></span><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-semibold);line-height:normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Congresso Regional 2026</span><span style="flex-shrink: 0; padding: 2px 8px; border-radius:var(--suoac-radius-pill); font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-semibold);line-height:normal; display: none; background: var(--suoac-color-on-navy-rule); color: var(--suoac-color-text-inverse);">{{ roleShort }}</span></span></div><span style="display: none; align-items: center; gap: 6px; max-width: 320px; padding: 6px 10px; border-radius:var(--suoac-radius-item); background: var(--suoac-color-on-navy-tile); font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:1.3; color: rgba(255, 255, 255, 0.85);"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>Coordenadora do arranjo de ônibus na congregação</span><span style="width: 36px; height: 36px; border-radius: 50%; background: var(--suoac-color-on-navy-action); color: var(--suoac-color-on-navy-action-text); display: grid; place-items: center; font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-semibold);line-height:normal; flex-shrink: 0;">{{ ini }}</span></div></header>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none">
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+<main style="display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:'ttl' 'hero' 'ritmo' 'seg' 'list';align-items:start;gap:14px 18px;padding:18px 14px 120px"><div style="grid-area:ttl;display:flex;flex-direction:column;gap:2px;padding:0 2px"><h1 style="margin:0;font-family:inherit;font-size:28px;font-weight:var(--suoac-font-weight-semibold);line-height:1.1;letter-spacing:-0.025em">Pagamentos</h1><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">R$ 40 por dia · prazo 19/10</span></div><div style="grid-area:hero;display:flex;flex-direction:column;gap:14px;min-width:0"><sc-if value="{{ canReopen }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display:flex;gap:12px;align-items:center;padding:14px 18px;border-radius:var(--suoac-radius-control);background:var(--suoac-color-attention-soft);color:var(--suoac-color-attention-text);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:1.45"><svg style="flex-shrink:0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg>Lista finalizada: os pagamentos estão só para consulta. Para registrar, reabra a lista.</div>
+</sc-if><sc-if value="{{ waitReopen }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display:flex;gap:12px;align-items:center;padding:14px 18px;border-radius:var(--suoac-radius-control);background:var(--suoac-color-attention-soft);color:var(--suoac-color-attention-text);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:1.45"><svg style="flex-shrink:0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg>Lista finalizada: os pagamentos estão só para consulta. Quem reabre é Ana Souza, coordenadora do arranjo de ônibus na congregação.</div>
+</sc-if><sc-if value="{{ expired }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display:flex;gap:12px;align-items:center;padding:14px 18px;border-radius:var(--suoac-radius-control);background:var(--suoac-color-critical-soft);color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:1.45"><svg style="flex-shrink:0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2"></path></svg>O prazo terminou em 19/10. A partir de agora, só o circuito registra pagamentos.</div>
+</sc-if><div style="grid-area:hero;display:flex;flex-direction:column;gap:14px;padding:18px 16px;border-radius:var(--suoac-radius-xl);background:var(--suoac-color-navy);color:var(--suoac-color-text-inverse)">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-on-navy-text-soft)">Arrecadado</span><span style="font-family:inherit;font-size:var(--suoac-font-size-event-title);font-weight:var(--suoac-font-weight-semibold);line-height:1;letter-spacing:-0.03em;font-variant-numeric:tabular-nums">{{ fin.recStr }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-on-navy-text-soft)">de {{ fin.espStr }} esperados · {{ fin.pct }}</span></div>
+<div style="display:flex;height:10px;gap:3px"><span style="flex:{{ wPaid }};border-radius:4px;background:var(--suoac-color-on-navy-status-open);transform-origin:left;animation:grow .9s cubic-bezier(.2,.8,.2,1) both"></span><span style="flex:{{ wPartial }};border-radius:4px;background:var(--suoac-color-on-navy-status-closed)"></span><span style="flex:{{ wPending }};border-radius:4px;background:var(--suoac-color-on-navy-track)"></span></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"><span style="display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:center;gap:6px;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-on-navy-text-soft)"><span style="width:7px;height:7px;border-radius:50%;background:var(--suoac-color-on-navy-status-open)"></span>Pagos</span><span style="font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-semibold);line-height:normal;font-variant-numeric:tabular-nums">{{ nPaid }}</span></span><span style="display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:center;gap:6px;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-on-navy-text-soft)"><span style="width:7px;height:7px;border-radius:50%;background:var(--suoac-color-on-navy-status-closed)"></span>Parciais</span><span style="font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-semibold);line-height:normal;font-variant-numeric:tabular-nums">{{ nPartial }}</span></span><span style="display:flex;flex-direction:column;gap:2px"><span style="display:flex;align-items:center;gap:6px;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-on-navy-text-soft)"><span style="width:7px;height:7px;border-radius:50%;background:var(--suoac-color-on-navy-status-neutral)"></span>Pendentes</span><span style="font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-semibold);line-height:normal;font-variant-numeric:tabular-nums">{{ nPending }}</span></span></div>
+<div style="display:flex;gap:10px;padding-top:2px"><button onClick="{{ fin.exportRep }}" style="flex:1;height:44px;border:1px solid var(--suoac-color-on-navy-outline);border-radius:var(--suoac-radius-md);background:transparent;color:var(--suoac-color-text-inverse);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;cursor:pointer">Relatório</button><sc-if value="{{ canPay }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ openPayNew }}" style="flex:1;height:44px;border:0;border-radius:var(--suoac-radius-md);background:var(--suoac-color-on-navy-action);color:var(--suoac-color-on-navy-action-text);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal;cursor:pointer">Registrar</button>
+</sc-if></div></div></div><div style="grid-area:ritmo;display:flex;gap:12px;padding:14px;border-radius:var(--suoac-radius-lg);background:{{ fin.paceBg }};color:{{ fin.paceFg }}"><svg style="flex-shrink:0;margin-top:1px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"></path><path d="M14 7h7v7"></path></svg><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:1.45">{{ fin.paceMsg }}</span></div><div role="group" aria-label="O que mostrar" style="grid-area:seg;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;padding:4px;border-radius:var(--suoac-radius-control);background:var(--suoac-color-surface-muted)"><sc-for list="{{ segs }}" as="o" hint-placeholder-count="2"><button aria-pressed="{{ o.on }}" onClick="{{ o.onClick }}" style="height:44px;border:0;border-radius:var(--suoac-radius-item);background:{{ o.bg }};box-shadow:{{ o.sh }};color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;cursor:pointer">{{ o.label }}</button></sc-for></div><sc-if value="{{ showDebt }}" hint-placeholder-val="{{ true }}">
+<div style="grid-area:list;display:flex;flex-direction:column;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-account-menu);background:var(--suoac-color-surface);overflow:hidden"><sc-if value="{{ hasDebt }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ debtRows }}" as="c" hint-placeholder-count="8"><button aria-label="{{ c.aria }}" disabled="{{ c.off }}" onClick="{{ c.onClick }}" style="font-family:inherit;display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-bottom:1px solid var(--suoac-color-border);background:transparent;color:var(--suoac-color-text-primary);text-align:left;cursor:{{ c.cursor }}"><span aria-hidden="true" style="width:40px;height:40px;border-radius:50%;background:{{ c.avBg }};color:{{ c.avFg }};display:grid;place-items:center;font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-semibold);line-height:normal;flex-shrink:0">{{ c.ini }}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:7px"><span style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-medium);line-height:normal;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.name }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal;color:{{ c.avFg }};font-variant-numeric:tabular-nums;flex-shrink:0">{{ c.open }}</span></span><span style="display:flex;height:6px;border-radius:var(--suoac-radius-pill);background:var(--suoac-color-surface-muted);overflow:hidden"><span style="width:{{ c.wRec }};background:var(--suoac-color-success)"></span><span style="width:{{ c.wPar }};background:var(--suoac-color-attention);opacity:.55"></span><span style="width:{{ c.wPen }};background:var(--suoac-color-critical);opacity:.4"></span></span><span style="display:flex;justify-content:space-between;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary);font-variant-numeric:tabular-nums"><span>{{ c.days }}</span><span>pagou {{ c.rec }} de {{ c.total }}</span></span></span></button></sc-for>
+</sc-if><sc-if value="{{ noDebt }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:44px 16px;text-align:center"><span style="width:48px;height:48px;border-radius:50%;background:var(--suoac-color-success-soft);color:var(--suoac-color-primary);display:grid;place-items:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><span style="font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-semibold);line-height:normal;padding-top:6px">Tudo pago</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:1.45;color:var(--suoac-color-text-secondary)">Nenhum passageiro da congregação tem valor em aberto.</span></div>
+</sc-if></div>
+</sc-if><sc-if value="{{ showFeed }}" hint-placeholder-val="{{ false }}">
+<div style="grid-area:list;display:flex;flex-direction:column;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-account-menu);background:var(--suoac-color-surface);overflow:hidden"><sc-for list="{{ fin.feed }}" as="f" hint-placeholder-count="7"><div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:{{ f.bt }};background:{{ f.bg }}"><span style="width:38px;height:38px;border-radius:11px;background:{{ f.mBg }};color:{{ f.mFg }};display:grid;place-items:center;font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-semibold);line-height:normal;flex-shrink:0">{{ f.mGlyph }}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ f.name }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">{{ f.method }} · {{ f.time }}</span></span><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal;color:var(--suoac-color-primary);font-variant-numeric:tabular-nums">+{{ f.v }}</span></div></sc-for></div>
+</sc-if></main>
+</sc-if><sc-if value="{{ cannotShow }}" hint-placeholder-val="{{ false }}">
+<main style="display:flex;flex-direction:column;gap:14px;padding:18px 14px 120px"><div style="grid-area:ttl;display:flex;flex-direction:column;gap:2px;padding:0 2px"><h1 style="margin:0;font-family:inherit;font-size:28px;font-weight:var(--suoac-font-weight-semibold);line-height:1.1;letter-spacing:-0.025em">Pagamentos</h1><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">R$ 40 por dia · prazo 19/10</span></div><sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+<div role="status" aria-label="Carregando os pagamentos" style="display: flex; flex-direction: column; gap: var(--suoac-space-5)"><div style="display: grid; grid-template-columns: 1fr; gap: var(--suoac-space-5)"><x-import component-from-global-scope="SUOAC.Skeleton" width="100%" height="180px"></x-import></div><x-import component-from-global-scope="SUOAC.Skeleton" width="100%" height="44px"></x-import><x-import component-from-global-scope="SUOAC.Skeleton" width="100%" height="320px"></x-import></div>
+</sc-if><sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="border: 1px solid var(--suoac-color-border); border-radius: var(--suoac-radius-xl); background: var(--suoac-color-surface); box-shadow: var(--suoac-shadow-sm); padding: var(--suoac-space-10) var(--suoac-space-5)"><div style="display: flex; flex-direction: column; align-items: center; gap: var(--suoac-space-3); text-align: center"><span style="display: grid; color: var(--suoac-color-critical)"><x-import component-from-global-scope="SUOAC.AlertCircle" size="{{ 36 }}" stroke-width="{{ 1.6 }}" aria-hidden="true"></x-import></span><span style="font-size: var(--suoac-font-size-lead); font-weight: var(--suoac-font-weight-semibold)">Não foi possível carregar os pagamentos</span><span style="font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-regular); color: var(--suoac-color-text-secondary)">Verifique sua conexão e tente novamente.</span><x-import component-from-global-scope="SUOAC.Button" variant="primary" on-click="{{ retry }}">Tentar novamente</x-import></div></div>
+</sc-if>
+<sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+<div style="border: 1px solid var(--suoac-color-border); border-radius: var(--suoac-radius-xl); background: var(--suoac-color-surface); box-shadow: var(--suoac-shadow-sm); padding: var(--suoac-space-10) var(--suoac-space-5)"><div style="display: flex; flex-direction: column; align-items: center; gap: var(--suoac-space-3); text-align: center"><span style="display: grid; color: var(--suoac-color-text-secondary)"><x-import component-from-global-scope="SUOAC.Users" size="{{ 36 }}" stroke-width="{{ 1.6 }}" aria-hidden="true"></x-import></span><span style="font-size: var(--suoac-font-size-lead); font-weight: var(--suoac-font-weight-semibold)">Ainda não há passageiros inscritos</span><span style="max-width: 320px; font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-regular); line-height: 1.45; color: var(--suoac-color-text-secondary)">Os pagamentos aparecem aqui assim que você cadastrar o primeiro passageiro da congregação.</span><x-import component-from-global-scope="SUOAC.Button" variant="primary" on-click="{{ retry }}">Cadastrar passageiro</x-import></div></div>
+</sc-if></main>
+</sc-if></div>
+<nav style="display: grid; position: absolute; left: 50%; bottom: 0px; transform: translateX(-50%); width: 100%; max-width: 100%; z-index: 30; box-sizing: border-box; grid-template-columns: repeat(5, minmax(0px, 1fr)); align-items: end; padding: 6px 6px 22px; background: var(--suoac-color-glass); backdrop-filter: blur(16px); border-width: 1px 0px 0px; border-radius: 0px; box-shadow: none;"><button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 52px; border: 0px; background: transparent; color: var(--suoac-color-text-secondary); font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-medium);line-height:normal; cursor: pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Início</button><button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 52px; border: 0px; background: transparent; color: var(--suoac-color-text-secondary); font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-medium);line-height:normal; cursor: pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Passageiros</button><div style="display: flex; justify-content: center;"><button disabled="{{ noAdd }}" aria-label="Cadastrar passageiro" style="font-family:inherit;opacity:{{ addOp }};width: 58px; height: 58px; margin-top: -26px; border: 4px solid var(--suoac-color-background); border-radius: 50%; background: var(--suoac-color-primary); color: var(--suoac-color-on-primary); display: grid; place-items: center; cursor: pointer; box-shadow: rgba(31, 110, 90, 0.35) 0px 10px 24px;"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14M12 5v14"></path></svg></button></div><button aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 52px; border: 0px; background: transparent; color: var(--suoac-color-primary); font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-semibold);line-height:normal; cursor: pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 12h.01M3 10h18"></path></svg>Pagamentos</button><sc-if value="{{ isCoordinator }}" hint-placeholder-val="{{ true }}">
+<button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 52px; border: 0px; background: transparent; color: var(--suoac-color-text-secondary); font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-medium);line-height:normal; cursor: pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>Equipe</button>
+</sc-if><sc-if value="{{ isAssistant }}" hint-placeholder-val="{{ false }}">
+<button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: 52px; border: 0px; background: transparent; color: var(--suoac-color-text-secondary); font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-medium);line-height:normal; cursor: pointer;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"></path></svg>Mais</button>
+</sc-if></nav>
+<sc-if value="{{ payOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeAll }}" style="position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;background:var(--suoac-color-sheet-scrim);animation:fade .2s ease both"><div role="dialog" aria-modal="true" aria-label="Registrar pagamento" onClick="{{ stopProp }}" style="display:flex;flex-direction:column;max-height:92%;overflow-y:auto;border-radius:24px 24px 0 0;background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);box-shadow:var(--suoac-shadow-sheet);animation:sheet .3s cubic-bezier(.2,.8,.2,1) both"><span aria-hidden="true" style="align-self:center;flex-shrink:0;width:40px;height:4px;margin-top:10px;border-radius:var(--suoac-radius-pill);background:var(--suoac-color-border-strong)"></span><div style="display:flex;justify-content:space-between;align-items:flex-start;padding:10px 10px 14px 18px">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-family:inherit;font-size:var(--suoac-font-size-h3);font-weight:var(--suoac-font-weight-semibold);line-height:normal;letter-spacing:-0.01em">Registrar pagamento</span><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">{{ ev.name }}</span></div>
+<button onClick="{{ closeAll }}" aria-label="Fechar" style="font-family:inherit;width:44px;height:44px;border:0;border-radius:var(--suoac-radius-md);background:transparent;color:var(--suoac-color-text-secondary);cursor:pointer;display:grid;place-items:center" style-hover="background:var(--suoac-color-surface-muted);color:var(--suoac-color-text-primary)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"></path></svg></button>
+</div>
+<sc-if value="{{ pm.picking }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:10px;padding:0 18px 26px">
+<div style="display:flex;align-items:center;gap:8px;height:46px;padding:0 14px;border:1.5px solid var(--suoac-color-primary);border-radius:var(--suoac-radius-md);background:var(--suoac-color-background)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--suoac-color-text-secondary)" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><input value="{{ pm.q }}" onChange="{{ pm.onQ }}" aria-label="Buscar passageiro" placeholder="Buscar passageiro com valor em aberto" style="flex:1;min-width:0;border:0;background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-regular);line-height:normal;outline:none"></div>
+<span style="padding:6px 2px 0;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);text-transform:uppercase;letter-spacing:.04em">{{ pm.listTitle }}</span>
+<sc-for list="{{ pm.results }}" as="r" hint-placeholder-count="6">
+<button onClick="{{ r.onClick }}" style="font-family:inherit;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 10px;border:0;border-radius:11px;background:transparent;color:var(--suoac-color-text-primary);text-align:left;cursor:pointer;transition:background .12s" style-hover="background:var(--suoac-color-surface-muted)">
+<span style="width:36px;height:36px;border-radius:50%;background:{{ r.avBg }};color:{{ r.avFg }};display:grid;place-items:center;font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ r.ini }}</span>
+<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">{{ r.sub }}</span></span>
+<span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal;color:var(--suoac-color-critical);font-variant-numeric:tabular-nums">{{ r.owe }}</span>
+</button>
+</sc-for>
+<sc-if value="{{ pm.noRes }}" hint-placeholder-val="{{ false }}"><div style="padding:24px;text-align:center;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">Nenhum passageiro em aberto encontrado</div></sc-if>
+</div>
+</sc-if>
+<sc-if value="{{ pm.chosen }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px;padding:0 18px 20px;animation:rise .25s cubic-bezier(.2,.8,.2,1) both">
+<div style="display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:var(--suoac-radius-control);background:var(--suoac-color-background);border:1px solid var(--suoac-color-border)">
+<span style="width:44px;height:44px;border-radius:50%;background:{{ pm.p.avBg }};color:{{ pm.p.avFg }};display:grid;place-items:center;font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-semibold);line-height:normal;flex-shrink:0">{{ pm.p.ini }}</span>
+<div style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ pm.p.name }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">{{ pm.p.daysTxt }}</span></div>
+<button onClick="{{ pm.change }}" style="height:44px;padding:0 10px;border:0;border-radius:var(--suoac-radius-sm);background:transparent;color:var(--suoac-color-primary);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;cursor:pointer" style-hover="background:var(--suoac-color-primary-light)">Trocar</button>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+<div style="display:flex;flex-direction:column;gap:3px"><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);text-transform:uppercase;letter-spacing:.04em">Total</span><span style="font-family:inherit;font-size:var(--suoac-font-size-lead);font-weight:var(--suoac-font-weight-semibold);line-height:normal;font-variant-numeric:tabular-nums">{{ pm.p.totalStr }}</span></div>
+<div style="display:flex;flex-direction:column;gap:3px"><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);text-transform:uppercase;letter-spacing:.04em">Já pago</span><span style="font-family:inherit;font-size:var(--suoac-font-size-lead);font-weight:var(--suoac-font-weight-semibold);line-height:normal;color:var(--suoac-color-success);font-variant-numeric:tabular-nums">{{ pm.p.paidStr }}</span></div>
+<div style="display:flex;flex-direction:column;gap:3px"><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);text-transform:uppercase;letter-spacing:.04em">Em aberto</span><span style="font-family:inherit;font-size:var(--suoac-font-size-lead);font-weight:var(--suoac-font-weight-semibold);line-height:normal;color:var(--suoac-color-critical);font-variant-numeric:tabular-nums">{{ pm.p.oweStr }}</span></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary)">Valor recebido</span>
+<label style="display:flex;align-items:center;gap:10px;height:60px;padding:0 18px;border:1.5px solid {{ pm.amtBd }};border-radius:var(--suoac-radius-control);background:var(--suoac-color-background);transition:border-color .2s"><span style="font-family:inherit;font-size:22px;font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary)">R$</span><input value="{{ pm.amt }}" onChange="{{ pm.onAmt }}" inputMode="decimal" aria-label="Valor recebido" style="flex:1;min-width:0;border:0;background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;font-size:28px;font-weight:var(--suoac-font-weight-semibold);line-height:normal;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;outline:none"></label>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{ pm.quick }}" as="q" hint-placeholder-count="3"><button onClick="{{ q.onClick }}" style="height:44px;padding:0 12px;border:1px solid {{ q.bd }};border-radius:var(--suoac-radius-pill);background:{{ q.bg }};color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;cursor:pointer;transition:all .15s" style-hover="border-color:var(--suoac-color-primary)">{{ q.label }}</button></sc-for>
+</div>
+<span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:{{ pm.msgC }}">{{ pm.msg }}</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px"><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary)">Forma de pagamento</span>
+<div style="display:flex;gap:2px;padding:3px;background:var(--suoac-color-surface-muted);border-radius:var(--suoac-radius-md)">
+<sc-for list="{{ pm.methods }}" as="m" hint-placeholder-count="3"><button onClick="{{ m.onClick }}" style="flex:1;height:44px;border:0;border-radius:var(--suoac-radius-brand-mark);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;cursor:pointer;background:{{ m.bg }};color:{{ m.fg }};box-shadow:{{ m.sh }};transition:all .2s">{{ m.label }}</button></sc-for>
+</div>
+</div>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:10px;padding:14px 18px 22px;border-top:1px solid var(--suoac-color-border);background:var(--suoac-color-background)">
+<button disabled="{{ pm.off }}" onClick="{{ pm.confirm }}" style="flex:1;height:52px;padding:0 22px;border:0;border-radius:var(--suoac-radius-md);background:var(--suoac-color-primary);color:var(--suoac-color-on-primary);font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-semibold);line-height:normal;cursor:pointer;opacity:{{ pm.okOp }};font-variant-numeric:tabular-nums" style-hover="background:var(--suoac-color-primary-dark)">{{ pm.confirmLabel }}</button>
+</div>
+</sc-if></div></div>
+</sc-if>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; z-index: 60; top: 16px; left: 16px; right: 16px; box-sizing: border-box; display: flex; align-items: center; gap: var(--suoac-space-3); padding: var(--suoac-space-3) var(--suoac-space-4); border: 1px solid var(--suoac-color-success); border-left-width: 4px; border-radius: var(--suoac-radius-md); background: var(--suoac-color-success-soft); box-shadow: var(--suoac-shadow-lg)">
+<span style="display: grid; color: var(--suoac-color-success)"><x-import component-from-global-scope="SUOAC.CheckCircle2" size="{{ 18 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></span>
+<span style="flex: 1; font-size: var(--suoac-font-size-small)">{{ toastText }}</span>
+<button type="button" aria-label="Fechar aviso" onClick="{{ hideToast }}" style="width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--suoac-radius-sm); background: transparent; color: var(--suoac-color-text-secondary); cursor: pointer"><x-import component-from-global-scope="SUOAC.X" size="{{ 16 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tela":{"editor":"enum","options":["painel","buscar","pagar","valor-maior","ultimos"],"default":"painel"},"estado":{"editor":"enum","options":["padrao","finalizada","prazo-encerrado","tudo-pago","carregando","erro","vazio"],"default":"padrao"},"papel":{"editor":"enum","options":["coordenador","assistente"],"default":"coordenador"},"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = {};
+
+  componentDidMount() {
+    this.applyTheme();
+  }
+
+  componentDidUpdate() {
+    this.applyTheme();
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+
+  applyTheme() {
+    const dark = (this.props.tema ?? 'claro') === 'escuro';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  }
+
+  brl(value) {
+    const cents = Math.round(value * 100) % 100 !== 0;
+    return 'R$\u00a0' + value.toLocaleString('pt-BR', { minimumFractionDigits: cents ? 2 : 0, maximumFractionDigits: 2 });
+  }
+
+  // 64 inscritos: 8 pendentes, 6 parciais, 44 pagos e 6 isentos. R$ 4.990 de R$ 6.400.
+  base() {
+    if (this.cache) {
+      return this.cache;
+    }
+    const all = 'Sex · Sáb · Dom';
+    const open = [
+      ['Bruno Carvalho', 'Sex · Sáb', 80, 40, '02/10', 'Pix'],
+      ['Carla Mendes', all, 120, 0],
+      ['Débora Pires', all, 120, 30, '05/10', 'Dinheiro'],
+      ['Elias Nogueira', all, 120, 0],
+      ['Fábio Martins', 'Sáb', 40, 0],
+      ['Helena Prado', all, 120, 20, '01/10', 'Pix'],
+      ['Ivo Santana', all, 120, 0],
+      ['Joana Teixeira', all, 120, 0],
+      ['Lúcia Barros', all, 120, 30, '04/10', 'Pix'],
+      ['Mateus Farias', all, 120, 0],
+      ['Nair Campos', all, 120, 10, '28/09', 'Dinheiro'],
+      ['Otávio Reis', all, 120, 0],
+      ['Priscila Lopes', all, 120, 20, '30/09', 'Pix'],
+      ['Rute Azevedo', all, 120, 0],
+    ];
+    const first = ['Abel', 'Alice', 'Amanda', 'André', 'Antônio', 'Beatriz', 'Caio', 'Cecília', 'Cláudio', 'Davi', 'Diana', 'Edson'];
+    const last = ['Almeida', 'Borges', 'Cardoso', 'Dias', 'Freitas', 'Gomes', 'Lima'];
+    const paid = [['Ana Beatriz Souza', all, 120], ['Daniel Rocha', 'Sáb · Dom', 80], ['Eliane Duarte', all, 120]];
+    for (let i = 0; paid.length < 44; i += 1) {
+      const two = i < 8;
+      const one = i === 8;
+      const days = two ? 'Sex · Sáb' : one ? 'Dom' : all;
+      paid.push([first[(i * 5) % 12] + ' ' + last[(i * 3 + Math.floor(i / 12)) % 7], days, two ? 80 : one ? 40 : 120]);
+    }
+    const exempt = ['Aurora Lima', 'Benedito Rocha', 'Conceição Dias', 'Geraldo Pires', 'Odete Souza', 'Vicente Prado'];
+    const list = [
+      ...open.map(([name, days, total, paidValue, date, note]) => ({ name, days, total, paid: paidValue, date, note })),
+      ...paid.map(([name, days, total], i) => ({ name, days, total, paid: total, date: '0' + (1 + ((i * 5 + (i >> 2)) % 6)) + '/10', note: i % 3 ? 'Pix' : 'Dinheiro' })),
+      ...exempt.map((name) => ({ name, days: all, total: 0, paid: 0, exempt: true })),
+    ].map((item, id) => ({ ...item, id }));
+    this.cache = list.sort((a, b) => a.name.localeCompare(b.name, 'pt'));
+    return this.cache;
+  }
+
+  passengers() {
+    const extra = this.state.payments ?? [];
+    const removed = this.state.removed ?? [];
+    return this.base().map((item) => {
+      const history = extra.filter((pay) => pay.pid === item.id);
+      if (item.paid > 0) {
+        history.push({ key: 'b' + item.id, pid: item.id, value: item.paid, date: item.date, note: item.note });
+      }
+      const kept = history.filter((pay) => !removed.includes(pay.key));
+      const paid = kept.reduce((sum, pay) => sum + pay.value, 0);
+      let status = paid <= 0 ? 'Pendente' : paid < item.total ? 'Parcial' : 'Pago';
+      if (item.exempt) {
+        status = 'Isento';
+      }
+      return { ...item, history: kept, paid, owe: item.total - paid, status };
+    });
+  }
+
+  renderVals() {
+    const estado = this.state.estado ?? this.props.estado ?? 'padrao';
+    const tela = this.state.tela ?? this.props.tela ?? 'painel';
+    const isAssistant = (this.props.papel ?? 'coordenador') === 'assistente';
+    const color = (name) => 'var(--suoac-color-' + name + ')';
+    const brl = (value) => this.brl(value);
+    const finalized = estado === 'finalizada';
+    const expired = estado === 'prazo-encerrado';
+    const blocked = finalized || expired;
+    const paidOff = estado === 'tudo-pago';
+    const ready = !['carregando', 'erro', 'vazio'].includes(estado);
+
+    const people = this.passengers().map((item) => (paidOff && !item.exempt ? { ...item, paid: item.total, owe: 0, status: 'Pago' } : item));
+    const owing = people.filter((item) => item.owe > 0);
+    const pending = owing.filter((item) => item.status === 'Pendente');
+    const partial = owing.filter((item) => item.status === 'Parcial');
+    const sum = (list, pick) => list.reduce((total, item) => total + pick(item), 0);
+    const expected = sum(people, (item) => item.total);
+    const received = sum(people, (item) => item.paid);
+    const open = expected - received;
+    const logs = this.state.payments ?? [];
+    const logged = sum(logs, (item) => item.value);
+
+    // Curva de arrecadação: mesmo cálculo do Financeiro do v3 (21/09 a 19/10, 28 dias).
+    const END = 28;
+    const TODAY = expired ? END : 16;
+    const base = received - logged;
+    const weights = Array.from({ length: TODAY + 1 }, (_, k) => {
+      const weekday = (k + 1) % 7;
+      const boost = weekday === 5 || weekday === 6 ? 2.3 : 1;
+      return (1 + k * 0.02) * boost * (k === 0 ? 1.6 : 1);
+    });
+    const weightSum = weights.reduce((a, b) => a + b, 0);
+    const daily = weights.map((weight) => Math.round((base * weight) / weightSum / 10) * 10);
+    daily[TODAY] += base - daily.reduce((a, b) => a + b, 0) + logged;
+    const cumulative = [];
+    daily.reduce((total, value, k) => (cumulative[k] = total + value), 0);
+    const pace = daily.slice(-7).reduce((a, b) => a + b, 0) / 7;
+    const left = END - TODAY;
+    const need = left > 0 ? open / left : open;
+    const projected = Math.min(expected, received + pace * left);
+    const hit = pace > 0 ? Math.min(END, TODAY + Math.ceil(open / pace)) : END;
+    const X = (k) => (k / END) * 1000;
+    const Y = (value) => 200 - (value / (expected * 1.12)) * 200;
+    const pctX = (k) => ((k / END) * 100).toFixed(2) + '%';
+    const pctY = (value) => (((Y(value) / 200) * 206) / 230 * 100).toFixed(2) + '%';
+    const day = (k) => {
+      const date = new Date(2026, 8, 21 + k);
+      return String(date.getDate()).padStart(2, '0') + '/' + String(date.getMonth() + 1).padStart(2, '0');
+    };
+    const line = cumulative.map((value, k) => (k ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(value).toFixed(1)).join(' ');
+    const onTrack = projected >= expected;
+    let projection = brl(Math.round(projected)) + ' até 19/10';
+    let paceMsg = 'No ritmo atual, faltarão cerca de ' + brl(Math.round((expected - projected) / 10) * 10) + ' em 19/10. Vale lembrar quem ainda não pagou.';
+    if (onTrack) {
+      projection = 'quitação prevista em ~' + day(hit);
+      paceMsg = 'No ritmo atual, tudo deve estar pago por volta de ' + day(hit) + ', antes do prazo.';
+    }
+    if (paidOff) {
+      projection = 'meta alcançada';
+      paceMsg = 'Todos os passageiros da congregação já pagaram.';
+    }
+    if (expired && open > 0) {
+      projection = 'prazo encerrado';
+      paceMsg = 'O prazo terminou com ' + brl(open) + ' em aberto.';
+    }
+    const good = onTrack && !(expired && open > 0);
+    const top = Math.max(need, pace) || 1;
+    const hover = this.state.hover;
+    const hasHover = hover !== undefined && hover !== null;
+
+    const tones = {
+      Pago: [color('success-soft'), color('primary')],
+      Parcial: [color('attention-soft'), color('attention-text')],
+      Pendente: [color('critical-soft'), color('critical-dark')],
+      Isento: [color('info-soft'), color('info')],
+    };
+    const initials = (name) => name.split(' ').map((part) => part[0]).slice(0, 2).join('');
+    const pay = (id) => this.setState({ tela: 'pagar', pid: id, amount: undefined, method: 'Pix' });
+    const sort = this.state.sort ?? 'valor';
+    const byValue = (a, b) => b.owe - a.owe || a.name.localeCompare(b.name, 'pt');
+    const byName = (a, b) => a.name.localeCompare(b.name, 'pt');
+    const debtRows = [...owing].sort(sort === 'valor' ? byValue : byName).map((item) => {
+      const percent = Math.round((item.paid / item.total) * 100);
+      return {
+        name: item.name,
+        ini: initials(item.name),
+        avBg: tones[item.status][0],
+        avFg: tones[item.status][1],
+        days: item.days,
+        rec: brl(item.paid),
+        total: brl(item.total),
+        open: brl(item.owe),
+        pct: percent + '%',
+        pctC: percent >= 50 ? color('attention-text') : color('critical-dark'),
+        barC: percent >= 50 ? color('attention-text') : color('critical'),
+        wRec: percent + '%',
+        wPar: item.status === 'Parcial' ? 100 - percent + '%' : '0%',
+        wPen: item.status === 'Pendente' ? '100%' : '0%',
+        off: blocked,
+        chev: blocked ? 0 : 1,
+        cursor: blocked ? 'default' : 'pointer',
+        aria: 'Registrar pagamento de ' + item.name + ', ' + brl(item.owe) + ' em aberto',
+        onClick: () => pay(item.id),
+      };
+    });
+
+    let debtHint = 'Clique numa linha para registrar o pagamento';
+    if (blocked) debtHint = 'O que falta de cada passageiro';
+    if (owing.length === 0) debtHint = 'Ninguém com valor em aberto';
+
+    const METHODS = { Pix: ['Pix', color('primary-light'), color('primary')], Dinheiro: ['R$', color('success-soft'), color('primary')], 'Transferência': ['TED', color('info-soft'), color('info')] };
+    const seed = [
+      ['Daniel Rocha', 40, 'hoje, 14:32', 'Pix'],
+      ['Débora Pires', 30, 'hoje, 11:05', 'Dinheiro'],
+      ['Eliane Duarte', 120, 'hoje, 08:47', 'Pix'],
+      ['Lúcia Barros', 30, 'ontem, 21:10', 'Pix'],
+      ['Ana Beatriz Souza', 80, 'ontem, 19:42', 'Pix'],
+      ['Bruno Carvalho', 40, 'ontem, 16:20', 'Transferência'],
+      ['Helena Prado', 20, '05/10, 20:15', 'Pix'],
+    ].map(([name, value, time, method]) => ({ name, value, time, method }));
+    const fresh = logs.map((item) => ({ name: people.find((person) => person.id === item.pid).name, value: item.value, time: 'agora', method: item.note, fresh: true }));
+    const feed = fresh.concat(seed).slice(0, 7).map((item, i) => ({
+      name: item.name,
+      method: item.method,
+      v: brl(item.value),
+      time: item.time,
+      mGlyph: METHODS[item.method][0],
+      mBg: METHODS[item.method][1],
+      mFg: METHODS[item.method][2],
+      bg: item.fresh && i === 0 ? color('success-soft') : 'transparent',
+      bt: i ? '1px solid var(--suoac-color-border)' : '0',
+    }));
+
+    // Registrar pagamento: buscar o passageiro e depois informar valor e forma.
+    const startName = this.props.passageiro ?? 'Carla Mendes';
+    const isPaying = tela === 'pagar' || tela === 'valor-maior';
+    const person = people.find((item) => (this.state.pid === undefined ? item.name === startName : item.id === this.state.pid)) ?? people[0];
+    const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const query = this.state.query ?? '';
+    const results = [...owing]
+      .filter((item) => plain(item.name).includes(plain(query.trim())))
+      .sort(query.trim() ? byName : byValue)
+      .slice(0, 6)
+      .map((item) => ({ ini: initials(item.name), name: item.name, sub: item.days + ' · ' + item.status, owe: brl(item.owe), avBg: tones[item.status][0], avFg: tones[item.status][1], onClick: () => pay(item.id) }));
+    const draft = this.state.amount ?? (tela === 'valor-maior' ? '150' : String(person.owe));
+    const value = Number.parseFloat(draft.replace(/\./g, '').replace(',', '.')) || 0;
+    const ok = value > 0 && value <= person.owe;
+    let message = 'Ficará faltando ' + brl(person.owe - value);
+    let messageColor = color('attention-text');
+    if (value === person.owe) {
+      message = 'Quita a inscrição';
+      messageColor = color('primary');
+    }
+    if (value > person.owe) {
+      message = 'Maior que o valor em aberto (' + brl(person.owe) + ')';
+      messageColor = color('critical-dark');
+    }
+    if (!value) {
+      message = 'Informe o valor';
+      messageColor = color('critical-dark');
+    }
+    const half = Math.floor(person.owe / 2);
+    const quick = [[person.owe, 'Tudo · ' + brl(person.owe)], [40, '1 dia · ' + brl(40)], [half, 'Metade · ' + brl(half)]]
+      .filter(([amount], i, all) => amount > 0 && amount <= person.owe && all.findIndex(([other]) => other === amount) === i)
+      .map(([amount, label]) => ({ label, bd: amount === value ? color('primary') : color('border-strong'), bg: amount === value ? color('primary-light') : color('surface'), onClick: () => this.setState({ amount: String(amount), tela: 'pagar' }) }));
+    const method = this.state.method ?? 'Pix';
+    const segment = (on) => ({ bg: on ? color('surface') : 'transparent', fg: on ? color('text-primary') : color('text-secondary'), sh: on ? 'var(--suoac-shadow-xs)' : 'none', on: on ? 'true' : 'false' });
+    const tab = this.state.tab ?? (this.props.tela === 'ultimos' ? 'feed' : 'debt');
+    const close = () => this.setState({ tela: 'painel', query: '' });
+
+    return {
+      isCoordinator: !isAssistant,
+      isAssistant,
+      ini: isAssistant ? 'PL' : 'AS',
+      openCount: owing.length,
+      listLabel: finalized && !isAssistant ? 'Reabrir lista' : 'Finalizar lista',
+      noAdd: blocked,
+      addOp: blocked ? 0.45 : 1,
+      listOp: isAssistant ? 0.55 : 1,
+      toggleList: () => !isAssistant && this.setState({ estado: finalized ? 'padrao' : 'finalizada' }),
+      ready,
+      cannotShow: !ready,
+      roleShort: isAssistant ? 'Assistente' : 'Coord. do arranjo',
+      loading: estado === 'carregando',
+      failed: estado === 'erro',
+      empty: estado === 'vazio',
+      retry: () => this.setState({ estado: 'padrao' }),
+      canReopen: finalized && !isAssistant,
+      waitReopen: finalized && isAssistant,
+      expired,
+      canPay: ready && !blocked && open > 0,
+      cannotPay: !(ready && !blocked && open > 0),
+      fin: {
+        recStr: brl(received),
+        espStr: brl(expected),
+        pct: Math.round((received / expected) * 100) + '%',
+        line,
+        area: line + ' L' + X(TODAY).toFixed(1) + ' 200 L0 200 Z',
+        proj: left > 0 && !paidOff ? 'M' + X(TODAY).toFixed(1) + ' ' + Y(received).toFixed(1) + ' L' + X(hit).toFixed(1) + ' ' + Y(projected).toFixed(1) + (hit < END ? ' L1000 ' + Y(projected).toFixed(1) : '') : 'M0 200',
+        projStr: projection,
+        goalY: pctY(expected),
+        todayX: pctX(TODAY),
+        todayY: pctY(received),
+        marks: [
+          { x: pctX(21), label: 'Fim das inscrições · 12/10', c: color('attention-text'), bg: color('attention-soft'), tx: '-50%' },
+          { x: '100%', label: 'Prazo · 19/10', c: color('critical-dark'), bg: color('critical-soft'), tx: '-100%' },
+        ],
+        ticks: [[0, '21/09'], [7, '28/09'], [13, '04/10'], [TODAY, 'Hoje']].concat(expired ? [] : [[END, '19/10']]).map(([k, label]) => ({ x: pctX(k), label, tx: k === 0 ? '0' : k === END ? '-100%' : '-50%', weight: k === TODAY ? 600 : 400, c: k === TODAY ? color('primary') : color('text-secondary') })),
+        hits: cumulative.map((_, k) => ({ x: ((Math.max(0, k - 0.5) / END) * 100).toFixed(2) + '%', w: (((k === 0 ? 0.5 : 1) / END) * 100).toFixed(2) + '%', enter: () => this.state.hover !== k && this.setState({ hover: k }) })),
+        leave: () => this.setState({ hover: null }),
+        hasHover,
+        hv: hasHover ? { x: pctX(hover), y: pctY(cumulative[hover]), ty: Math.max(0, (Y(cumulative[hover]) / 200) * 206 - 86) + 'px', tx: hover > END * 0.7 ? 'calc(-100% - 12px)' : '12px', date: hover === TODAY ? 'Hoje, ' + day(hover) : day(hover), cum: brl(cumulative[hover]) + ' acumulado', day: '+' + brl(daily[hover]) + ' no dia' } : {},
+        openStr: brl(open),
+        openC: open > 0 ? color('critical') : color('primary'),
+        openPeople: owing.length === 0 ? 'ninguém deve' : owing.length + ' passageiros devem',
+        openRows: [
+          { label: pending.length + ' sem nenhum pagamento', v: brl(sum(pending, (item) => item.owe)), c: color('critical') },
+          { label: partial.length + ' com pagamento parcial', v: brl(sum(partial, (item) => item.owe)), c: color('attention') },
+        ],
+        deadline: expired ? 'prazo encerrado' : '12 dias até 19/10',
+        pace: [
+          { label: 'Necessário para quitar', v: brl(Math.round(need)), w: Math.min(100, (need / top) * 100).toFixed(1) + '%', c: color('text-secondary') },
+          { label: 'Ritmo dos últimos 7 dias', v: brl(Math.round(pace)), w: Math.min(100, (pace / top) * 100).toFixed(1) + '%', c: good ? color('success') : color('attention') },
+        ],
+        paceBg: good ? color('success-soft') : color('attention-soft'),
+        paceFg: good ? color('primary') : color('attention-text'),
+        paceMsg,
+        sorts: [['valor', 'Maior valor'], ['nome', 'Nome (A–Z)']].map(([id, label]) => ({ label, onClick: () => this.setState({ sort: id }), ...segment(sort === id) })),
+        feed,
+        todayStr: brl(190 + logged),
+        exportRep: () => this.setState({ toast: 'Relatório de pagamentos exportado' }),
+      },
+      wPaid: (received / expected) * 100,
+      wPartial: (sum(partial, (item) => item.owe) / expected) * 100,
+      wPending: (sum(pending, (item) => item.owe) / expected) * 100,
+      nPaid: people.filter((item) => item.status === 'Pago').length,
+      nPartial: partial.length,
+      nPending: pending.length,
+      debtRows,
+      hasDebt: owing.length > 0,
+      noDebt: owing.length === 0,
+      debtHint,
+      segs: [['debt', 'Quem deve'], ['feed', 'Últimos pagamentos']].map(([id, label]) => ({ label, onClick: () => this.setState({ tab: id }), ...segment(tab === id) })),
+      showDebt: tab === 'debt',
+      showFeed: tab === 'feed',
+      openPayNew: () => this.setState({ tela: 'buscar', query: '' }),
+      payOpen: isPaying || tela === 'buscar',
+      closeAll: close,
+      stopProp: (event) => event.stopPropagation(),
+      ev: { name: 'Congresso Regional 2026' },
+      pm: {
+        picking: tela === 'buscar',
+        chosen: isPaying,
+        q: query,
+        onQ: (event) => this.setState({ query: event.target.value }),
+        results,
+        noRes: results.length === 0,
+        listTitle: query.trim() ? 'Resultados' : 'Maiores valores em aberto',
+        p: { ini: initials(person.name), name: person.name, avBg: tones[person.status][0], avFg: tones[person.status][1], daysTxt: person.days, totalStr: brl(person.total), paidStr: brl(person.paid), oweStr: brl(person.owe) },
+        change: () => this.setState({ tela: 'buscar', query: '' }),
+        amt: draft,
+        onAmt: (event) => this.setState({ amount: event.target.value.replace(/[^0-9.,]/g, ''), tela: 'pagar' }),
+        amtBd: ok || !value ? color('primary') : color('critical'),
+        quick,
+        msg: message,
+        msgC: messageColor,
+        methods: ['Pix', 'Dinheiro', 'Transferência'].map((label) => ({ label, onClick: () => this.setState({ method: label }), ...segment(method === label) })),
+        okOp: ok ? 1 : 0.45,
+        off: !ok,
+        confirmLabel: ok ? 'Confirmar ' + brl(value) : 'Confirmar',
+        confirm: () => ok && this.setState({ tela: 'painel', payments: [{ key: 'n' + Date.now(), pid: person.id, value, date: '07/10', note: method }, ...logs], toast: brl(value) + ' recebido de ' + person.name }),
+      },
+      toast: Boolean(this.state.toast),
+      toastText: this.state.toast ?? '',
+      hideToast: () => this.setState({ toast: null }),
+    };
+  }
+}
+</script>
+</body>
+</html>
