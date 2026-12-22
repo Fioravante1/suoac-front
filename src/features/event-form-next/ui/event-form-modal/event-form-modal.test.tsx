@@ -19,6 +19,8 @@ const mocks = vi.hoisted(() => ({
   cancelEventAction: vi.fn(),
   deleteEventAction: vi.fn(),
   fetchEvent: vi.fn(),
+  fetchCongregations: vi.fn(),
+  fetchFinancialSummary: vi.fn(),
   isCoordinator: true,
 }));
 
@@ -36,6 +38,20 @@ vi.mock("../../api", () => ({
 vi.mock("@/entities/event", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/event")>()),
   eventDetailOptions: (id: string) => ({ queryKey: ["suoac", "events", "detail", id], queryFn: mocks.fetchEvent }),
+}));
+vi.mock("@/entities/congregation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/congregation")>()),
+  congregationSelectOptions: (circuitId: string) => ({
+    queryKey: ["suoac", "congregations", "select", circuitId],
+    queryFn: mocks.fetchCongregations,
+  }),
+}));
+vi.mock("@/entities/event-passenger", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/event-passenger")>()),
+  financialSummaryOptions: (eventId: string) => ({
+    queryKey: ["suoac", "financial-summary", "detail", eventId],
+    queryFn: mocks.fetchFinancialSummary,
+  }),
 }));
 vi.mock("@/shared/auth", () => ({
   redirectOnAuthError: () => false,
@@ -118,6 +134,54 @@ describe("EventFormModal", () => {
     vi.clearAllMocks();
     mocks.isCoordinator = true;
     mocks.fetchEvent.mockResolvedValue(buildEvent({ status: EVENT_STATUSES.DRAFT }));
+    mocks.fetchCongregations.mockResolvedValue({
+      data: [
+        {
+          id: "c-1",
+          name: "Jardim das Flores",
+          code: "31245",
+          email: null,
+          city: "Campinas",
+          circuitId: "circuit-1",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+        {
+          id: "c-2",
+          name: "São José",
+          code: "48900",
+          email: null,
+          city: "Paulínia",
+          circuitId: "circuit-1",
+          createdAt: "2026-01-01T00:00:00.000Z",
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+      meta: { total: 2, page: 1, limit: 100, totalPages: 1 },
+    });
+    mocks.fetchFinancialSummary.mockResolvedValue({
+      eventId: "event-1",
+      eventTitle: "Congresso 2026",
+      ticketPrice: "40.00",
+      totals: {
+        totalPassengers: 38,
+        totalExpected: "1520.00",
+        totalReceived: "1520.00",
+        totalPending: "0.00",
+        byStatus: { paid: 38, partial: 0, pending: 0, exempt: 0 },
+      },
+      congregations: [
+        {
+          congregationId: "c-1",
+          congregationName: "Jardim das Flores",
+          totalPassengers: 38,
+          totalExpected: "1520.00",
+          totalReceived: "1520.00",
+          totalPending: "0.00",
+          byStatus: { paid: 38, partial: 0, pending: 0, exempt: 0 },
+        },
+      ],
+    });
   });
 
   it("não renderiza fechado", () => {
@@ -137,8 +201,52 @@ describe("EventFormModal", () => {
       expect(within(dialog).getByRole("button", { name: "Publicar e abrir inscrições" })).toBeInTheDocument();
       expect(within(dialog).getByRole("complementary", { name: "Prévia do evento" })).toBeInTheDocument();
       expect(within(dialog).getByText("Pronto para publicar")).toBeInTheDocument();
-      expect(within(dialog).getAllByText("Em breve").length).toBeGreaterThanOrEqual(4);
+      expect(within(dialog).getAllByText("Em breve")).toHaveLength(4);
       expect(within(dialog).queryByRole("region", { name: "Zona de risco" })).not.toBeInTheDocument();
+    });
+
+    it("permite escolher congregações ao desligar o interruptor geral e envia a seleção parcial", async () => {
+      mocks.createEventAction.mockResolvedValue({ success: true, data: buildEvent({ status: EVENT_STATUSES.DRAFT }) });
+      const { onClose } = renderModal(null);
+      fillCreateForm();
+
+      fireEvent.click(screen.getByRole("switch", { name: "Todas as congregações participam" }));
+
+      const saoJose = await screen.findByRole("checkbox", { name: /São José/ });
+      expect(saoJose).toBeChecked();
+
+      fireEvent.click(saoJose);
+      expect(saoJose).not.toBeChecked();
+
+      const preview = screen.getByRole("complementary", { name: "Prévia do evento" });
+      await waitFor(() => expect(within(preview).getByText("Visível para 1 de 2 congregações")).toBeInTheDocument());
+
+      fireEvent.click(screen.getByRole("button", { name: "Salvar rascunho" }));
+
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(mocks.createEventAction).toHaveBeenCalledWith(
+        "circuit-1",
+        expect.objectContaining({
+          allCongregations: false,
+          congregationIds: ["c-1"],
+        }),
+      );
+    });
+
+    it("impede salvar quando todas as congregações são desmarcadas", async () => {
+      renderModal(null);
+      fillCreateForm();
+
+      fireEvent.click(screen.getByRole("switch", { name: "Todas as congregações participam" }));
+      await screen.findByRole("checkbox", { name: /São José/ });
+
+      fireEvent.click(screen.getByRole("button", { name: "Desmarcar todas" }));
+      fireEvent.click(screen.getByRole("button", { name: "Salvar rascunho" }));
+
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        "Marque pelo menos uma congregação. Para todas participarem, ligue a opção acima.",
+      );
+      expect(mocks.createEventAction).not.toHaveBeenCalled();
     });
 
     it("valida durante a digitação, com o erro no campo", async () => {
@@ -285,12 +393,14 @@ describe("EventFormModal", () => {
       expect(screen.queryByRole("button", { name: "Cancelar dia" })).not.toBeInTheDocument();
     });
 
-    it("com as inscrições encerradas, só as observações se editam e não há zona de risco", () => {
-      renderModal(buildEvent({ status: EVENT_STATUSES.CLOSED }));
+    it("com as inscrições encerradas, só as observações se editam e não há zona de risco", async () => {
+      renderModal(buildEvent({ status: EVENT_STATUSES.CLOSED, allCongregations: false, congregationIds: ["c-1"] }));
 
       expect(screen.getByLabelText("Nome do evento")).toBeDisabled();
       expect(screen.getByLabelText("Valor por dia (R$)")).toBeDisabled();
       expect(screen.getByLabelText("Observações (opcional)")).toBeEnabled();
+      expect(screen.getByRole("switch", { name: "Todas as congregações participam" })).toBeDisabled();
+      expect(await screen.findByRole("checkbox", { name: /Jardim das Flores/ })).toBeDisabled();
       expect(screen.queryByRole("region", { name: "Zona de risco" })).not.toBeInTheDocument();
     });
 
@@ -373,6 +483,19 @@ describe("EventFormModal", () => {
 
       await waitFor(() => expect(mocks.cancelEventDayAction).toHaveBeenCalledWith("day-1"));
       expect(await screen.findByText("Cancelado")).toBeInTheDocument();
+    });
+
+    it("trava congregações com inscritos ao editar evento aberto e mantém a trava ao desmarcar todas", async () => {
+      renderModal(buildEvent({ allCongregations: false, congregationIds: ["c-1", "c-2"] }));
+
+      const lockedCheckbox = await screen.findByRole("checkbox", { name: /Jardim das Flores.*38 inscritos/ });
+      expect(lockedCheckbox).toBeDisabled();
+      expect(lockedCheckbox).toBeChecked();
+
+      fireEvent.click(screen.getByRole("button", { name: "Desmarcar todas" }));
+
+      expect(lockedCheckbox).toBeChecked();
+      expect(screen.getByRole("checkbox", { name: /São José/ })).not.toBeChecked();
     });
   });
 });

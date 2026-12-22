@@ -74,6 +74,8 @@ export const EVENT_UPDATE_FIELDS = {
   CITY: "city",
   STATE: "state",
   OBSERVATIONS: "observations",
+  ALL_CONGREGATIONS: "allCongregations",
+  CONGREGATION_IDS: "congregationIds",
 } as const;
 
 export type EventUpdateField = (typeof EVENT_UPDATE_FIELDS)[keyof typeof EVENT_UPDATE_FIELDS];
@@ -90,6 +92,8 @@ export const EVENT_EDITABLE_FIELDS_BY_STATUS: Record<EventStatus, readonly Event
     EVENT_UPDATE_FIELDS.CITY,
     EVENT_UPDATE_FIELDS.STATE,
     EVENT_UPDATE_FIELDS.OBSERVATIONS,
+    EVENT_UPDATE_FIELDS.ALL_CONGREGATIONS,
+    EVENT_UPDATE_FIELDS.CONGREGATION_IDS,
   ],
   [EVENT_STATUSES.CLOSED]: [EVENT_UPDATE_FIELDS.OBSERVATIONS],
   [EVENT_STATUSES.FINISHED]: [],
@@ -317,6 +321,10 @@ export interface Event {
   type: EventType;
   ticketPrice: string;
   status: EventStatus;
+  /** `true` quando todas as congregações ativas do circuito participam; ausência vale como `true`. */
+  allCongregations?: boolean;
+  /** UUIDs ordenados das congregações participantes quando `allCongregations === false`; `[]` quando `true`. */
+  congregationIds?: string[];
   /** Último instante do dia do prazo em São Paulo; leia a data com `toEventCalendarDate`. */
   registrationDeadline: string;
   /** Mesma regra de `registrationDeadline`. */

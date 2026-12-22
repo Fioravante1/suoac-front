@@ -1,11 +1,22 @@
 import { EVENT_DAY_STATUSES, EVENT_UPDATE_FIELDS } from "@/entities/event";
 
+import { sameCongregationIds, sortCongregationIds } from "../event-congregations";
 import { canEditDayTimes, canRemoveDay, getFieldLock, type EventFormAccess } from "../event-form-rules";
 import type { EventFormValues } from "../event-form-schema";
 
 /** Os campos do evento que o formulário envia em `PATCH /events/:id`. */
 export type EventFieldChanges = Partial<
-  Pick<EventFormValues, "title" | "venue" | "ticketPrice" | "registrationDeadline" | "paymentDeadline" | "observations">
+  Pick<
+    EventFormValues,
+    | "title"
+    | "venue"
+    | "ticketPrice"
+    | "registrationDeadline"
+    | "paymentDeadline"
+    | "observations"
+    | "allCongregations"
+    | "congregationIds"
+  >
 >;
 
 export interface DayTimesChanges {
@@ -22,6 +33,32 @@ export type SaveStep =
 
 function toCents(price: string): number {
   return Math.round(Number(price.trim().replace(",", ".")) * 100);
+}
+
+function assignParticipationChanges(
+  fields: EventFieldChanges,
+  values: EventFormValues,
+  baseline: EventFormValues,
+  access: EventFormAccess,
+) {
+  if (getFieldLock(access, EVENT_UPDATE_FIELDS.ALL_CONGREGATIONS)) return;
+
+  const participationChanged =
+    values.allCongregations !== baseline.allCongregations ||
+    (!values.allCongregations && !sameCongregationIds(values.congregationIds, baseline.congregationIds));
+
+  if (!participationChanged) return;
+
+  fields.allCongregations = values.allCongregations;
+  if (!values.allCongregations) fields.congregationIds = sortCongregationIds(values.congregationIds);
+}
+
+function applyUpdateEventStep(current: EventFormValues, fields: EventFieldChanges): EventFormValues {
+  const next: EventFormValues = { ...current, ...fields };
+
+  if (fields.allCongregations === true) next.congregationIds = [];
+
+  return next;
 }
 
 function pickChangedFields(values: EventFormValues, baseline: EventFormValues, access: EventFormAccess) {
@@ -48,6 +85,8 @@ function pickChangedFields(values: EventFormValues, baseline: EventFormValues, a
 
     Object.assign(fields, { [name]: values[name] });
   });
+
+  assignParticipationChanges(fields, values, baseline, access);
 
   return fields;
 }
@@ -166,7 +205,7 @@ export function applyCompletedSteps(
   completed: readonly CompletedStep[],
 ): EventFormValues {
   return completed.reduce<EventFormValues>((current, { step, createdDayId }) => {
-    if (step.kind === "update-event") return { ...current, ...step.fields };
+    if (step.kind === "update-event") return applyUpdateEventStep(current, step.fields);
 
     if (step.kind === "add-day") {
       const row = values.days[step.rowIndex];

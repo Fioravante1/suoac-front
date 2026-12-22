@@ -41,8 +41,27 @@ describe("createEventAction", () => {
         registrationDeadline: "2026-10-12",
         paymentDeadline: "2026-10-19",
         venue: "Salão de Assembleias",
+        allCongregations: true,
         days: [{ date: "2026-10-23", departureTime: "06:00", returnTime: "18:00" }],
       },
+    });
+  });
+
+  it("manda allCongregations: false e congregationIds quando a escolha é parcial", async () => {
+    httpClientMock.mockResolvedValue({ id: "event-1" });
+
+    await createEventAction("circuit-1", {
+      ...values,
+      allCongregations: false,
+      congregationIds: ["c-2", "c-1"],
+    });
+
+    expect(httpClientMock).toHaveBeenCalledWith("/circuits/circuit-1/events", {
+      method: "POST",
+      body: expect.objectContaining({
+        allCongregations: false,
+        congregationIds: ["c-1", "c-2"],
+      }),
     });
   });
 

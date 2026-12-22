@@ -167,4 +167,19 @@ describe("placeEventFormError", () => {
   it("ignora um campo que o formulário não tem", () => {
     expect(placeEventFormError({ error: "Erro.", status: 422, field: "circuitId" }, "event").fieldErrors).toEqual([]);
   });
+
+  it.each(["EVENT_CONGREGATIONS_REQUIRED", "CONGREGATION_HAS_ENROLLMENTS"])(
+    "leva o erro 422 %s ao campo congregationIds",
+    (code) => {
+      expect(
+        placeEventFormError(
+          { error: "Não é possível remover congregação com inscritos.", status: 422, code, field: "congregationIds" },
+          "event",
+        ),
+      ).toEqual({
+        fieldErrors: [{ target: "congregationIds", message: "Não é possível remover congregação com inscritos." }],
+        generalMessage: null,
+      });
+    },
+  );
 });

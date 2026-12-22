@@ -32,23 +32,47 @@ describe("buildEventFormPreview", () => {
     expect(preview.pricePerPerson?.replace(/\s/g, " ")).toBe("R$ 80,00");
   });
 
-  it("marca os três itens verificáveis como prontos e deixa os outros dois em breve, fora da conta", () => {
-    const preview = buildEventFormPreview(buildValues());
+  it("marca os quatro itens verificáveis como prontos e deixa apenas ônibus em breve", () => {
+    const preview = buildEventFormPreview(buildValues(), 24);
 
-    expect(preview.readyCount).toBe(3);
-    expect(preview.totalCount).toBe(3);
-    expect(preview.checks.filter((check) => check.isComingSoon).map((check) => check.id)).toEqual([
-      "buses",
-      "congregations",
-    ]);
+    expect(preview.readyCount).toBe(4);
+    expect(preview.totalCount).toBe(4);
+    expect(preview.audienceLabel).toBe("Visível para todas as 24 congregações");
+    expect(preview.checks.filter((check) => check.isComingSoon).map((check) => check.id)).toEqual(["buses"]);
+    expect(preview.checks.find((check) => check.id === "congregations")).toMatchObject({
+      isDone: true,
+      isComingSoon: false,
+      detail: "Todas, inclusive as criadas depois",
+    });
   });
 
-  it("deixa pendente o que ainda não foi preenchido", () => {
-    const preview = buildEventFormPreview(buildCreateDefaultValues());
+  it("deixa pendente o que ainda não foi preenchido e desmarca congregações quando nenhuma está selecionada", () => {
+    const empty = buildEventFormPreview(buildCreateDefaultValues(), 24);
 
-    expect(preview.readyCount).toBe(0);
-    expect(preview.dayTiles).toEqual([]);
-    expect(preview.pricePerPerson).toBeNull();
+    expect(empty.readyCount).toBe(1);
+    expect(empty.totalCount).toBe(4);
+    expect(empty.dayTiles).toEqual([]);
+    expect(empty.pricePerPerson).toBeNull();
+
+    const noneSelected = buildEventFormPreview(buildValues({ allCongregations: false, congregationIds: [] }), 24);
+
+    expect(noneSelected.readyCount).toBe(3);
+    expect(noneSelected.audienceLabel).toBe("Nenhuma congregação vai ver o evento");
+    expect(noneSelected.checks.find((check) => check.id === "congregations")).toMatchObject({
+      isDone: false,
+      detail: "Marque pelo menos uma",
+    });
+
+    const partial = buildEventFormPreview(
+      buildValues({ allCongregations: false, congregationIds: ["c-1", "c-2"] }),
+      24,
+    );
+
+    expect(partial.audienceLabel).toBe("Visível para 2 de 24 congregações");
+    expect(partial.checks.find((check) => check.id === "congregations")).toMatchObject({
+      isDone: true,
+      detail: "2 de 24",
+    });
   });
 
   it("não conta dia cancelado na prévia nem no valor", () => {

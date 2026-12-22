@@ -4,7 +4,15 @@ import type { EventFormValues } from "../event-form-schema";
 /** Onde o erro da API aparece: num campo do formulário, na lista de dias ou no aviso geral. */
 export type EventFormErrorTarget = keyof Pick<
   EventFormValues,
-  "title" | "venue" | "ticketPrice" | "registrationDeadline" | "paymentDeadline" | "observations" | "type" | "days"
+  | "title"
+  | "venue"
+  | "ticketPrice"
+  | "registrationDeadline"
+  | "paymentDeadline"
+  | "observations"
+  | "type"
+  | "days"
+  | "congregationIds"
 >;
 
 export interface EventFormFieldError {
@@ -59,6 +67,8 @@ const KNOWN_FIELDS: Readonly<Record<string, EventFormErrorTarget>> = {
   endDate: "days",
   departureTime: "days",
   returnTime: "days",
+  allCongregations: "congregationIds",
+  congregationIds: "congregationIds",
 };
 
 /** `days.2.date` e `days[2].date` apontam a lista de dias; o resto vem como o campo do payload. */

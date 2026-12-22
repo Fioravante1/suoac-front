@@ -1,0 +1,192 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-3) var(--suoac-space-4) var(--suoac-space-4);
+  border-top: 1px solid var(--suoac-color-border);
+  background: var(--suoac-color-background);
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-3);
+}
+
+.loadingRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-2);
+}
+
+.loadError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-3);
+  border: 1px solid var(--suoac-color-critical);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-critical-soft);
+  color: var(--suoac-color-critical-dark);
+  font-size: var(--suoac-font-size-label);
+}
+
+.loadErrorBody {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-2);
+}
+
+.emptyCircuit {
+  margin: 0;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-small);
+}
+
+.compactTrigger {
+  display: flex;
+  flex-direction: column;
+}
+
+.desktopInline {
+  display: none;
+}
+
+.summaryButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--suoac-space-3);
+  width: 100%;
+  min-height: var(--suoac-sheet-item-height);
+  padding: var(--suoac-space-3) var(--suoac-space-4);
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-primary-light);
+  color: var(--suoac-color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard),
+    box-shadow var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
+}
+
+.summaryButton:hover:not(:disabled) {
+  border-color: var(--suoac-color-primary);
+}
+
+.summaryButton:focus-visible {
+  outline: none;
+  border-color: var(--suoac-color-primary);
+  box-shadow: var(--suoac-shadow-focus-ring);
+}
+
+.summaryButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.summaryButtonError {
+  border-color: var(--suoac-color-critical);
+}
+
+.summaryLeading {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-3);
+  min-width: 0;
+}
+
+.summaryIcon {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--suoac-radius-sm);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-primary);
+}
+
+.summaryText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.summaryTitle {
+  color: var(--suoac-color-text-primary);
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.summaryCount {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+  font-weight: var(--suoac-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.summaryAction {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--suoac-space-1);
+  color: var(--suoac-color-primary);
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-2);
+  margin: 0;
+  color: var(--suoac-color-critical);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.errorIcon {
+  flex-shrink: 0;
+}
+
+.infoNote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-3);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-info-soft);
+  color: var(--suoac-color-text-primary);
+  font-size: var(--suoac-font-size-label);
+  line-height: 1.45;
+}
+
+.infoNoteIcon {
+  display: grid;
+  flex-shrink: 0;
+  padding-top: 1px;
+  color: var(--suoac-color-info);
+}
+
+@media (min-width: 47.5rem) {
+  .summaryIcon {
+    display: inline-flex;
+  }
+}
+
+@media (min-width: 80rem) {
+  .compactTrigger {
+    display: none;
+  }
+
+  .desktopInline {
+    display: flex;
+    flex-direction: column;
+  }
+}

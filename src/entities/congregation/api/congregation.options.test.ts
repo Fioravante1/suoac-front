@@ -1,14 +1,35 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { congregationEventStatusOptions, congregationEventStatusesOptions } from "./congregation.options";
-import { fetchCongregationEventStatuses } from "./congregation.queries";
+import {
+  congregationEventStatusOptions,
+  congregationEventStatusesOptions,
+  congregationSelectOptions,
+} from "./congregation.options";
+import { fetchAllCircuitCongregations, fetchCongregationEventStatuses } from "./congregation.queries";
 
 vi.mock("./congregation.queries", () => ({
+  fetchAllCircuitCongregations: vi.fn(),
   fetchCongregations: vi.fn(),
   fetchCongregation: vi.fn(),
   fetchCongregationEventStatuses: vi.fn(),
   fetchCongregationEventStatus: vi.fn(),
 }));
+
+describe("congregationSelectOptions", () => {
+  it("carrega todas as congregações do circuito para o seletor", async () => {
+    const options = congregationSelectOptions("circuit-1");
+
+    expect(options.queryKey).toEqual(["suoac", "congregations", "select", "circuit-1"]);
+    expect(options.enabled).toBe(true);
+
+    await options.queryFn();
+    expect(fetchAllCircuitCongregations).toHaveBeenCalledWith("circuit-1");
+  });
+
+  it("desabilita sem circuito", () => {
+    expect(congregationSelectOptions("").enabled).toBe(false);
+  });
+});
 
 describe("congregationEventStatusesOptions", () => {
   it("consulta a situação das congregações do evento, numa chave própria do evento", async () => {

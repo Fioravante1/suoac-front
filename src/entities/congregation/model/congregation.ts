@@ -5,7 +5,8 @@ export interface Congregation {
   /** `null` na congregação cadastrada sem e-mail, como no autocadastro do circuito. */
   email: string | null;
   city: string | null;
-  isActive: boolean;
+  /** `GET /circuits/:id/congregations` já filtra ativas no servidor e pode omitir este campo. */
+  isActive?: boolean;
   circuitId: string;
   createdAt: string;
   updatedAt: string;
