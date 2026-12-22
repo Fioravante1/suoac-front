@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Bus, FileText, Landmark, Lock, LogOut, Moon, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Bus, FileText, Landmark, Lock, LogOut, Moon, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
 
 import { congregationEventStatusesOptions, countUnfinalizedCongregations } from "@/entities/congregation";
 import { ChangePasswordModal } from "@/features/change-password";
+import { MyProfileModal } from "@/features/my-profile";
 import { useSelectedEvent } from "@/features/select-event";
 import { useQuery } from "@/shared/api";
 import { USER_ROLE_LABELS, useAuth, useAuthPermissions } from "@/shared/auth";
@@ -42,9 +43,9 @@ const SCREEN_HINTS: Partial<Record<MoreScreenId, string>> = {
  * senha e Sair. No tablet as duas colunas dividem o que no celular é uma fila só.
  *
  * Os atalhos do evento são do circuito: o papel da congregação vê só a conta, o tema e Sair.
- * O card da conta é informativo: Meu perfil não tem tela (SUC-96, SUC-124). Alterar senha abre o
- * modal de troca voluntária (SUC-125), o mesmo do menu da conta do desktop; `/change-password` é
- * só a troca do primeiro acesso.
+ * O card da conta continua informativo (pode conter o botão "Tentar de novo"); Meu perfil entra
+ * como primeira linha do grupo Conta (SUC-96, SUC-124), e Alterar senha abre o modal de troca
+ * voluntária (SUC-125).
  */
 export function MoreScreen() {
   const { user } = useAuth();
@@ -52,6 +53,7 @@ export function MoreScreen() {
   const { toggle: toggleTheme } = useTheme();
   const isDark = useIsDarkTheme();
   const { signOut, isSigningOut } = useSignOut();
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const eventId = useSelectedEvent()?.event?.id ?? "";
   const statuses = useQuery({
@@ -117,6 +119,13 @@ export function MoreScreen() {
           </h2>
           <div className={styles.rows}>
             <MoreRow
+              icon={UserRound}
+              tone="primary"
+              label="Meu perfil"
+              hint="Nome e celular"
+              onClick={() => setIsProfileOpen(true)}
+            />
+            <MoreRow
               icon={Moon}
               tone="neutral"
               label="Tema escuro"
@@ -133,6 +142,8 @@ export function MoreScreen() {
           </div>
         </section>
       </div>
+
+      <MyProfileModal open={isProfileOpen} onClose={() => setIsProfileOpen(false)} />
 
       <ChangePasswordModal open={isChangePasswordOpen} onClose={() => setIsChangePasswordOpen(false)} />
 
