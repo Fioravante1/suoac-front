@@ -21,8 +21,9 @@ import styles from "./modal-next.module.css";
  *
  * - `sheet`: no celular sobe da borda inferior da tela, com alca; no tablet vira
  *   modal central de 540px. E o padrao de detalhes e acoes do painel.
- * - `wide`: no celular ocupa a tela inteira; no tablet vira modal de 620px com a
- *   altura da tela. Para conteudo longo, como cadastrar passageiro.
+ * - `wide`: no celular ocupa a tela inteira; no tablet vira modal central de 620px
+ *   que acompanha a altura do conteudo ate 90vh. Para formularios e fluxos como
+ *   Meu perfil, Alterar senha e Novo evento.
  *
  * No desktop do painel (a partir de 1280px) os dois viram o modal central do
  * `SUOAC Dashboard v3.dc.html`: cresce com o conteudo, e quem rola e o fundo.
