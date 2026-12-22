@@ -184,8 +184,9 @@ Fundo da página fora do app: `#e4e9e7`. Links: `#1f6e5a`, hover `#174e40`.
 - `SUOAC Tablet.dc.html` — vitrine em tablet: 9 telas em retrato (820×1180) e 3 em paisagem (1180×820).
 - `support.js` — runtime necessário apenas para abrir os protótipos no navegador.
 - `congregacoes-do-evento/` — escolha das congregações que participam do evento, em desktop, celular e tablet (seção 13). Pasta própria, com cópia do `support.js` e do design system, porque veio do canvas novo.
+- `meu-perfil/` — tela Meu perfil e como se chega a ela, em desktop, celular e tablet (seção 14). Pasta própria pelo mesmo motivo.
 - `assets/` — logos.
-- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13), em tamanho real e nos dois temas.
+- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13) e as 26 a 37, de Meu perfil (seção 14), em tamanho real e nos dois temas.
 
 
 ### 10. Dashboard em celular e tablet
@@ -308,3 +309,39 @@ Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-98 · Congregaçõ
 **Para abrir fora do canvas**
 - Os arquivos são cópia exata do canvas, com uma diferença: carregam o React 18.3.1 antes de `ds/suoac/components/bundle.js`, porque o pacote do design system lê `window.React` ao carregar. No canvas, o editor já entrega o React pronto.
 - Os arquivos que importam outro (`dc-import`) só abrem por um servidor local, por exemplo `python3 -m http.server` dentro da pasta.
+
+### 14. Meu perfil (SUC-96)
+Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-96 · Meu perfil", com componentes reais do design system (TextFieldNext, PhoneFieldNext, Button, Skeleton e Spinner). É o destino do item **Meu perfil** do menu do avatar, que o `SUOAC Dashboard v3.dc.html` mostra sem tela. Arquivos em `meu-perfil/`:
+- `Perfil-Desktop.dc.html`, `Perfil-Celular.dc.html` e `Perfil-Tablet.dc.html` — as bases, uma por largura. Aceitam os ajustes `tela` (`perfil` ou `entrada`), `estado` (`padrao`, `campo-invalido`, `erro-ao-salvar`, `salvando`, `carregando` ou `salvo`), `papel` (`circuito` ou `congregacao`) e `tema` (`claro` ou `escuro`).
+- Os outros arquivos só importam uma base com os ajustes fixos. Desktop: `-Menu`, `-Erro-Salvar` (escuro) e `-Salvo`. Celular: `-Mais`, `-Invalido`, `-Salvando`, `-Carregando` e `-Congregacao` (escuro). Tablet: `-Mais` (escuro).
+- Capturas 26 a 29 (desktop), 30 a 35 (celular) e 36 e 37 (tablet).
+
+**Como se chega**
+- Desktop: menu do avatar → **Meu perfil**, sem o "Em breve".
+- Celular e tablet: tela **Mais**, primeira linha do grupo **Conta** ("Meu perfil", com o apoio "Nome e celular"). O card da conta continua informativo, porque pode conter o botão "Tentar de novo".
+- Vale para os quatro papéis.
+
+**Conteúdo**
+- Identidade: iniciais, nome salvo e privilégio por extenso.
+- Editáveis: **Nome** (obrigatório) e **Celular** (opcional, com máscara), este com o apoio "Só você e os responsáveis pelo arranjo no circuito veem este número."
+- Só leitura, num bloco `--suoac-color-surface-muted`: **E-mail de login** ("É com ele que você entra no SUOAC. Não muda por aqui.") e **Circuito** (nome e número de congregações) ou, nos papéis da congregação, **Congregação** (nome e código, com o circuito abaixo).
+- Alterar senha continua no próprio item (seção 12).
+
+**Formato**
+- Desktop: modal central de 560px. Tablet: modal central de 620px, com a altura do conteúdo; o `ModalNext` `wide` de hoje ocupa de 5vh a 5vh e precisa de um ajuste. Celular: tela cheia, com rodapé fixo.
+- Rodapé: **Cancelar** e **Salvar alterações** ("Salvar" no celular, onde os dois dividem a largura).
+
+**Comportamento**
+- Salvar fica desabilitado enquanto nada muda.
+- Erros no campo, durante a digitação: "Informe seu nome." e "Informe o DDD e o número completo, com 8 ou 9 dígitos." Celular em branco é aceito e apaga o número. Clicar em salvar com erro leva o foco ao primeiro campo inválido.
+- Salvando: campos e botões desabilitados, spinner e "Salvando…".
+- Sucesso: o modal fecha e aparece o toast "Perfil atualizado."; o nome e as iniciais mudam também no menu do avatar e na tela Mais.
+- Falha: o modal continua aberto, com o que foi digitado e a faixa "Não foi possível salvar. Verifique sua conexão e tente novamente. O que você digitou continua aqui."
+- Cancelar, fechar, Esc e clique fora descartam as mudanças.
+
+**API:** `GET` e `PATCH /users/me` já existem, e o `PATCH` aceita só `phone`. O nome editável pede acrescentar `name` a ele.
+
+**No protótipo**
+- A barra de navegação inferior foi omitida, e o conteúdo do painel atrás do modal é só ilustrativo.
+- No tema escuro, o texto do botão principal aparece claro porque a cópia do design system é anterior à correção do SUC-98. Vale o código: texto em `--suoac-color-on-primary`.
+- Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.
