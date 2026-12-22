@@ -48,6 +48,16 @@ vi.mock("@/features/change-password", () => ({
       </div>
     ) : null,
 }));
+vi.mock("@/features/my-profile", () => ({
+  MyProfileModal: ({ open, onClose }: { open: boolean; onClose: () => void }) =>
+    open ? (
+      <div role="dialog" aria-label="Meu perfil">
+        <button type="button" onClick={onClose}>
+          Fechar perfil
+        </button>
+      </div>
+    ) : null,
+}));
 vi.mock("../account-circuit", () => ({ AccountCircuit: () => <span>Circuito SP-17</span> }));
 
 const coordinator: SessionUser = {
@@ -142,6 +152,23 @@ describe("MoreScreen", () => {
     fireEvent.click(toggle);
 
     expect(mocks.toggleTheme).toHaveBeenCalledOnce();
+  });
+
+  it("mostra Meu perfil como primeira linha do grupo Conta e abre o modal ao tocar", () => {
+    render(<MoreScreen />);
+
+    const group = screen.getByRole("region", { name: "Conta" });
+    const buttons = within(group).getAllByRole("button");
+    expect(buttons[0]).toHaveTextContent("Meu perfil");
+    expect(buttons[0]).toHaveTextContent("Nome e celular");
+
+    expect(screen.queryByRole("dialog", { name: "Meu perfil" })).not.toBeInTheDocument();
+
+    fireEvent.click(buttons[0]);
+    expect(screen.getByRole("dialog", { name: "Meu perfil" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Fechar perfil" }));
+    expect(screen.queryByRole("dialog", { name: "Meu perfil" })).not.toBeInTheDocument();
   });
 
   it("deixa Alterar senha habilitado, sem aviso de em breve", () => {

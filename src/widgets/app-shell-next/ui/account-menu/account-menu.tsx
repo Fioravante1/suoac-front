@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FocusEvent } from "react";
 import { ChevronDown, Lock, LogOut, ShieldCheck, UserRound } from "lucide-react";
 
 import { ChangePasswordModal } from "@/features/change-password";
+import { MyProfileModal } from "@/features/my-profile";
 import { USER_ROLE_LABELS, useAuth } from "@/shared/auth";
 import { getInitials } from "@/shared/lib";
 import { LoadingOverlay } from "@/shared/ui/loading-overlay";
@@ -21,13 +22,13 @@ import styles from "./account-menu.module.css";
  * seguem a ordem do Tab logo depois do avatar. Esc fecha e devolve o foco ao avatar; clicar
  * fora ou levar o foco para fora também fecha.
  *
- * Alterar senha fecha o menu e abre o modal de troca voluntária (SUC-125); o foco volta ao avatar
- * ao fechar, já que o item do menu some junto. Meu perfil ainda não tem tela e aparece
- * desabilitado, com "Em breve" (SUC-96, SUC-124).
+ * Meu perfil (SUC-124) e Alterar senha (SUC-125) fecham o menu e abrem seus respectivos modais;
+ * o foco volta ao avatar ao fechar, já que o item do menu some junto.
  */
 export function AccountMenu() {
   const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const { signOut, isSigningOut } = useSignOut();
   const panelId = useId();
@@ -65,6 +66,11 @@ export function AccountMenu() {
   if (!user) return null;
 
   const initials = getInitials(user.name);
+
+  function openProfile() {
+    setIsOpen(false);
+    setIsProfileOpen(true);
+  }
 
   function openChangePassword() {
     setIsOpen(false);
@@ -123,10 +129,9 @@ export function AccountMenu() {
           </div>
 
           <div className={styles.actions}>
-            <button type="button" className={styles.action} aria-disabled="true">
+            <button type="button" className={styles.action} onClick={openProfile}>
               <UserRound size={16} strokeWidth={1.8} aria-hidden="true" />
               Meu perfil
-              <span className={styles.soon}>Em breve</span>
             </button>
             <button type="button" className={styles.action} onClick={openChangePassword}>
               <Lock size={16} strokeWidth={1.8} aria-hidden="true" />
@@ -146,6 +151,8 @@ export function AccountMenu() {
           </div>
         </div>
       )}
+
+      <MyProfileModal open={isProfileOpen} onClose={() => setIsProfileOpen(false)} returnFocusRef={triggerRef} />
 
       <ChangePasswordModal
         open={isChangePasswordOpen}

@@ -202,24 +202,6 @@
   outline-offset: -2px;
 }
 
-/* Meu perfil sem destino ainda: texto apagado e sem reacao ao hover. */
-.action[aria-disabled="true"] {
-  color: var(--suoac-color-text-secondary);
-  cursor: not-allowed;
-}
-
-.action[aria-disabled="true"]:hover {
-  background: transparent;
-}
-
-.soon {
-  margin-left: auto;
-  padding: 2px var(--suoac-space-2);
-  border-radius: var(--suoac-radius-pill);
-  background: var(--suoac-color-surface-muted);
-  font-size: var(--suoac-font-size-caption);
-}
-
 .signOut {
   color: var(--suoac-color-critical-dark);
 }

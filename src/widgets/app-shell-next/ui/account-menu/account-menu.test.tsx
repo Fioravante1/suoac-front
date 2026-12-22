@@ -19,6 +19,16 @@ vi.mock("@/features/change-password", () => ({
       </div>
     ) : null,
 }));
+vi.mock("@/features/my-profile", () => ({
+  MyProfileModal: ({ open, onClose }: { open: boolean; onClose: () => void }) =>
+    open ? (
+      <div role="dialog" aria-label="Meu perfil">
+        <button type="button" onClick={onClose}>
+          Fechar perfil
+        </button>
+      </div>
+    ) : null,
+}));
 vi.mock("../../model", () => ({ useSignOut: mocks.useSignOut }));
 vi.mock("../account-circuit", () => ({
   AccountCircuit: ({ circuitId }: { circuitId: string }) => <div>Circuito de {circuitId}</div>,
@@ -95,14 +105,27 @@ describe("AccountMenu", () => {
     expect(within(openMenu()).getByText(label)).toBeInTheDocument();
   });
 
-  it("mostra Meu perfil desabilitado, avisando que chega em breve", () => {
+  it("deixa Meu perfil habilitado, sem aviso de em breve", () => {
     mockSession(coordinator);
     render(<AccountMenu />);
 
     const action = within(openMenu()).getByRole("button", { name: /Meu perfil/ });
 
-    expect(action).toHaveAttribute("aria-disabled", "true");
-    expect(action).toHaveTextContent("Em breve");
+    expect(action).not.toHaveAttribute("aria-disabled");
+    expect(action).not.toHaveTextContent("Em breve");
+  });
+
+  it("Meu perfil fecha o menu, abre o modal e o fecha de volta", () => {
+    mockSession(coordinator);
+    render(<AccountMenu />);
+
+    fireEvent.click(within(openMenu()).getByRole("button", { name: /Meu perfil/ }));
+
+    expect(screen.queryByRole("group", { name: "Conta" })).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Meu perfil" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Fechar perfil" }));
+    expect(screen.queryByRole("dialog", { name: "Meu perfil" })).not.toBeInTheDocument();
   });
 
   it("deixa Alterar senha habilitado, sem aviso de em breve", () => {
