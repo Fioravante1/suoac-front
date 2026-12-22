@@ -8,6 +8,8 @@ import * as fixtures from "./shell-fixtures.mjs";
 
 export const {
   E2E_NOW,
+  CONG_JARDIM_ID,
+  CONG_VILA_ID,
   EVENT_OPEN_ID,
   EVENT_CLOSED_ID,
   EVENT_DRAFT_ID,

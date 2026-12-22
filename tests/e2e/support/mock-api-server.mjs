@@ -119,6 +119,10 @@ const touchedLists = new Set();
  * token proprio, para um nao contar a saida do outro.
  */
 const logoutsByToken = new Map();
+/** Eventos criados em testes E2E do formulário de evento, indexados por id para leitura imediata. */
+const createdEvents = [];
+const createdEventsById = new Map();
+let createdEventSeq = 100;
 
 function resetMutableState(id) {
   if (id === EVENT_E2E_CLOSE_ID) mutableEventStatuses.set(id, { status: "OPEN", registrationClosedAt: null });
@@ -145,8 +149,14 @@ function readCongregationScope(token) {
 }
 
 /** O evento como a API o devolve, com o status que o servidor guardou para os ids mutaveis. */
+function endOfDaySaoPauloUtc(dateStr) {
+  const nextDay = new Date(`${dateStr}T00:00:00.000Z`);
+  nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+  return `${nextDay.toISOString().slice(0, 10)}T02:59:59.999Z`;
+}
+
 function readEvent(eventId) {
-  const event = EVENTS[eventId];
+  const event = EVENTS[eventId] ?? createdEventsById.get(eventId);
 
   if (!event) return null;
 
@@ -207,6 +217,61 @@ async function handleShellRoute(request, response, url) {
       .filter((event) => !status || event.status === status);
 
     sendJson(response, 200, paginate(events, url));
+    return true;
+  }
+
+  if (method === "POST" && (params = match(/^\/circuits\/([^/]+)\/events$/))) {
+    const body = await readJson(request);
+
+    if (!body) {
+      sendJson(response, 400, { message: "Corpo inválido." });
+      return true;
+    }
+
+    const id = `40000000-0000-4000-8000-${String(createdEventSeq++).padStart(12, "0")}`;
+    const created = {
+      id,
+      title: body.title,
+      type: body.type,
+      ticketPrice: Number(body.ticketPrice).toFixed(2),
+      status: "DRAFT",
+      registrationDeadline: endOfDaySaoPauloUtc(body.registrationDeadline),
+      paymentDeadline: endOfDaySaoPauloUtc(body.paymentDeadline),
+      venue: body.venue,
+      address: null,
+      city: null,
+      state: null,
+      observations: body.observations ?? null,
+      allCongregations: body.allCongregations ?? true,
+      congregationIds: body.allCongregations === false ? (body.congregationIds ?? []) : [],
+      publishedAt: null,
+      registrationClosedAt: null,
+      cancelledAt: null,
+      cancelledBy: null,
+      circuitId: params[1],
+      createdById: USERS.circuitCoordinator.id,
+      createdAt: "2026-10-07T15:00:00.000Z",
+      updatedAt: "2026-10-07T15:00:00.000Z",
+      days: (body.days ?? []).map((day, index) => ({
+        id: `50000000-0000-4000-8000-${id.slice(-6)}${String(index + 1).padStart(6, "0")}`,
+        dayNumber: index + 1,
+        date: `${day.date}T00:00:00.000Z`,
+        label: "",
+        departureTime: day.departureTime,
+        returnTime: day.returnTime,
+        status: "ACTIVE",
+        eventId: id,
+      })),
+    };
+
+    createdEvents.push({ circuitId: params[1], body });
+    createdEventsById.set(id, created);
+    sendJson(response, 201, created);
+    return true;
+  }
+
+  if (method === "GET" && path === "/__created-events") {
+    sendJson(response, 200, { createdEvents });
     return true;
   }
 
