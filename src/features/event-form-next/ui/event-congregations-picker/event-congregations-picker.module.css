@@ -1,0 +1,46 @@
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-3);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-2);
+  margin: 0;
+  color: var(--suoac-color-critical);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.errorIcon {
+  flex-shrink: 0;
+}
+
+.footerActions {
+  display: flex;
+  flex: 1;
+  gap: var(--suoac-space-2);
+}
+
+.cancelButton {
+  flex: 1;
+}
+
+.confirmButton {
+  flex: 2;
+}
+
+@media (min-width: 47.5rem) {
+  .footerActions {
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    gap: var(--suoac-space-3);
+  }
+
+  .cancelButton,
+  .confirmButton {
+    flex: 0 0 auto;
+  }
+}

@@ -6,6 +6,20 @@ import { createQueryClient } from "@/shared/api";
 
 import { EventFormContent } from "./event-form-content";
 
+vi.mock("@/entities/congregation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/congregation")>()),
+  congregationSelectOptions: (circuitId: string) => ({
+    queryKey: ["suoac", "congregations", "select", circuitId],
+    queryFn: () => Promise.resolve({ data: [], meta: { total: 0, page: 1, limit: 100, totalPages: 1 } }),
+  }),
+}));
+vi.mock("@/entities/event-passenger", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/event-passenger")>()),
+  financialSummaryOptions: (eventId: string) => ({
+    queryKey: ["suoac", "financial-summary", "detail", eventId],
+    queryFn: () => Promise.resolve({ congregations: [] }),
+  }),
+}));
 vi.mock("@/shared/auth", () => ({
   redirectOnAuthError: () => false,
   useAuthPermissions: () => ({ userCircuitId: "circuit-1", isCircuitCoordinator: true }),
