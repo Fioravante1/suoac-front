@@ -185,9 +185,9 @@ Fundo da página fora do app: `#e4e9e7`. Links: `#1f6e5a`, hover `#174e40`.
 - `support.js` — runtime necessário apenas para abrir os protótipos no navegador.
 - `congregacoes-do-evento/` — escolha das congregações que participam do evento, em desktop, celular e tablet (seção 13). Pasta própria, com cópia do `support.js` e do design system, porque veio do canvas novo.
 - `meu-perfil/` — tela Meu perfil e como se chega a ela, em desktop, celular e tablet (seção 14). Pasta própria pelo mesmo motivo.
-- `pagamentos-da-congregacao/` — aba Pagamentos dos papéis da congregação, em desktop, celular e tablet (seção 15). Pasta própria pelo mesmo motivo.
+- `pagamentos-da-congregacao/` — aba Pagamentos dos papéis da congregação (seção 15) e remoção de um pagamento na ficha do passageiro (seção 16), em desktop, celular e tablet. Pasta própria pelo mesmo motivo.
 - `assets/` — logos.
-- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13) as 26 a 37, de Meu perfil (seção 14), e as 38 a 55, dos Pagamentos da congregação (seção 15), em tamanho real e nos dois temas.
+- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13) as 26 a 37, de Meu perfil (seção 14), as 38 a 55, dos Pagamentos da congregação (seção 15), e as 56 a 67, da remoção de pagamento (seção 16), em tamanho real e nos dois temas.
 
 
 ### 10. Dashboard em celular e tablet
@@ -387,8 +387,37 @@ Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-97 · Pagamentos d
 - Listar pendentes e parciais numa só consulta: o filtro `paymentStatus` aceita uma situação por vez.
 - Aceitar pagamento até o prazo de pagamento: hoje a API recusa assim que as inscrições encerram.
 
-**Pendência de desenho:** remover um pagamento não faz parte desta tela. Fica na ficha do passageiro, na aba Passageiros, onde o v3 já mostra o histórico; a ação ainda precisa ser desenhada lá.
+**Remover um pagamento** não faz parte desta tela: fica na ficha do passageiro, na aba Passageiros (seção 16).
 
 **No protótipo**
 - Os nomes, os valores e a curva são ilustrativos.
+- Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.
+
+### 16. Remover pagamento na ficha do passageiro (SUC-97)
+Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-97 · Remover pagamento". Parte da aba Passageiros do redesign: a do `SUOAC Dashboard v3.dc.html` no desktop e a do `SUOAC Dashboard Mobile.dc.html` no celular e no tablet. Arquivos em `pagamentos-da-congregacao/`:
+- `Remover-Pagamento-Desktop.dc.html`, `Remover-Pagamento-Celular.dc.html` e `Remover-Pagamento-Tablet.dc.html` — as bases, uma por largura. Aceitam os ajustes `tela` (`ficha`, `lista`, `remover`, `removendo`, `erro` ou `removido`), `estado` (`padrao`, `finalizada` ou `prazo-encerrado`), `papel` (`coordenador` ou `assistente`) e `tema` (`claro` ou `escuro`).
+- Os outros arquivos só importam uma base com os ajustes fixos. Desktop: `-Confirmar`, `-Removido` (escuro) e `-Finalizada` (assistente). Celular: `-Confirmar`, `-Removendo` (escuro), `-Erro`, `-Removido` e `-Finalizada` (escuro). Tablet: `-Confirmar` (escuro).
+- Capturas 56 a 59 (desktop), 60 a 65 (celular) e 66 e 67 (tablet).
+
+**Ficha do passageiro**
+- Desktop: a linha que se abre no v3, com Viagens, Pagamento e Ações. Celular: sheet. Tablet: painel ao lado da lista.
+- O cartão de pagamento lista cada pagamento ("Pago em 04/10 · Pix", valor) com uma **lixeira**, e o que falta ("Em aberto até 19/10"). No celular e no tablet, esse histórico é acréscimo: o protótipo Mobile só mostrava o total.
+- Nos papéis da congregação saem a coluna e o filtro de congregação, que o v3 ainda mostra: todos os passageiros são da mesma.
+
+**Confirmação** (modal de 480px no desktop e no tablet, sheet no celular, no padrão do "Excluir ônibus?" do v3)
+- Título "Remover pagamento de R$ X?", com o aviso de que o valor volta a ficar em aberto.
+- Resumo: data e forma, situação antes e depois ("Pago → Parcial" ou "→ Pendente") e valor em aberto antes e depois.
+- Ações: **Cancelar** e **Remover pagamento**, em `--suoac-color-critical`.
+
+**Comportamento**
+- Removendo: botões desabilitados e "Removendo…".
+- Sucesso: volta para a ficha aberta, com os valores novos, e aparece o toast "Pagamento de R$ X removido". Se o passageiro volta a dever, "Registrar pagamento" reaparece.
+- Falha: a confirmação continua aberta, com "Não foi possível remover. Verifique sua conexão e tente novamente."
+- Lista finalizada ou prazo encerrado: a lixeira some, o cartão explica o motivo e as ações da ficha ficam desabilitadas.
+- O Coordenador e o Assistente do arranjo de ônibus na congregação podem remover, como a API já permite. A tabela de permissões da seção 11 não cita essa ação.
+
+**API:** `DELETE /payments/:id` já existe. A forma de pagamento no histórico depende da pendência da seção 15.
+
+**No protótipo**
+- Editar dados, Trocar poltrona, Remover inscrição, Registrar pagamento, Importar e Exportar só mostram um aviso.
 - Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.
