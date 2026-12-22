@@ -21,6 +21,9 @@ export const endpoints = {
     summary: (circuitId: string) => `/circuits/${circuitId}/summary` as const,
     own: "/circuits/me",
   },
+  users: {
+    me: "/users/me",
+  },
   congregations: {
     list: (circuitId: string) => `/circuits/${circuitId}/congregations` as const,
     detail: (id: string) => `/congregations/${id}` as const,

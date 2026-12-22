@@ -11,3 +11,9 @@ export interface User {
   /** Troca de senha obrigatória no primeiro acesso. Ausência é tratada como `false`. */
   mustChangePassword?: boolean;
 }
+
+/** Dados completos do próprio usuário retornados por `GET` e `PATCH /users/me`. */
+export interface UserProfile extends User {
+  /** Celular em dígitos (DDD + 8 ou 9 dígitos), ou `null` quando não informado. */
+  phone: string | null;
+}

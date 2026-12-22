@@ -1,1 +1,2 @@
-export type { User } from "./model/user";
+export { fetchMyProfile, myProfileOptions } from "./api";
+export type { User, UserProfile } from "./model/user";
