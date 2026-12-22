@@ -1,6 +1,7 @@
 export {
   createSession,
   getSession,
+  updateSessionUser,
   getAccessToken,
   getRefreshToken,
   deleteSession,

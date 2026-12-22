@@ -30,6 +30,7 @@ vi.mock("./session-signature", () => ({
 import {
   createSession,
   getSession,
+  updateSessionUser,
   getAccessToken,
   getRefreshToken,
   deleteSession,
@@ -158,6 +159,128 @@ describe("getSession", () => {
     const session = await getSession();
 
     expect(session).toBeNull();
+  });
+
+  it("remove o metadado interno sessionExpiresAt ao devolver o usuario da sessao", async () => {
+    mockGet.mockReturnValue({
+      value: `signed(${JSON.stringify({ ...testUser, sessionExpiresAt: Date.now() + 60_000 })})`,
+    });
+
+    const session = await getSession();
+
+    expect(session).toEqual(testUser);
+  });
+});
+
+describe("updateSessionUser", () => {
+  it("atualiza o nome em sessao padrao mantendo o cookie de sessao sem maxAge", async () => {
+    mockGet.mockImplementation((name: string) => {
+      if (name === "suoac-user") return { value: `signed(${JSON.stringify(testUser)})` };
+      return undefined;
+    });
+
+    const updated = await updateSessionUser({ name: "Marcos A. Oliveira" });
+
+    expect(updated).toBe(true);
+    expect(mockSet).toHaveBeenCalledWith(
+      "suoac-user",
+      `signed(${JSON.stringify({ ...testUser, name: "Marcos A. Oliveira" })})`,
+      expect.objectContaining({
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+      }),
+    );
+    expect((mockSet.mock.calls[0][2] as { maxAge?: number }).maxAge).toBeUndefined();
+  });
+
+  it("preserva o tempo restante em sessao estendida com sessionExpiresAt gravado", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-22T12:00:00.000Z"));
+    const expiresAt = Date.now() + 10_000 * 1000;
+
+    mockGet.mockImplementation((name: string) => {
+      if (name === "suoac-user") {
+        return { value: `signed(${JSON.stringify({ ...testUser, sessionExpiresAt: expiresAt })})` };
+      }
+      return undefined;
+    });
+
+    const updated = await updateSessionUser({ name: "Marcos A. Oliveira" });
+    vi.useRealTimers();
+
+    expect(updated).toBe(true);
+    expect(mockSet).toHaveBeenCalledWith(
+      "suoac-user",
+      `signed(${JSON.stringify({ ...testUser, name: "Marcos A. Oliveira", sessionExpiresAt: expiresAt })})`,
+      expect.objectContaining({ maxAge: 10_000 }),
+    );
+  });
+
+  it("preserva a persistencia de sessao estendida antiga lendo extended do access token", async () => {
+    const jwtPayload = Buffer.from(JSON.stringify({ sub: "user-1", extended: true })).toString("base64url");
+    mockGet.mockImplementation((name: string) => {
+      if (name === "suoac-user") return { value: `signed(${JSON.stringify(testUser)})` };
+      if (name === "suoac-access-token") return { value: `header.${jwtPayload}.sig` };
+      return undefined;
+    });
+
+    const updated = await updateSessionUser({ name: "Marcos A. Oliveira" });
+
+    expect(updated).toBe(true);
+    expect((mockSet.mock.calls[0][2] as { maxAge?: number }).maxAge).toBe(30 * 24 * 60 * 60);
+  });
+
+  it("clampa maxAge em 1 segundo quando sessionExpiresAt ja venceu", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-22T12:00:00.000Z"));
+    const expiredAt = Date.now() - 5_000;
+
+    mockGet.mockImplementation((name: string) => {
+      if (name === "suoac-user") {
+        return { value: `signed(${JSON.stringify({ ...testUser, sessionExpiresAt: expiredAt })})` };
+      }
+      return undefined;
+    });
+
+    const updated = await updateSessionUser({ name: "Marcos A. Oliveira" });
+    vi.useRealTimers();
+
+    expect(updated).toBe(true);
+    expect((mockSet.mock.calls[0][2] as { maxAge?: number }).maxAge).toBe(1);
+  });
+
+  it.each([
+    [
+      "extended false",
+      `header.${Buffer.from(JSON.stringify({ sub: "user-1", extended: false })).toString("base64url")}.sig`,
+    ],
+    ["token malformado", "token-invalido"],
+  ])("mantem cookie de sessao sem maxAge quando access token tem %s", async (_caso, token) => {
+    mockGet.mockImplementation((name: string) => {
+      if (name === "suoac-user") return { value: `signed(${JSON.stringify(testUser)})` };
+      if (name === "suoac-access-token") return { value: token };
+      return undefined;
+    });
+
+    const updated = await updateSessionUser({ name: "Marcos A. Oliveira", email: undefined });
+
+    expect(updated).toBe(true);
+    expect(mockSet).toHaveBeenCalledWith(
+      "suoac-user",
+      `signed(${JSON.stringify({ ...testUser, name: "Marcos A. Oliveira" })})`,
+      expect.any(Object),
+    );
+    expect((mockSet.mock.calls[0][2] as { maxAge?: number }).maxAge).toBeUndefined();
+  });
+
+  it("retorna false sem gravar cookie quando nao ha sessao valida", async () => {
+    mockGet.mockReturnValue(undefined);
+
+    const updated = await updateSessionUser({ name: "Marcos A. Oliveira" });
+
+    expect(updated).toBe(false);
+    expect(mockSet).not.toHaveBeenCalled();
   });
 });
 
