@@ -1,11 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { EVENT_DAY_STATUSES, EVENT_TYPES, eventDetailOptions, type Event, type EventType } from "@/entities/event";
-import { queryKeys, useQueryClient } from "@/shared/api";
+import { congregationSelectOptions } from "@/entities/congregation";
+import {
+  EVENT_DAY_STATUSES,
+  EVENT_STATUSES,
+  EVENT_TYPES,
+  eventDetailOptions,
+  type Event,
+  type EventType,
+} from "@/entities/event";
+import { financialSummaryOptions } from "@/entities/event-passenger";
+import { queryKeys, useQuery, useQueryClient } from "@/shared/api";
 import { redirectOnAuthError } from "@/shared/auth";
 import { useServerError } from "@/shared/lib";
 import { useToast } from "@/shared/ui/toast";
@@ -23,6 +32,7 @@ import {
   type EventFormActionResult,
   type EventFormFailure,
 } from "../../api";
+import { filterActiveCongregationIds, sortCongregationIds } from "../event-congregations";
 import { buildNextDay } from "../event-form-days";
 import { placeEventFormError, type EventFormErrorScope } from "../event-form-error";
 import { applyCompletedSteps, planEventSave, runSaveSteps, type SaveStep, type StepOutcome } from "../event-form-plan";
@@ -75,6 +85,7 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
   const [baseline, setBaseline] = useState<EventFormValues>(initialValues);
   const [pendingIntent, setPendingIntent] = useState<EventFormIntent | null>(null);
   const [isRiskPending, setIsRiskPending] = useState(false);
+  const pendingSelectAllRef = useRef(false);
 
   const form = useForm<EventFormValues>({
     resolver: zodResolver(eventFormSchema),
@@ -86,9 +97,44 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
   const access: EventFormAccess = currentEvent
     ? { mode: "edit", status: currentEvent.status, isCoordinator }
     : { mode: "create", isCoordinator };
+  const congregationsQuery = useQuery({ ...congregationSelectOptions(circuitId), throwOnError: false });
+  const financialSummaryQuery = useQuery({
+    ...financialSummaryOptions(currentEvent?.id ?? ""),
+    enabled: Boolean(currentEvent && currentEvent.status !== EVENT_STATUSES.DRAFT),
+    throwOnError: false,
+  });
+
+  const congregations = useMemo(
+    () => (congregationsQuery.data?.data ?? []).filter((item) => item.isActive !== false),
+    [congregationsQuery.data],
+  );
+  const enrolledByCongregation = useMemo<Readonly<Record<string, number>>>(() => {
+    const entries = (financialSummaryQuery.data?.congregations ?? [])
+      .filter((row) => row.totalPassengers > 0)
+      .map((row) => [row.congregationId, row.totalPassengers] as const);
+
+    return Object.fromEntries(entries);
+  }, [financialSummaryQuery.data]);
+
   const values = useWatch({ control: form.control }) as EventFormValues;
+  const activeSelectedCongregationIds = useMemo(
+    () => filterActiveCongregationIds(values.congregationIds, congregations),
+    [values.congregationIds, congregations],
+  );
   const hasUnsavedChanges = currentEvent ? planEventSave(values, baseline, access).length > 0 : form.formState.isDirty;
   const isSubmitting = pendingIntent !== null;
+
+  useEffect(() => {
+    if (!pendingSelectAllRef.current || congregations.length === 0) return;
+
+    pendingSelectAllRef.current = false;
+    if (form.getValues("allCongregations") || form.getValues("congregationIds").length > 0) return;
+
+    form.setValue("congregationIds", sortCongregationIds(congregations.map((item) => item.id)), {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }, [congregations, form]);
 
   function refresh(options: { includeSelection?: boolean } = {}) {
     queryClient.invalidateQueries({
@@ -96,6 +142,8 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
       predicate: (query) => options.includeSelection === true || query.queryKey[2] !== queryKeys.events.selected("")[2],
     });
     queryClient.invalidateQueries({ queryKey: queryKeys.eventDays.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.congregations.all });
+    queryClient.invalidateQueries({ queryKey: queryKeys.financialSummary.all });
     queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
   }
 
@@ -114,9 +162,18 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
 
     if (generalMessage) rootError.showServerError(generalMessage, REFRESH_FAILURE);
 
+    if (failure.code === "CONGREGATION_HAS_ENROLLMENTS" && currentEvent) {
+      void financialSummaryQuery.refetch();
+    }
+
     fieldErrors.forEach(({ target, message }, index) => {
       if (target === "days") {
         form.setError("root.days", { type: "server", message });
+        return;
+      }
+
+      if (target === "congregationIds") {
+        form.setError("congregationIds", { type: "server", message });
         return;
       }
 
@@ -338,12 +395,50 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
     }
   }
 
+  /** Alterna "Todas as congregações participam": ao desligar, todas as ativas começam marcadas. */
+  function toggleAllCongregations(nextAll: boolean) {
+    if (nextAll) {
+      pendingSelectAllRef.current = false;
+      form.setValue("allCongregations", true, { shouldDirty: true, shouldValidate: true });
+      form.clearErrors("congregationIds");
+      return;
+    }
+
+    if (form.getValues("congregationIds").length > 0) {
+      form.setValue("allCongregations", false, { shouldDirty: true, shouldValidate: true });
+      return;
+    }
+
+    if (congregations.length > 0) {
+      form.setValue("congregationIds", sortCongregationIds(congregations.map((item) => item.id)), {
+        shouldDirty: true,
+        shouldValidate: false,
+      });
+      form.setValue("allCongregations", false, { shouldDirty: true, shouldValidate: true });
+      return;
+    }
+
+    pendingSelectAllRef.current = true;
+    form.setValue("allCongregations", false, { shouldDirty: true, shouldValidate: false });
+  }
+
+  function setCongregationIds(ids: readonly string[]) {
+    pendingSelectAllRef.current = false;
+    form.setValue("congregationIds", sortCongregationIds(ids), { shouldDirty: true, shouldValidate: true });
+  }
+
   return {
     form,
     access,
     currentEvent,
     values,
     errors: form.formState.errors,
+    congregations,
+    activeSelectedCongregationIds,
+    isCongregationsLoading: congregationsQuery.isLoading,
+    isCongregationsError: congregationsQuery.isError && congregations.length === 0,
+    retryCongregations: () => void congregationsQuery.refetch(),
+    enrolledByCongregation,
     hasUnsavedChanges,
     isSubmitting,
     pendingIntent,
@@ -358,5 +453,7 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
     addDay,
     removeDay,
     changeType,
+    toggleAllCongregations,
+    setCongregationIds,
   };
 }

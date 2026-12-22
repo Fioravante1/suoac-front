@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { AlertTriangle, Clock } from "lucide-react";
 
-import { daysUntilEventDeadline } from "@/entities/event";
+import { EVENT_STATUSES, daysUntilEventDeadline } from "@/entities/event";
 import type { DeadlineUrgency } from "@/shared/lib";
 import {
   formatCurrency,
@@ -79,8 +79,11 @@ export function DashboardAlerts({ event, totalPendingPassengers, totalPending }:
   const regDays = daysUntilEventDeadline(event.registrationDeadline);
   const payDays = daysUntilEventDeadline(event.paymentDeadline);
 
+  // Com as inscrições já encerradas (ou o evento fora de OPEN), o prazo de inscrição não avisa mais nada.
+  const isRegistrationOpen = event.status === EVENT_STATUSES.OPEN;
+
   const alerts = [
-    buildRegistrationAlert(regDays, getDeadlineUrgency(regDays)),
+    isRegistrationOpen ? buildRegistrationAlert(regDays, getDeadlineUrgency(regDays)) : null,
     buildPaymentAlert(payDays, getDeadlineUrgency(payDays), totalPendingPassengers, totalPending),
   ].filter((alert): alert is AlertItem => alert !== null);
 

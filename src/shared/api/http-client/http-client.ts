@@ -4,6 +4,8 @@ import { getAccessToken, deleteSession } from "@/shared/auth/session";
 import { refreshSession } from "@/shared/auth/refresh-session";
 import { SESSION_EXPIRED_MESSAGE } from "@/shared/auth/constants";
 
+import { getBffOriginHeaders } from "./client-ip-headers";
+
 export class HttpError extends Error {
   constructor(
     public readonly status: number,
@@ -44,11 +46,14 @@ async function performRequest(path: string, options: HttpClientOptions, token: s
     throw new Error("API_BASE_URL is not configured");
   }
 
+  const bffHeaders = await getBffOriginHeaders();
+
   return fetch(`${baseUrl}${path}`, {
     method,
     headers: {
       ...(body ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...bffHeaders,
       ...headers,
     },
     ...(body ? { body: JSON.stringify(body) } : {}),

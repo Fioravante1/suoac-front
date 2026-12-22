@@ -59,7 +59,7 @@
   animation-name: var(--suoac-animation-sheet-in);
 }
 
-/* Celular e tablet pintam o modal largo com a cor da pagina, como no desenho. */
+/* Celular pinta o modal largo com a cor da pagina, como no desenho; no tablet volta para surface. */
 .wide {
   top: 0;
   height: 100dvh;
@@ -200,8 +200,8 @@
 }
 
 /*
- * Tablet: o sheet vira modal central de 540px, e o largo, modal de 620px com a
- * altura da tela, de 5vh a 5vh.
+ * Tablet: o sheet vira modal central de 540px, e o largo, modal central de 620px
+ * que acompanha a altura do conteudo ate 90vh (como em Meu perfil e Alterar senha).
  */
 @media (min-width: 47.5rem) {
   .root[data-variant="wide"] .scrim {
@@ -210,27 +210,26 @@
 
   .sheet,
   .wide {
-    width: calc(100% - 2 * var(--suoac-space-6));
-    padding-bottom: 0;
-    border-radius: var(--suoac-radius-sheet);
-  }
-
-  .sheet {
     top: 50%;
     bottom: auto;
-    max-width: 540px;
-    max-height: 84vh;
+    width: calc(100% - 2 * var(--suoac-space-6));
+    height: auto;
+    padding-bottom: 0;
+    border-radius: var(--suoac-radius-sheet);
+    background: var(--suoac-color-surface);
     transform: translate(-50%, -50%);
     animation-name: var(--suoac-animation-modal-centered-in);
   }
 
+  .sheet {
+    max-width: 540px;
+    max-height: 84vh;
+  }
+
   .wide {
-    top: 5vh;
-    bottom: 5vh;
-    height: auto;
     max-width: 620px;
+    max-height: 90vh;
     box-shadow: var(--suoac-shadow-modal-wide);
-    animation-name: var(--suoac-animation-modal-wide-in);
   }
 
   .handle {

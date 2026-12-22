@@ -4,6 +4,10 @@ export const queryKeys = {
     // O contexto e da sessao de quem pede; o id na chave impede que outra conta, no mesmo navegador, leia o da anterior.
     passwordChangeContext: (userId: string) => ["suoac", "auth", "password-change-context", userId] as const,
   },
+  users: {
+    // O perfil e da sessao atual; o id na chave evita reaproveitar dados de outra conta no mesmo navegador.
+    me: (userId: string) => ["suoac", "users", "me", userId] as const,
+  },
   circuits: {
     summary: (circuitId: string) => ["suoac", "circuits", "summary", circuitId] as const,
     all: ["suoac", "circuits"] as const,
@@ -18,6 +22,10 @@ export const queryKeys = {
     eventStatus: (eventId: string, congregationId: string) =>
       ["suoac", "congregations", "event-status", eventId, congregationId] as const,
     eventStatuses: (eventId: string) => ["suoac", "congregations", "event-statuses", eventId] as const,
+  },
+  congregationTeam: {
+    all: ["suoac", "congregation-team"] as const,
+    detail: (congregationId: string) => ["suoac", "congregation-team", "detail", congregationId] as const,
   },
   events: {
     all: ["suoac", "events"] as const,
@@ -50,6 +58,12 @@ export const queryKeys = {
   payments: {
     all: ["suoac", "payments"] as const,
     list: (eventPassengerId: string) => ["suoac", "payments", "list", eventPassengerId] as const,
+  },
+  refunds: {
+    all: ["suoac", "refunds"] as const,
+    summary: (eventId: string) => ["suoac", "refunds", "summary", eventId] as const,
+    list: (eventId: string, congregationId?: string) =>
+      ["suoac", "refunds", "list", eventId, congregationId ?? "all"] as const,
   },
   dashboard: {
     all: ["suoac", "dashboard"] as const,

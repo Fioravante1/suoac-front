@@ -1,0 +1,20 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "incremental": false,
+    "outDir": "../build/ts",
+    "rootDir": "../src",
+    "plugins": []
+  },
+  "include": [
+    "./css-modules.d.ts",
+    "../src/shared/ui/**/*.ts",
+    "../src/shared/ui/**/*.tsx",
+    "../src/shared/theme/theme-context/*.ts",
+    "../src/shared/theme/theme-context/*.tsx"
+  ],
+  "exclude": ["../src/**/*.test.ts", "../src/**/*.test.tsx", "../src/**/*-testing/**"]
+}

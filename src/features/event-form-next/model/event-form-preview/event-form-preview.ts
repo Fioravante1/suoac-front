@@ -1,6 +1,7 @@
 import { EVENT_DAY_STATUSES } from "@/entities/event";
 import { formatCurrency, formatWeekdayShort } from "@/shared/lib";
 
+import { formatAudienceLabel } from "../event-congregations";
 import { eventFormSchema, type EventFormValues } from "../event-form-schema";
 
 export interface PreviewDayTile {
@@ -20,6 +21,8 @@ export const PREVIEW_CHECK_IDS = {
 export interface PreviewCheck {
   id: (typeof PREVIEW_CHECK_IDS)[keyof typeof PREVIEW_CHECK_IDS];
   label: string;
+  /** Linha de apoio sob o rótulo (ex.: "22 de 24" ou "Todas, inclusive as criadas depois"). */
+  detail?: string;
   isDone: boolean;
   /** Item que depende de uma API que ainda não existe: aparece como "Em breve" e não conta. */
   isComingSoon: boolean;
@@ -30,6 +33,8 @@ export interface EventFormPreview {
   venue: string;
   dayTiles: PreviewDayTile[];
   dayCount: number;
+  /** Linha de visibilidade para as congregações no painel navy (SUC-98). */
+  audienceLabel: string;
   /** Valor por pessoa: o valor por dia vezes os dias ativos; `null` com o valor ainda inválido. */
   pricePerPerson: string | null;
   checks: PreviewCheck[];
@@ -43,13 +48,23 @@ function isValid(schema: { safeParse: (value: unknown) => { success: boolean } }
   return schema.safeParse(value).success;
 }
 
+function buildCongregationsDetail(
+  allCongregations: boolean,
+  selectedCount: number,
+  totalCongregations: number,
+): string {
+  if (allCongregations) return "Todas, inclusive as criadas depois";
+  if (selectedCount === 0) return "Marque pelo menos uma";
+  if (totalCongregations > 0) return `${selectedCount} de ${totalCongregations}`;
+
+  return selectedCount === 1 ? "1 marcada" : `${selectedCount} marcadas`;
+}
+
 /**
  * A prévia do painel navy: como as congregações vão ver o evento e o que falta para publicar.
- * Ônibus por dia e congregações dependem de APIs que ainda não existem (SUC-98, SUC-102, SUC-11,
- * SUC-13): aparecem como "Em breve" e ficam fora da contagem, que cobre o que o formulário
- * consegue conferir.
+ * Ônibus por dia ainda depende da Fatia 7 (SUC-11) e aparece como "Em breve", fora da contagem.
  */
-export function buildEventFormPreview(values: EventFormValues): EventFormPreview {
+export function buildEventFormPreview(values: EventFormValues, totalCongregations = 0): EventFormPreview {
   const activeDays = values.days.filter(
     (day) => day.status === EVENT_DAY_STATUSES.ACTIVE && isValid(shape.days.element.shape.date, day.date),
   );
@@ -62,6 +77,8 @@ export function buildEventFormPreview(values: EventFormValues): EventFormPreview
     }));
   const hasValidPrice = isValid(shape.ticketPrice, values.ticketPrice);
   const pricePerDay = Number(values.ticketPrice.trim().replace(",", "."));
+  const selectedCount = values.congregationIds.length;
+  const congregationsOk = values.allCongregations || selectedCount > 0;
   const checks: PreviewCheck[] = [
     {
       id: PREVIEW_CHECK_IDS.IDENTITY,
@@ -85,7 +102,13 @@ export function buildEventFormPreview(values: EventFormValues): EventFormPreview
       isComingSoon: false,
     },
     { id: PREVIEW_CHECK_IDS.BUSES, label: "Ônibus por dia", isDone: false, isComingSoon: true },
-    { id: PREVIEW_CHECK_IDS.CONGREGATIONS, label: "Congregações participantes", isDone: false, isComingSoon: true },
+    {
+      id: PREVIEW_CHECK_IDS.CONGREGATIONS,
+      label: "Congregações participantes",
+      detail: buildCongregationsDetail(values.allCongregations, selectedCount, totalCongregations),
+      isDone: congregationsOk,
+      isComingSoon: false,
+    },
   ];
   const countable = checks.filter((check) => !check.isComingSoon);
 
@@ -94,6 +117,7 @@ export function buildEventFormPreview(values: EventFormValues): EventFormPreview
     venue: values.venue.trim(),
     dayTiles,
     dayCount: activeDays.length,
+    audienceLabel: formatAudienceLabel(values.allCongregations, selectedCount, totalCongregations),
     pricePerPerson: hasValidPrice ? formatCurrency(pricePerDay * activeDays.length) : null,
     checks,
     readyCount: countable.filter((check) => check.isDone).length,

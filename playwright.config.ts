@@ -29,7 +29,18 @@ const isVisualRun = process.env.PLAYWRIGHT_VISUAL === "1";
 const visualProject: Project = {
   name: "visual",
   testMatch: "**/*.visual.spec.ts",
-  use: { ...devices["Desktop Chrome"] },
+  use: {
+    ...devices["Desktop Chrome"],
+    /*
+     * `animations: "disabled"` em `toHaveScreenshot` so atua no momento da captura:
+     * animacoes infinitas (`status-pulse` da pilula de status) e de entrada (`suoac-grow`
+     * da linha do tempo) ficam rodando ate la e o cancelamento produz repinte parcial
+     * intermitente (1-2 niveis de anti-aliasing na borda da pilula e na barra). Com
+     * `prefers-reduced-motion: reduce`, o CSS ja desliga o pulso e derruba as duracoes
+     * para 1ms desde a primeira pintura.
+     */
+    reducedMotion: "reduce",
+  },
   /*
    * So aqui, e nao na config global: o que vale para a baseline nao pode
    * vazar para um `toHaveScreenshot` de spec funcional, que rodaria fora

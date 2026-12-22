@@ -36,6 +36,8 @@ export function buildContentSecurityPolicy(nonce: string, isDev: boolean): strin
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' blob: data:",
     "font-src 'self'",
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

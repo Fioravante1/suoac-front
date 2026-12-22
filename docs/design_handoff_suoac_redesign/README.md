@@ -183,8 +183,11 @@ Fundo da página fora do app: `#e4e9e7`. Links: `#1f6e5a`, hover `#174e40`.
 - `SUOAC Mobile.dc.html` — vitrine com as 19 telas em celular (390×844), agrupadas por fluxo.
 - `SUOAC Tablet.dc.html` — vitrine em tablet: 9 telas em retrato (820×1180) e 3 em paisagem (1180×820).
 - `support.js` — runtime necessário apenas para abrir os protótipos no navegador.
+- `congregacoes-do-evento/` — escolha das congregações que participam do evento, em desktop, celular e tablet (seção 13). Pasta própria, com cópia do `support.js` e do design system, porque veio do canvas novo.
+- `meu-perfil/` — tela Meu perfil e como se chega a ela, em desktop, celular e tablet (seção 14). Pasta própria pelo mesmo motivo.
+- `pagamentos-da-congregacao/` — aba Pagamentos dos papéis da congregação (seção 15) e remoção de um pagamento na ficha do passageiro (seção 16), em desktop, celular e tablet. Pasta própria pelo mesmo motivo.
 - `assets/` — logos.
-- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito).
+- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13) as 26 a 37, de Meu perfil (seção 14), as 38 a 55, dos Pagamentos da congregação (seção 15), e as 56 a 67, da remoção de pagamento (seção 16), em tamanho real e nos dois temas.
 
 
 ### 10. Dashboard em celular e tablet
@@ -205,7 +208,7 @@ Fundo da página fora do app: `#e4e9e7`. Links: `#1f6e5a`, hover `#174e40`.
 ### 11. Lacunas: estados e papéis (`SUOAC Lacunas.dc.html`)
 Arquivo único e responsivo (celular < 760, tablet 760–1279, desktop ≥ 1280; estado `vw`, objeto `L`). Vitrine com as 10 telas nos 3 tamanhos: `SUOAC Lacunas Vitrine.dc.html`. Hashes entre parênteses.
 - **Circuito sem evento** (`#sem-evento`): card navy com "Nenhum evento em andamento", **Criar evento** e **Duplicar o último**; lista de eventos anteriores com "Duplicar" (copia datas, valor, ônibus e congregações); resumo do circuito (congregações, coordenadores ativos, convites pendentes). Topo mostra "Nenhum evento ativo" com ponto cinza.
-- **Criar / editar evento** (`#criar-evento`, `#editar-evento`): tipo (Assembleia de circuito / Congresso regional / Outro), nome, local; dias de viagem (cada dia com saída/retorno e nº de ônibus; adicionar/remover); valor por dia, prazo de inscrição e de pagamento; stepper de ônibus por dia e lugares por ônibus (padrão 46); toggles "Todas as congregações" e "Avisar coordenadores ao publicar". Coluna lateral (sticky no desktop, abaixo no tablet/celular) com **prévia** de como as congregações veem o evento + checklist "Pronto para publicar". Ações: Salvar rascunho / **Publicar e abrir inscrições** (no celular em barra fixa inferior). Editar adiciona **zona de risco** "Cancelar evento".
+- **Criar / editar evento** (`#criar-evento`, `#editar-evento`): tipo (Assembleia de circuito / Congresso regional / Outro), nome, local; dias de viagem (cada dia com saída/retorno e nº de ônibus; adicionar/remover); valor por dia, prazo de inscrição e de pagamento; stepper de ônibus por dia e lugares por ônibus (padrão 46); toggles "Todas as congregações" e "Avisar coordenadores ao publicar" (desligar "Todas as congregações" abre a escolha das congregações, seção 13). Coluna lateral (sticky no desktop, abaixo no tablet/celular) com **prévia** de como as congregações veem o evento + checklist "Pronto para publicar". Ações: Salvar rascunho / **Publicar e abrir inscrições** (no celular em barra fixa inferior). Editar adiciona **zona de risco** "Cancelar evento".
 - **Evento em rascunho** (`#rascunho`): pílula "Rascunho" no topo; card tracejado com progresso (3 de 5) e itens pendentes com ação (ex.: Ônibus → Adicionar); "Editar evento" / "Publicar"; nota: é possível publicar sem ônibus. Card "Ao publicar" explica o que acontece.
 - **Evento cancelado** (`#cancelado`): faixa `--crit-s` com data, autor e efeitos (inscrições e pagamentos bloqueados, congregações avisadas) + "Duplicar como novo"; KPIs (afetados, a devolver, já devolvido, congregações quitadas); **devoluções por congregação** com barra e status Devolvido / Em andamento / Pendente; exportar lista.
 - **Papéis da congregação**:
@@ -218,7 +221,7 @@ Arquivo único e responsivo (celular < 760, tablet 760–1279, desktop ≥ 1280;
   - **Seletor de evento**: inclui eventos em *Rascunho* e *Cancelado*. Rascunho → pílula "Rascunho · só você vê", faixa sem timeline/abas, ações "Editar evento" / "Publicar e abrir inscrições" e painel com checklist (3 de 5) + "Ao publicar". Cancelado → pílula vermelha, ação "Duplicar como novo", faixa `--crit-s`, KPIs e devoluções por congregação.
   - **Criar novo evento / Editar evento atual** (no mesmo menu): modal central 1040px (padrão do "Novo passageiro"): formulário à esquerda (tipo, nome, local, dias, valor e prazos, ônibus por dia, lugares, toggles) e painel navy à direita com prévia + checklist. Editar tem zona de risco "Cancelar evento". Salvar rascunho → evento vira rascunho; Publicar → evento aberto.
   - **Circuito sem evento**: faixa só com o topo ("Nenhum evento ativo"), sem abas; card navy com Criar evento / Duplicar o último + eventos anteriores.
-  - **Papéis da congregação**: topo mostra "Jardim Paulista · Cód. 31245", avatar e menu com o usuário do papel (Ana Souza / Paulo Lima) e o privilégio correto. Abas: Visão geral · Passageiros (filtrado na congregação) · Equipe (só coordenador). Botão da faixa vira **Finalizar lista** (assistente: bloqueado com aviso). Visão geral com KPIs, passageiros, prazos e equipe; Equipe com promover/remover assistente e tabela de permissões.
+  - **Papéis da congregação**: topo mostra "Jardim Paulista · Cód. 31245", avatar e menu com o usuário do papel (Ana Souza / Paulo Lima) e o privilégio correto. Abas: Visão geral · Passageiros (filtrado na congregação) · Pagamentos (seção 15) · Equipe (só coordenador). Botão da faixa vira **Finalizar lista** (assistente: bloqueado com aviso). Visão geral com KPIs, passageiros, prazos e equipe; Equipe com promover/remover assistente e tabela de permissões.
   - **Protótipo**: menu do avatar → "Ver o protótipo como" (Circuito · Coord. na congregação · Assistente · Circuito sem evento). Hashes: `#rascunho #cancelado #sem-evento #criar-evento #editar-evento #congregacao #assistente #equipe #equipe-vazia`. Estado: `role` (circ/coord/assist), `noEvent`, `evIdx` (1 rascunho, 3 cancelado), `evForm` (create/edit), `ef`, `finalized`, `hasAssist`.
   - Ônibus · detalhe e edição segue apenas em `SUOAC Lacunas.dc.html` (`#onibus-detalhe`).
 - `SUOAC Lacunas.dc.html` continua como referência de tablet e celular dessas telas; na vitrine, as molduras de desktop já abrem o painel real.
@@ -273,3 +276,148 @@ Entrada: menu do avatar → **Alterar senha** (`SUOAC Dashboard v3.dc.html`, tod
 - Digite qualquer senha atual que contenha **"errada"** para simular senha incorreta; 5 erros levam ao bloqueio.
 - Hashes — `SUOAC Dashboard v3.dc.html`: `#alterar-senha #alterar-senha-preenchida #alterar-senha-erro #alterar-senha-bloqueada #alterar-senha-email #senha-alterada`; `SUOAC Dashboard Mobile.dc.html`: `#alterar-senha #alterar-senha-preenchida #alterar-senha-email #senha-alterada`.
 - Ainda sem captura em `screenshots/` e fora das vitrines `SUOAC Mobile.dc.html` / `SUOAC Tablet.dc.html`.
+
+### 13. Escolha das congregações do evento (SUC-98)
+Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-98 · Congregações do evento", desenhado com o design system SUOAC (componentes reais de `src/shared/ui`: Checkbox, TextFieldNext, Button e EmptyState). Completa o formulário de criar e editar evento do `SUOAC Dashboard v3.dc.html` e do `SUOAC Lacunas.dc.html`, que terminava no interruptor "Todas as congregações participam". Arquivos em `congregacoes-do-evento/`:
+- `Main.dc.html` — desktop (≥ 1280px): modal "Novo evento" (1040px) com a lista dentro do formulário. Captura 18.
+- `Desktop-Editar.dc.html` — desktop, evento publicado sendo editado, tema escuro. Captura 19.
+- `Celular.dc.html` — celular (< 760px): o formulário. Captura 20.
+- `Celular-Seletor.dc.html`, `Celular-Busca-Vazia.dc.html`, `Celular-Nenhuma.dc.html` e `Celular-Editar.dc.html` — a sheet de escolha aberta: padrão, busca sem resultado, nenhuma marcada e evento publicado no tema escuro. Capturas 21 a 24.
+- `Tablet.dc.html` — tablet (760–1279px): a escolha num modal central sobre o formulário. Captura 25.
+
+`Main`, `Celular` e `Tablet` aceitam os ajustes `modo` (`criar` ou `editar`) e `tema` (`claro` ou `escuro`); os outros arquivos só importam um deles com os ajustes fixos. Tudo é interativo: buscar, marcar, desmarcar e confirmar.
+
+**Regras** (fechadas no SUC-98 e implementadas na API pelo SUC-102)
+- Interruptor ligado, o padrão: participam todas as congregações ativas do circuito, inclusive as criadas depois (`allCongregations: true`).
+- Desligado: participam só as marcadas (`allCongregations: false` e `congregationIds`). Ao desligar, todas começam marcadas, porque é mais rápido tirar as poucas que não vão.
+- Pelo menos uma marcada. Sem nenhuma, aparece "Marque pelo menos uma congregação" abaixo da lista, e o checklist da prévia desmarca "Congregações participantes" (na API, `422 CONGREGATIONS_REQUIRED`).
+- Quem fica de fora não vê o evento, não recebe o aviso de publicação e não entra nas listas nem no painel. Um aviso informativo no formulário diz isso. "Avisar coordenadores ao publicar" avisa só as congregações que participam.
+- Evento publicado: congregação com passageiros inscritos não pode sair (na API, `422 CONGREGATION_HAS_ENROLLMENTS`). Ela aparece marcada e travada, com o selo de cadeado e o número de inscritos ("38 inscritos"), e um aviso âmbar acima da lista explica que é preciso cancelar antes as inscrições. Sem inscritos, marcar e desmarcar é livre em rascunho e com inscrições abertas.
+
+**Desktop**
+- A lista abre dentro do cartão "Ônibus e congregações", logo abaixo do interruptor: campo "Buscar congregação" (nome, código ou cidade, sem diferença de acento), contagem ("22 de 24 participam", "As 24 marcadas", "Nenhuma marcada"), botões "Marcar todas" e "Desmarcar todas" (com busca ativa, "Marcar as N encontradas"; desmarcar nunca solta as travadas) e a lista com rolagem própria (290px, linhas de 48px com a caixa e o nome à esquerda e "Cód. 31245 · Campinas" à direita).
+- Busca sem resultado: estado vazio com "Nenhuma congregação encontrada" e "Limpar busca".
+- Prévia navy: linha "Visível para 22 de 24 congregações" ("Visível para todas as 24 congregações" com o interruptor ligado). O checklist "Pronto para publicar" mostra "22 de 24" sob "Congregações participantes".
+
+**Celular**
+- Com o interruptor desligado, aparece no cartão a linha "Congregações participantes · 22 de 24 participam · Escolher ›", que abre uma sheet de 776px (alça, título, subtítulo com o evento, fechar).
+- Na sheet: busca, contagem, um só botão que alterna entre "Marcar todas" e "Desmarcar todas", lista com linhas de 56px (nome e, abaixo, código e cidade) e rodapé fixo "Cancelar" / "Confirmar N". A escolha só vale ao confirmar; "Cancelar" e o fechar descartam.
+- Com nenhuma marcada, "Confirmar" não fecha a sheet e o erro aparece abaixo da lista.
+
+**Tablet**
+- A mesma escolha num modal central de 540 × 780px, sobre o formulário escurecido: ícone de 44px no cabeçalho, linhas de 52px com código e cidade à direita, rodapé "Cancelar" / "Confirmar N" alinhado à direita.
+
+**Para abrir fora do canvas**
+- Os arquivos são cópia exata do canvas, com uma diferença: carregam o React 18.3.1 antes de `ds/suoac/components/bundle.js`, porque o pacote do design system lê `window.React` ao carregar. No canvas, o editor já entrega o React pronto.
+- Os arquivos que importam outro (`dc-import`) só abrem por um servidor local, por exemplo `python3 -m http.server` dentro da pasta.
+
+### 14. Meu perfil (SUC-96)
+Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-96 · Meu perfil", com componentes reais do design system (TextFieldNext, PhoneFieldNext, Button, Skeleton e Spinner). É o destino do item **Meu perfil** do menu do avatar, que o `SUOAC Dashboard v3.dc.html` mostra sem tela. Arquivos em `meu-perfil/`:
+- `Perfil-Desktop.dc.html`, `Perfil-Celular.dc.html` e `Perfil-Tablet.dc.html` — as bases, uma por largura. Aceitam os ajustes `tela` (`perfil` ou `entrada`), `estado` (`padrao`, `campo-invalido`, `erro-ao-salvar`, `salvando`, `carregando` ou `salvo`), `papel` (`circuito` ou `congregacao`) e `tema` (`claro` ou `escuro`).
+- Os outros arquivos só importam uma base com os ajustes fixos. Desktop: `-Menu`, `-Erro-Salvar` (escuro) e `-Salvo`. Celular: `-Mais`, `-Invalido`, `-Salvando`, `-Carregando` e `-Congregacao` (escuro). Tablet: `-Mais` (escuro).
+- Capturas 26 a 29 (desktop), 30 a 35 (celular) e 36 e 37 (tablet).
+
+**Como se chega**
+- Desktop: menu do avatar → **Meu perfil**, sem o "Em breve".
+- Celular e tablet: tela **Mais**, primeira linha do grupo **Conta** ("Meu perfil", com o apoio "Nome e celular"). O card da conta continua informativo, porque pode conter o botão "Tentar de novo".
+- Vale para os quatro papéis.
+
+**Conteúdo**
+- Identidade: iniciais, nome salvo e privilégio por extenso.
+- Editáveis: **Nome** (obrigatório) e **Celular** (opcional, com máscara), este com o apoio "Só você e os responsáveis pelo arranjo no circuito veem este número."
+- Só leitura, num bloco `--suoac-color-surface-muted`: **E-mail de login** ("É com ele que você entra no SUOAC. Não muda por aqui.") e **Circuito** (nome e número de congregações) ou, nos papéis da congregação, **Congregação** (nome e código, com o circuito abaixo).
+- Alterar senha continua no próprio item (seção 12).
+
+**Formato**
+- Desktop: modal central de 560px. Tablet: modal central de 620px, com a altura do conteúdo; o `ModalNext` `wide` de hoje ocupa de 5vh a 5vh e precisa de um ajuste. Celular: tela cheia, com rodapé fixo.
+- Rodapé: **Cancelar** e **Salvar alterações** ("Salvar" no celular, onde os dois dividem a largura).
+
+**Comportamento**
+- Salvar fica desabilitado enquanto nada muda.
+- Erros no campo, durante a digitação: "Informe seu nome." e "Informe o DDD e o número completo, com 8 ou 9 dígitos." Celular em branco é aceito e apaga o número. Clicar em salvar com erro leva o foco ao primeiro campo inválido.
+- Salvando: campos e botões desabilitados, spinner e "Salvando…".
+- Sucesso: o modal fecha e aparece o toast "Perfil atualizado."; o nome e as iniciais mudam também no menu do avatar e na tela Mais.
+- Falha: o modal continua aberto, com o que foi digitado e a faixa "Não foi possível salvar. Verifique sua conexão e tente novamente. O que você digitou continua aqui."
+- Cancelar, fechar, Esc e clique fora descartam as mudanças.
+
+**API:** `GET` e `PATCH /users/me` já existem, e o `PATCH` aceita só `phone`. O nome editável pede acrescentar `name` a ele.
+
+**No protótipo**
+- A barra de navegação inferior foi omitida, e o conteúdo do painel atrás do modal é só ilustrativo.
+- No tema escuro, o texto do botão principal aparece claro porque a cópia do design system é anterior à correção do SUC-98. Vale o código: texto em `--suoac-color-on-primary`.
+- Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.
+
+### 15. Pagamentos da congregação (SUC-97)
+Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-97 · Pagamentos da congregação". É o conteúdo da aba **Pagamentos** dos papéis da congregação, que a seção 11 cita sem tela. Parte do Financeiro do redesign: o do `SUOAC Dashboard v3.dc.html` no desktop e o do `SUOAC Dashboard Mobile.dc.html` no celular e no tablet, com o cabeçalho e a navegação do `SUOAC Lacunas.dc.html`. Arquivos em `pagamentos-da-congregacao/`:
+- `Pagamentos-Desktop.dc.html`, `Pagamentos-Celular.dc.html` e `Pagamentos-Tablet.dc.html` — as bases, uma por largura. Aceitam os ajustes `tela` (`painel`, `buscar`, `pagar`, `valor-maior` ou `ultimos`), `estado` (`padrao`, `finalizada`, `prazo-encerrado`, `tudo-pago`, `carregando`, `erro` ou `vazio`), `papel` (`coordenador` ou `assistente`) e `tema` (`claro` ou `escuro`). `ultimos` só muda o celular e o tablet: no desktop, os últimos pagamentos estão sempre à vista.
+- Os outros arquivos só importam uma base com os ajustes fixos. Desktop: `-Escuro`, `-Buscar`, `-Registrar` (escuro), `-Finalizada` (assistente) e `-Tudo-Pago`. Celular: `-Ultimos` (escuro), `-Buscar`, `-Registrar`, `-Valor-Maior` (escuro), `-Finalizada`, `-Prazo` (assistente), `-Vazio`, `-Carregando` e `-Erro`. Tablet: `-Registrar` (escuro).
+- Capturas 38 a 43 (desktop), 44 a 53 (celular) e 54 e 55 (tablet).
+
+**Quem usa:** o Coordenador e o Assistente do arranjo de ônibus na congregação, sempre só com os dados da própria congregação. Os dois registram pagamentos; só o Coordenador do arranjo de ônibus na congregação reabre a lista.
+
+**Desktop**
+- Abas: Visão geral · Passageiros · **Pagamentos** (com o número de passageiros que devem) · Equipe (só o Coordenador do arranjo de ônibus na congregação).
+- Título com o valor por dia e o prazo; ações **Relatório** e **Registrar pagamento**.
+- **Arrecadado até hoje**: valor, meta e percentual; curva acumulada com a linha da meta, a projeção tracejada, os marcos "Fim das inscrições" e "Prazo" e o detalhe do dia ao passar o mouse.
+- **Em aberto**: total, quantos devem e a divisão entre sem nenhum pagamento e com pagamento parcial.
+- **Ritmo de pagamento**: necessário por dia para quitar × média dos últimos 7 dias, com a mensagem de previsão.
+- **Quem está devendo**, no lugar de "Por congregação": passageiro e dias, quanto pagou, barra, total e em aberto. Ordena por **Maior valor** (padrão) ou **Nome (A–Z)**. Clicar na linha abre o pagamento daquele passageiro.
+- **Últimos pagamentos**: nome, forma, valor e hora.
+
+**Celular e tablet**
+- Card navy com arrecadado, barra pago/parcial/pendente, contagens, **Relatório** e **Registrar**; aviso de ritmo; segmentado **Quem deve** / **Últimos pagamentos**. Sem a curva.
+- Tablet em duas colunas: resumo à esquerda, lista à direita.
+- Navegação inferior: Início · Passageiros · + · **Pagamentos** · Equipe (no Assistente, Mais).
+
+**Registrar pagamento** (modal de 540px no desktop e no tablet, sheet no celular)
+1. Buscar o passageiro. Sem busca, aparecem os maiores valores em aberto. Quem abre pela linha do passageiro pula esta etapa.
+2. Valor recebido, já preenchido com o que falta, com os atalhos Tudo, 1 dia e Metade; e a forma de pagamento: **Pix**, **Dinheiro** ou **Transferência**. "Trocar" volta para a busca.
+- Mensagens sob o valor: "Quita a inscrição", "Ficará faltando R$ X", "Maior que o valor em aberto (R$ X)" e "Informe o valor". Nas duas últimas, Confirmar fica desabilitado.
+- Ao confirmar, o modal fecha, os números são atualizados e aparece o toast "R$ X recebido de Nome".
+- As três formas valem em todas as larguras. O **Cartão** do `SUOAC Dashboard Mobile.dc.html` não vale aqui.
+
+**Estados**
+- Lista finalizada ou prazo encerrado: faixa com o motivo e tela só de consulta. Registrar some, Cadastrar passageiro fica desabilitado e Relatório continua.
+- Tudo pago, sem passageiros, carregando e erro (com "Tentar novamente").
+
+**Pendências de backend**
+- Guardar a forma de pagamento.
+- Devolver a arrecadação por dia, para a curva, o ritmo e a projeção.
+- Devolver a hora do registro do pagamento.
+- Listar pendentes e parciais numa só consulta: o filtro `paymentStatus` aceita uma situação por vez.
+- Aceitar pagamento até o prazo de pagamento: hoje a API recusa assim que as inscrições encerram.
+
+**Remover um pagamento** não faz parte desta tela: fica na ficha do passageiro, na aba Passageiros (seção 16).
+
+**No protótipo**
+- Os nomes, os valores e a curva são ilustrativos.
+- Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.
+
+### 16. Remover pagamento na ficha do passageiro (SUC-97)
+Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-97 · Remover pagamento". Parte da aba Passageiros do redesign: a do `SUOAC Dashboard v3.dc.html` no desktop e a do `SUOAC Dashboard Mobile.dc.html` no celular e no tablet. Arquivos em `pagamentos-da-congregacao/`:
+- `Remover-Pagamento-Desktop.dc.html`, `Remover-Pagamento-Celular.dc.html` e `Remover-Pagamento-Tablet.dc.html` — as bases, uma por largura. Aceitam os ajustes `tela` (`ficha`, `lista`, `remover`, `removendo`, `erro` ou `removido`), `estado` (`padrao`, `finalizada` ou `prazo-encerrado`), `papel` (`coordenador` ou `assistente`) e `tema` (`claro` ou `escuro`).
+- Os outros arquivos só importam uma base com os ajustes fixos. Desktop: `-Confirmar`, `-Removido` (escuro) e `-Finalizada` (assistente). Celular: `-Confirmar`, `-Removendo` (escuro), `-Erro`, `-Removido` e `-Finalizada` (escuro). Tablet: `-Confirmar` (escuro).
+- Capturas 56 a 59 (desktop), 60 a 65 (celular) e 66 e 67 (tablet).
+
+**Ficha do passageiro**
+- Desktop: a linha que se abre no v3, com Viagens, Pagamento e Ações. Celular: sheet. Tablet: painel ao lado da lista.
+- O cartão de pagamento lista cada pagamento ("Pago em 04/10 · Pix", valor) com uma **lixeira**, e o que falta ("Em aberto até 19/10"). No celular e no tablet, esse histórico é acréscimo: o protótipo Mobile só mostrava o total.
+- Nos papéis da congregação saem a coluna e o filtro de congregação, que o v3 ainda mostra: todos os passageiros são da mesma.
+
+**Confirmação** (modal de 480px no desktop e no tablet, sheet no celular, no padrão do "Excluir ônibus?" do v3)
+- Título "Remover pagamento de R$ X?", com o aviso de que o valor volta a ficar em aberto.
+- Resumo: data e forma, situação antes e depois ("Pago → Parcial" ou "→ Pendente") e valor em aberto antes e depois.
+- Ações: **Cancelar** e **Remover pagamento**, em `--suoac-color-critical`.
+
+**Comportamento**
+- Removendo: botões desabilitados e "Removendo…".
+- Sucesso: volta para a ficha aberta, com os valores novos, e aparece o toast "Pagamento de R$ X removido". Se o passageiro volta a dever, "Registrar pagamento" reaparece.
+- Falha: a confirmação continua aberta, com "Não foi possível remover. Verifique sua conexão e tente novamente."
+- Lista finalizada ou prazo encerrado: a lixeira some, o cartão explica o motivo e as ações da ficha ficam desabilitadas.
+- O Coordenador e o Assistente do arranjo de ônibus na congregação podem remover, como a API já permite. A tabela de permissões da seção 11 não cita essa ação.
+
+**API:** `DELETE /payments/:id` já existe. A forma de pagamento no histórico depende da pendência da seção 15.
+
+**No protótipo**
+- Editar dados, Trocar poltrona, Remover inscrição, Registrar pagamento, Importar e Exportar só mostram um aviso.
+- Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.

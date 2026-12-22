@@ -63,7 +63,11 @@ export function EventFormContent({ event, onClose, onSaved, returnFocusRef }: Ev
   const { register } = form;
   const isEdit = access.mode === "edit";
   const isBusy = isSubmitting || isRiskPending;
-  const preview = buildEventFormPreview(values);
+  const preview = buildEventFormPreview(
+    { ...values, congregationIds: controller.activeSelectedCongregationIds },
+    controller.congregations.length,
+  );
+  const pickerSubtitle = values.title.trim() || currentEvent?.title || undefined;
   const daysError = errors.root?.days?.message ?? errors.days?.root?.message ?? errors.days?.message;
   const title = isEdit ? "Editar evento" : "Novo evento";
   const subtitle = currentEvent
@@ -253,7 +257,22 @@ export function EventFormContent({ event, onClose, onSaved, returnFocusRef }: Ev
             </div>
           </fieldset>
 
-          <EventOptionsField />
+          <EventOptionsField
+            allCongregations={values.allCongregations}
+            congregations={controller.congregations}
+            selectedCongregationIds={controller.activeSelectedCongregationIds}
+            enrolledByCongregation={controller.enrolledByCongregation}
+            eventTitle={pickerSubtitle}
+            isCongregationsLoading={controller.isCongregationsLoading}
+            isCongregationsError={controller.isCongregationsError}
+            onRetryCongregations={controller.retryCongregations}
+            onToggleAllCongregations={controller.toggleAllCongregations}
+            onChangeCongregationIds={controller.setCongregationIds}
+            isCongregationsLocked={lockOf(EVENT_UPDATE_FIELDS.CONGREGATION_IDS) !== null}
+            congregationsLockHint={hintOf(EVENT_UPDATE_FIELDS.CONGREGATION_IDS)}
+            isBusy={isBusy}
+            congregationsError={errors.congregationIds?.message}
+          />
 
           {riskKind && (
             <EventRiskZone

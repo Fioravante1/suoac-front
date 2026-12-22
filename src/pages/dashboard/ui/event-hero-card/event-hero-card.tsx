@@ -2,6 +2,7 @@ import { ArrowRight, Calendar, Clock, MapPin } from "lucide-react";
 import Link from "next/link";
 
 import {
+  EVENT_STATUSES,
   EVENT_STATUS_BADGE_VARIANTS,
   EVENT_STATUS_LABELS,
   EVENT_TYPE_LABELS,
@@ -12,6 +13,7 @@ import { Badge } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
 import { routes } from "@/shared/config";
 import {
+  DEADLINE_URGENCIES,
   formatDateRange,
   formatDaysRemaining,
   getDeadlineUrgency,
@@ -30,7 +32,9 @@ interface EventHeroCardProps {
 export function EventHeroCard({ event }: EventHeroCardProps) {
   const registrationDays = daysUntilEventDeadline(event.registrationDeadline);
   const paymentDays = daysUntilEventDeadline(event.paymentDeadline);
-  const registrationUrgency = getDeadlineUrgency(registrationDays);
+  // Fora de OPEN as inscrições já não correm: o prazo não tem urgência e o cartão diz isso.
+  const isRegistrationOpen = event.status === EVENT_STATUSES.OPEN;
+  const registrationUrgency = isRegistrationOpen ? getDeadlineUrgency(registrationDays) : DEADLINE_URGENCIES.safe;
   const paymentUrgency = getDeadlineUrgency(paymentDays);
 
   const dateRange = formatDateRange(event.days.map((day) => day.date));
@@ -70,7 +74,7 @@ export function EventHeroCard({ event }: EventHeroCardProps) {
           <div className={styles.deadlineContent}>
             <span className={styles.deadlineLabel}>Inscricao</span>
             <span className={styles.deadlineValue} style={{ color: DEADLINE_URGENCY_COLORS[registrationUrgency] }}>
-              {formatDaysRemaining(registrationDays)}
+              {isRegistrationOpen ? formatDaysRemaining(registrationDays) : "Encerradas"}
             </span>
           </div>
         </div>

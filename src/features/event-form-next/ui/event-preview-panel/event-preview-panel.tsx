@@ -1,6 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Users } from "lucide-react";
 
 import { VisuallyHidden } from "@/shared/ui/visually-hidden";
 
@@ -15,7 +15,7 @@ type EventPreviewPanelProps = Readonly<{ preview: EventFormPreview }>;
 /**
  * O painel navy do formulário: a prévia de como as congregações vão ver o evento e o checklist
  * "Pronto para publicar". No desktop é a coluna da direita; no celular e no tablet, a seção
- * abaixo do formulário. O que depende de ônibus e congregações fica como "Em breve", sem valor.
+ * abaixo do formulário. Apenas o que depende de ônibus permanece como "Em breve", sem valor.
  */
 export function EventPreviewPanel({ preview }: EventPreviewPanelProps) {
   const hasTitle = preview.title.length > 0;
@@ -41,6 +41,13 @@ export function EventPreviewPanel({ preview }: EventPreviewPanelProps) {
           ))}
         </ul>
       )}
+
+      <div className={styles.audience}>
+        <span className={styles.audienceIcon} aria-hidden="true">
+          <Users size={16} strokeWidth={1.8} />
+        </span>
+        <span>{preview.audienceLabel}</span>
+      </div>
 
       <dl className={styles.summary}>
         <div>
@@ -76,7 +83,10 @@ export function EventPreviewPanel({ preview }: EventPreviewPanelProps) {
               <span className={styles.mark} aria-hidden="true">
                 {check.isDone && <Check size={10} strokeWidth={3.5} />}
               </span>
-              <span className={styles.checkLabel}>{check.label}</span>
+              <span className={styles.checkText}>
+                <span className={styles.checkLabel}>{check.label}</span>
+                {check.detail && <span className={styles.checkDetail}>{check.detail}</span>}
+              </span>
               {check.isComingSoon && <span className={styles.soon}>Em breve</span>}
               <VisuallyHidden>{check.isDone ? "Pronto" : "Pendente"}</VisuallyHidden>
             </li>

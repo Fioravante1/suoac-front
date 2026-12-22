@@ -21,12 +21,23 @@ export const endpoints = {
     summary: (circuitId: string) => `/circuits/${circuitId}/summary` as const,
     own: "/circuits/me",
   },
+  users: {
+    me: "/users/me",
+  },
   congregations: {
     list: (circuitId: string) => `/circuits/${circuitId}/congregations` as const,
     detail: (id: string) => `/congregations/${id}` as const,
     create: (circuitId: string) => `/circuits/${circuitId}/congregations` as const,
     update: (id: string) => `/congregations/${id}` as const,
     delete: (id: string) => `/congregations/${id}` as const,
+  },
+  congregationTeam: {
+    detail: (congregationId: string) => `/congregations/${congregationId}/team` as const,
+    promoteAssistant: (congregationId: string) => `/congregations/${congregationId}/team/assistant` as const,
+    resendInvitation: (congregationId: string) =>
+      `/congregations/${congregationId}/team/assistant/invitation/resend` as const,
+    revokeInvitation: (congregationId: string) => `/congregations/${congregationId}/team/assistant/invitation` as const,
+    removeAssistant: (congregationId: string) => `/congregations/${congregationId}/team/assistant` as const,
   },
   events: {
     list: (circuitId: string) => `/circuits/${circuitId}/events` as const,
@@ -73,5 +84,12 @@ export const endpoints = {
     list: (eventPassengerId: string) => `/event-passengers/${eventPassengerId}/payments` as const,
     create: (eventPassengerId: string) => `/event-passengers/${eventPassengerId}/payments` as const,
     delete: (id: string) => `/payments/${id}` as const,
+  },
+  refunds: {
+    summary: (eventId: string) => `/events/${eventId}/refunds/summary` as const,
+    list: (eventId: string) => `/events/${eventId}/refunds` as const,
+    create: (eventId: string) => `/events/${eventId}/refunds` as const,
+    delete: (id: string) => `/refunds/${id}` as const,
+    export: (eventId: string, format: "pdf" | "xlsx") => `/events/${eventId}/refunds/export?format=${format}` as const,
   },
 } as const;

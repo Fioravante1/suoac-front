@@ -37,6 +37,16 @@ export interface SessionLifetime {
 }
 
 const STANDARD_LIFETIME: SessionLifetime = { extended: false, refreshExpiresIn: 7 * 24 * 60 * 60 };
+const EXTENDED_FALLBACK_SECONDS = 30 * 24 * 60 * 60;
+
+/**
+ * Envelope interno gravado em `suoac-user`. O campo `sessionExpiresAt` só entra em sessões
+ * estendidas para que `updateSessionUser` regrave o cookie com o tempo restante exato;
+ * `getSession` sempre o remove antes de devolver `SessionUser`.
+ */
+type StoredSession = SessionUser & {
+  sessionExpiresAt?: number;
+};
 
 /**
  * Lê o modo da sessão da resposta de autenticação. Resposta sem os campos (backend
@@ -72,26 +82,21 @@ function cookieOptions(lifetime: SessionLifetime): {
   };
 }
 
-export async function createSession(
-  accessToken: string,
-  refreshToken: string,
-  user: SessionUser,
-  lifetime: SessionLifetime = STANDARD_LIFETIME,
-): Promise<void> {
-  const cookieStore = await cookies();
+function isExtendedAccessToken(token: string | undefined): boolean {
+  if (!token) return false;
 
-  // O cookie de usuário é assinado (HMAC) para ser à prova de adulteração: impede que
-  // o circuitId/role sejam editados no navegador para escalar acesso. Ver session-signature.
-  const signedUser = await signSession(JSON.stringify(user));
+  const parts = token.split(".");
+  if (parts.length !== 3) return false;
 
-  const options = cookieOptions(lifetime);
-
-  cookieStore.set(ACCESS_TOKEN_COOKIE, accessToken, options);
-  cookieStore.set(REFRESH_TOKEN_COOKIE, refreshToken, options);
-  cookieStore.set(USER_COOKIE, signedUser, options);
+  try {
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as { extended?: unknown };
+    return payload.extended === true;
+  } catch {
+    return false;
+  }
 }
 
-export async function getSession(): Promise<SessionUser | null> {
+async function readStoredSession(): Promise<StoredSession | null> {
   const cookieStore = await cookies();
   const userCookie = cookieStore.get(USER_COOKIE);
 
@@ -106,10 +111,92 @@ export async function getSession(): Promise<SessionUser | null> {
   }
 
   try {
-    return JSON.parse(payload) as SessionUser;
+    return JSON.parse(payload) as StoredSession;
   } catch {
     return null;
   }
+}
+
+export async function createSession(
+  accessToken: string,
+  refreshToken: string,
+  user: SessionUser,
+  lifetime: SessionLifetime = STANDARD_LIFETIME,
+): Promise<void> {
+  const cookieStore = await cookies();
+
+  const stored: StoredSession = lifetime.extended
+    ? { ...user, sessionExpiresAt: Date.now() + lifetime.refreshExpiresIn * 1000 }
+    : user;
+
+  // O cookie de usuário é assinado (HMAC) para ser à prova de adulteração: impede que
+  // o circuitId/role sejam editados no navegador para escalar acesso. Ver session-signature.
+  const signedUser = await signSession(JSON.stringify(stored));
+
+  const options = cookieOptions(lifetime);
+
+  cookieStore.set(ACCESS_TOKEN_COOKIE, accessToken, options);
+  cookieStore.set(REFRESH_TOKEN_COOKIE, refreshToken, options);
+  cookieStore.set(USER_COOKIE, signedUser, options);
+}
+
+function stripSessionMetadata(stored: StoredSession): SessionUser {
+  const user: StoredSession = { ...stored };
+  delete user.sessionExpiresAt;
+  return user;
+}
+
+export async function getSession(): Promise<SessionUser | null> {
+  const stored = await readStoredSession();
+
+  if (!stored) {
+    return null;
+  }
+
+  return stripSessionMetadata(stored);
+}
+
+/**
+ * Atualiza campos do usuário no cookie assinado `suoac-user` sem reemitir tokens,
+ * preservando o modo de duração da sessão ("Manter conectado" ou cookie de sessão).
+ */
+export async function updateSessionUser(patch: Partial<Pick<SessionUser, "name" | "email">>): Promise<boolean> {
+  const stored = await readStoredSession();
+
+  if (!stored) {
+    return false;
+  }
+
+  const cookieStore = await cookies();
+  const now = Date.now();
+  const hasStoredExpiry = typeof stored.sessionExpiresAt === "number" && Number.isFinite(stored.sessionExpiresAt);
+  const accessToken = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
+
+  let lifetime: SessionLifetime = STANDARD_LIFETIME;
+  let nextExpiresAt: number | undefined;
+
+  if (hasStoredExpiry) {
+    const remainingSeconds = Math.max(1, Math.floor(((stored.sessionExpiresAt as number) - now) / 1000));
+    lifetime = { extended: true, refreshExpiresIn: remainingSeconds };
+    nextExpiresAt = stored.sessionExpiresAt;
+  } else if (isExtendedAccessToken(accessToken)) {
+    // Sessões abertas antes do `sessionExpiresAt` existir: preserva a persistência usando a marca do JWT.
+    lifetime = { extended: true, refreshExpiresIn: EXTENDED_FALLBACK_SECONDS };
+    nextExpiresAt = now + EXTENDED_FALLBACK_SECONDS * 1000;
+  }
+
+  const currentUser = stripSessionMetadata(stored);
+  const nextStored: StoredSession = {
+    ...currentUser,
+    ...(patch.name !== undefined && { name: patch.name }),
+    ...(patch.email !== undefined && { email: patch.email }),
+    ...(nextExpiresAt !== undefined && { sessionExpiresAt: nextExpiresAt }),
+  };
+
+  const signedUser = await signSession(JSON.stringify(nextStored));
+  cookieStore.set(USER_COOKIE, signedUser, cookieOptions(lifetime));
+
+  return true;
 }
 
 export async function getAccessToken(): Promise<string | null> {

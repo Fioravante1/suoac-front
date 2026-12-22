@@ -78,6 +78,9 @@ const eslintConfig = defineConfig([
     "*.tsbuildinfo",
     // Handoff de design: prototipos originais, nao sao codigo de producao.
     "docs/design_handoff_suoac_redesign/**",
+    // design-sync: scripts copiados da skill e saida da compilacao, ambos fora do git.
+    ".ds-sync/**",
+    "ds-bundle/**",
   ]),
 ]);
 

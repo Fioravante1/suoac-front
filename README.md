@@ -68,12 +68,13 @@ http://localhost:3000
 Definidas em `.env.local` (local) e no painel da Vercel (deploy). Variáveis sem o
 prefixo `NEXT_PUBLIC_` só existem no servidor.
 
-| Variável         | Descrição                                                               |
-| ---------------- | ----------------------------------------------------------------------- |
-| `API_BASE_URL`   | URL base da API backend.                                                |
-| `SESSION_SECRET` | Segredo HMAC que assina o cookie de sessão (`suoac-user`). Ver abaixo.  |
-| `FLAGS`          | Chave do Vercel Flags usada pelo `vercelAdapter()`. Gerada pela Vercel. |
-| `FLAGS_SECRET`   | Segredo do Flags SDK (Flags Explorer e precompute). Gerado pela Vercel. |
+| Variável         | Descrição                                                                 |
+| ---------------- | ------------------------------------------------------------------------- |
+| `API_BASE_URL`   | URL base da API backend.                                                  |
+| `SESSION_SECRET` | Segredo HMAC que assina o cookie de sessão (`suoac-user`). Ver abaixo.    |
+| `BFF_SECRET`     | Segredo compartilhado com a API para repassar o IP do visitante (SUC-47). |
+| `FLAGS`          | Chave do Vercel Flags usada pelo `vercelAdapter()`. Gerada pela Vercel.   |
+| `FLAGS_SECRET`   | Segredo do Flags SDK (Flags Explorer e precompute). Gerado pela Vercel.   |
 
 `FLAGS` e `FLAGS_SECRET` são sincronizadas com `vercel env pull`.
 
@@ -93,6 +94,19 @@ node -e 'console.log(require("crypto").randomBytes(32).toString("base64url"))'
 
 > Trocar o valor invalida todas as sessões ativas (usuários precisam logar de novo).
 
+### `BFF_SECRET`
+
+O frontend funciona como BFF: todas as chamadas à API saem do servidor Next (`httpClient` e `refreshSession`). Sem repassar o IP real do visitante, a API enxergaria apenas o IP de egresso da Vercel e todos os usuários dividiriam o mesmo balde de rate limit (SUC-47).
+
+Quando `BFF_SECRET` está definida, o BFF lê o IP do visitante (`x-vercel-forwarded-for` → `x-real-ip` → primeiro IP de `x-forwarded-for`) e envia `X-BFF-Secret` + `X-Client-IP` em toda requisição à API. A API só confia em `X-Client-IP` quando o segredo bate em tempo constante.
+
+- **Valor:** mínimo 32 caracteres, **idêntico** ao `BFF_SECRET` do `suoac-back` no Coolify (um valor por ambiente — Production e Preview/Staging).
+- **Sem a variável (local ou durante rollout):** o BFF omite os headers e a API cai no fallback `request.ip`, sem quebrar o funcionamento.
+
+```bash
+node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))'
+```
+
 ## Feature flags
 
 Usamos o [Flags SDK](https://flags-sdk.dev) (`flags/next`) com o provedor **Vercel Flags**
@@ -108,6 +122,19 @@ Por dependerem de APIs server-only (`async_hooks`), são mantidas fora de `@/sha
 
 Os valores das flags são gerenciados no painel do Vercel Flags (ou via `vercel flags`),
 por ambiente (production/preview/development).
+
+---
+
+## PWA (instalável no celular)
+
+O SUOAC é instalável como Progressive Web App (SUC-84), sem loja de aplicativos:
+
+- **Manifest e ícones**: gerados via `app/manifest.ts` (`src/app/config/manifest.ts`), ícones em `public/icons/` (`192x192`, `512x512` e `maskable 512x512`) e `app/apple-icon.png` (`180x180` para iOS).
+- **Service Worker (`public/sw.js`) e privacidade**: registrado em produção por `PwaRegistrar` (`src/app/providers/pwa-registrar.tsx`), servido com `Cache-Control: no-cache, no-store, must-revalidate` em `next.config.ts`.
+  - **Entra no cache**: apenas assets públicos imutáveis (`/_next/static/*` e `/icons/*`) e a página estática `public/offline.html` (exibida quando a navegação falha sem rede).
+  - **Nunca entra no cache**: páginas HTML autenticadas, Server Actions, rotas `/api/*` ou qualquer resposta com dados de passageiros/financeiro — preservando a sessão por cookie `HttpOnly` e impedindo vazamento entre usuários.
+- **CSP por nonce**: `content-security-policy.ts` declara `worker-src 'self'` e `manifest-src 'self'` explicitamente (obrigatório sob `script-src ... 'strict-dynamic'`).
+- **Limites no iOS (Safari)**: a instalação é manual via _Compartilhar → Adicionar à Tela de Início_, sem prompt automático do navegador; o app abre em modo `standalone` com `apple-icon.png`. Modo offline completo (leitura/escrita sem rede) está fora do escopo atual.
 
 ---
 

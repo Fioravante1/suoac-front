@@ -1,6 +1,7 @@
 import { queryKeys } from "@/shared/api";
 
 import {
+  fetchAllCircuitCongregations,
   fetchCongregationEventStatus,
   fetchCongregationEventStatuses,
   fetchCongregations,
@@ -15,12 +16,10 @@ export function congregationListOptions(circuitId: string, page: number) {
   } as const;
 }
 
-const SELECT_LIMIT = 100;
-
 export function congregationSelectOptions(circuitId: string) {
   return {
     queryKey: queryKeys.congregations.select(circuitId),
-    queryFn: () => fetchCongregations(circuitId, 1, SELECT_LIMIT),
+    queryFn: () => fetchAllCircuitCongregations(circuitId),
     enabled: Boolean(circuitId),
   } as const;
 }

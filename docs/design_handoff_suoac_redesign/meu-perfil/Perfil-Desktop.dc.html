@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meu perfil no desktop</title>
+<script src="./support.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="ds/suoac/tokens.css">
+<link rel="stylesheet" href="ds/suoac/components/bundle.css">
+<script src="ds/suoac/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:var(--suoac-color-primary)}a:hover{color:var(--suoac-color-primary-dark)}
+</style>
+</helmet>
+<div style="position: relative; min-height: 860px; overflow: hidden; background: var(--suoac-color-background); font-family: var(--suoac-font-family-sans, Geist, sans-serif); color: var(--suoac-color-text-primary)">
+<header style="height: var(--suoac-strip-height); box-sizing: border-box; display: flex; align-items: center; gap: var(--suoac-space-5); padding: 0 var(--suoac-space-10); background: var(--suoac-color-navy); color: var(--suoac-color-text-inverse)">
+<span style="font-size: var(--suoac-font-size-body); font-weight: var(--suoac-font-weight-bold); letter-spacing: 0.05em">SUOAC</span>
+<span aria-hidden="true" style="width: 1px; height: 28px; background: var(--suoac-color-on-navy-divider)"></span>
+<span style="flex: 1; display: flex; align-items: center; gap: var(--suoac-space-2); font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-medium)">Assembleia de Circuito 2027<x-import component-from-global-scope="SUOAC.ChevronDown" size="{{ 15 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></span>
+<button type="button" aria-label="Conta de {{ savedName }}" style="display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 var(--suoac-space-2) 0 var(--suoac-space-1); border: 0; border-radius: var(--suoac-radius-pill); background: var(--suoac-color-on-navy-control-hover); color: inherit; cursor: pointer"><span style="width: 36px; height: 36px; display: grid; place-items: center; border-radius: var(--suoac-radius-pill); background: var(--suoac-color-on-navy-avatar); color: var(--suoac-color-on-navy-avatar-text); font-size: var(--suoac-font-size-label); font-weight: var(--suoac-font-weight-semibold)">{{ initials }}</span><x-import component-from-global-scope="SUOAC.ChevronDown" size="{{ 15 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></button>
+</header>
+<div aria-hidden="true" style="box-sizing: border-box; max-width: 1200px; margin: 0 auto; padding: var(--suoac-space-8) var(--suoac-space-10); display: flex; flex-direction: column; gap: var(--suoac-space-5)">
+<div style="height: 132px; border: 1px solid var(--suoac-color-border); border-radius: var(--suoac-radius-xl); background: var(--suoac-color-surface)"></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--suoac-space-5)"><div style="height: 300px; border: 1px solid var(--suoac-color-border); border-radius: var(--suoac-radius-xl); background: var(--suoac-color-surface)"></div><div style="height: 300px; border: 1px solid var(--suoac-color-border); border-radius: var(--suoac-radius-xl); background: var(--suoac-color-surface)"></div></div>
+</div>
+
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<div role="group" aria-label="Conta" style="position: absolute; top: 66px; right: var(--suoac-space-10); width: 320px; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--suoac-space-1); padding: var(--suoac-space-2); border: 1px solid var(--suoac-color-border); border-radius: var(--suoac-radius-account-menu); background: var(--suoac-color-surface); box-shadow: var(--suoac-shadow-dropdown)">
+<div style="display: flex; align-items: center; gap: var(--suoac-space-3); padding: var(--suoac-space-3) var(--suoac-space-3) 14px">
+<span aria-hidden="true" style="width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border-radius: var(--suoac-radius-pill); background: var(--suoac-color-primary-light); color: var(--suoac-color-primary); font-size: var(--suoac-font-size-item); font-weight: var(--suoac-font-weight-semibold)">{{ initials }}</span>
+<span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: var(--suoac-font-size-item); font-weight: var(--suoac-font-weight-semibold)">{{ savedName }}</span><span style="font-size: var(--suoac-font-size-label); color: var(--suoac-color-text-secondary)">{{ email }}</span></span>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--suoac-space-3); padding: 14px; border-radius: var(--suoac-radius-md); background: var(--suoac-color-surface-muted)">
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: var(--suoac-font-size-caption); font-weight: var(--suoac-font-weight-medium); letter-spacing: 0.04em; text-transform: uppercase; color: var(--suoac-color-text-secondary)">Privilégio</span><span style="display: inline-flex; align-items: flex-start; align-self: flex-start; gap: var(--suoac-space-2); padding: var(--suoac-space-2) var(--suoac-space-3); border-radius: var(--suoac-radius-item); background: var(--suoac-color-primary-light); color: var(--suoac-color-primary); font-size: var(--suoac-font-size-label); font-weight: var(--suoac-font-weight-semibold); line-height: 1.35"><span style="display: grid; flex-shrink: 0; padding-top: 1px"><x-import component-from-global-scope="SUOAC.ShieldCheck" size="{{ 14 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></span>{{ role }}</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding-top: var(--suoac-space-3); border-top: 1px solid var(--suoac-color-border)"><span style="font-size: var(--suoac-font-size-caption); font-weight: var(--suoac-font-weight-medium); letter-spacing: 0.04em; text-transform: uppercase; color: var(--suoac-color-text-secondary)">{{ scopeLabel }}</span><span style="font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-semibold)">{{ scopeName }}</span><span style="font-size: var(--suoac-font-size-label); color: var(--suoac-color-text-secondary)">{{ scopeDetail }}</span></div>
+</div>
+<div style="display: flex; flex-direction: column; padding-top: var(--suoac-space-1)">
+<button type="button" onClick="{{ open }}" style="display: flex; align-items: center; gap: 10px; height: var(--suoac-menu-item-height); padding: 0 var(--suoac-space-3); border: 0; border-radius: var(--suoac-radius-item); background: var(--suoac-color-surface-muted); color: var(--suoac-color-text-primary); font: inherit; font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-medium); text-align: left; cursor: pointer"><x-import component-from-global-scope="SUOAC.UserRound" size="{{ 16 }}" stroke-width="{{ 1.8 }}" aria-hidden="true"></x-import>Meu perfil</button>
+<button type="button" style="display: flex; align-items: center; gap: 10px; height: var(--suoac-menu-item-height); padding: 0 var(--suoac-space-3); border: 0; border-radius: var(--suoac-radius-item); background: transparent; color: var(--suoac-color-text-primary); font: inherit; font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-medium); text-align: left; cursor: pointer"><x-import component-from-global-scope="SUOAC.Lock" size="{{ 16 }}" stroke-width="{{ 1.8 }}" aria-hidden="true"></x-import>Alterar senha</button>
+<div style="height: 1px; margin: var(--suoac-space-1) var(--suoac-space-2); background: var(--suoac-color-border)"></div>
+<button type="button" style="display: flex; align-items: center; gap: 10px; height: var(--suoac-menu-item-height); padding: 0 var(--suoac-space-3); border: 0; border-radius: var(--suoac-radius-item); background: transparent; color: var(--suoac-color-critical-dark); font: inherit; font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-medium); text-align: left; cursor: pointer"><x-import component-from-global-scope="SUOAC.LogOut" size="{{ 16 }}" stroke-width="{{ 1.8 }}" aria-hidden="true"></x-import>Sair</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isOpen }}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; inset: 0; box-sizing: border-box; display: grid; place-items: center; padding: var(--suoac-space-6); background: var(--suoac-color-modal-scrim)">
+<section role="dialog" aria-modal="true" aria-labelledby="perfil-title" style="position: relative; width: 560px; max-width: 100%; box-sizing: border-box; background: var(--suoac-color-surface); border-radius: var(--suoac-radius-modal); box-shadow: var(--suoac-shadow-modal)">
+<div style="display: flex; align-items: center; gap: var(--suoac-space-3); padding: var(--suoac-space-6) var(--suoac-space-6) var(--suoac-space-5)">
+<span style="width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border-radius: var(--suoac-radius-md); background: var(--suoac-color-primary-light); color: var(--suoac-color-primary)"><x-import component-from-global-scope="SUOAC.UserRound" size="{{ 20 }}" stroke-width="{{ 1.8 }}" aria-hidden="true"></x-import></span>
+<div style="flex: 1; min-width: 0">
+<h1 id="perfil-title" style="margin: 0; font-size: var(--suoac-font-size-h3); font-weight: var(--suoac-font-weight-semibold); line-height: var(--suoac-line-height-heading); letter-spacing: -0.01em">Meu perfil</h1>
+<p style="margin: 2px 0 0; font-size: var(--suoac-font-size-small); line-height: var(--suoac-line-height-tight); color: var(--suoac-color-text-secondary)">Seus dados no SUOAC</p>
+</div>
+<button type="button" aria-label="Fechar" onClick="{{ close }}" style="width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border: 0; border-radius: var(--suoac-radius-md); background: transparent; color: var(--suoac-color-text-secondary); cursor: pointer"><x-import component-from-global-scope="SUOAC.X" size="{{ 20 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: var(--suoac-space-5); padding: 0 var(--suoac-space-6) var(--suoac-space-6)">
+<sc-if value="{{ saveFailed }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; gap: var(--suoac-space-3); align-items: flex-start; padding: var(--suoac-space-3) var(--suoac-space-4); border-radius: var(--suoac-radius-md); background: var(--suoac-color-critical-soft); font-size: var(--suoac-font-size-small); line-height: 1.45">
+<span style="display: grid; padding-top: 1px; color: var(--suoac-color-critical)"><x-import component-from-global-scope="SUOAC.AlertCircle" size="{{ 18 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></span>
+<span>Não foi possível salvar. Verifique sua conexão e tente novamente. O que você digitou continua aqui.</span>
+</div>
+</sc-if>
+
+<div style="display: flex; align-items: center; gap: var(--suoac-space-3)">
+<span aria-hidden="true" style="width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center; border-radius: var(--suoac-radius-pill); background: var(--suoac-color-primary-light); color: var(--suoac-color-primary); font-size: var(--suoac-font-size-lead); font-weight: var(--suoac-font-weight-semibold)">{{ initials }}</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<span style="font-size: var(--suoac-font-size-lead); font-weight: var(--suoac-font-weight-semibold); line-height: var(--suoac-line-height-heading)">{{ savedName }}</span>
+<span style="display: inline-flex; align-items: flex-start; align-self: flex-start; gap: var(--suoac-space-2); padding: var(--suoac-space-2) var(--suoac-space-3); border-radius: var(--suoac-radius-item); background: var(--suoac-color-primary-light); color: var(--suoac-color-primary); font-size: var(--suoac-font-size-label); font-weight: var(--suoac-font-weight-semibold); line-height: 1.35"><span style="display: grid; flex-shrink: 0; padding-top: 1px"><x-import component-from-global-scope="SUOAC.ShieldCheck" size="{{ 14 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></span>{{ role }}</span>
+</div>
+</div>
+
+<sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+<div role="status" aria-label="Carregando seus dados" style="display: flex; flex-direction: column; gap: var(--suoac-space-4)">
+<div style="display: flex; flex-direction: column; gap: var(--suoac-space-2)"><x-import component-from-global-scope="SUOAC.Skeleton" width="48px" height="14px"></x-import><x-import component-from-global-scope="SUOAC.Skeleton" width="100%" height="48px"></x-import></div>
+<div style="display: flex; flex-direction: column; gap: var(--suoac-space-2)"><x-import component-from-global-scope="SUOAC.Skeleton" width="56px" height="14px"></x-import><x-import component-from-global-scope="SUOAC.Skeleton" width="100%" height="48px"></x-import></div>
+<x-import component-from-global-scope="SUOAC.Skeleton" width="100%" height="142px"></x-import>
+</div>
+</sc-if>
+
+<sc-if value="{{ ready }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: var(--suoac-space-4)">
+<x-import component-from-global-scope="SUOAC.TextFieldNext" label="Nome" auto-complete="name" value="{{ name }}" on-change="{{ onName }}" error="{{ nameError }}" disabled="{{ saving }}" icon="{{ nameIcon }}"></x-import>
+<x-import component-from-global-scope="SUOAC.PhoneFieldNext" label="Celular (opcional)" value="{{ phone }}" on-change="{{ onPhone }}" error="{{ phoneError }}" disabled="{{ saving }}" icon="{{ phoneIcon }}"></x-import>
+<p style="margin: calc(-1 * var(--suoac-space-2)) 0 0; font-size: var(--suoac-font-size-label); line-height: 1.4; color: var(--suoac-color-text-secondary)">Só você e os responsáveis pelo arranjo no circuito veem este número.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; border-radius: var(--suoac-radius-control); background: var(--suoac-color-surface-muted)">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: var(--suoac-space-3) var(--suoac-space-4)">
+<span style="font-size: var(--suoac-font-size-caption); font-weight: var(--suoac-font-weight-medium); letter-spacing: 0.04em; text-transform: uppercase; color: var(--suoac-color-text-secondary)">E-mail de login</span>
+<span style="font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-semibold); overflow-wrap: anywhere">{{ email }}</span>
+<span style="font-size: var(--suoac-font-size-label); color: var(--suoac-color-text-secondary)">É com ele que você entra no SUOAC. Não muda por aqui.</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: var(--suoac-space-3) var(--suoac-space-4); border-top: 1px solid var(--suoac-color-border)">
+<span style="font-size: var(--suoac-font-size-caption); font-weight: var(--suoac-font-weight-medium); letter-spacing: 0.04em; text-transform: uppercase; color: var(--suoac-color-text-secondary)">{{ scopeLabel }}</span>
+<span style="font-size: var(--suoac-font-size-small); font-weight: var(--suoac-font-weight-semibold)">{{ scopeName }}</span>
+<span style="font-size: var(--suoac-font-size-label); color: var(--suoac-color-text-secondary)">{{ scopeDetail }}</span>
+</div>
+</div>
+</sc-if>
+</div>
+<div style="display: flex; justify-content: flex-end; gap: var(--suoac-space-3); padding: var(--suoac-space-4) var(--suoac-space-6); border-top: 1px solid var(--suoac-color-border)">
+<div style="flex: none"><x-import component-from-global-scope="SUOAC.Button" variant="ghost" on-click="{{ close }}" disabled="{{ saving }}">Cancelar</x-import></div>
+<div style="flex: none"><x-import component-from-global-scope="SUOAC.Button" on-click="{{ save }}" disabled="{{ saveOff }}"><sc-if value="{{ saving }}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="SUOAC.Spinner" size="small"></x-import></sc-if>{{ saveLabel }}</x-import></div>
+</div>
+</section>
+</div>
+</sc-if>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; top: 24px; right: 24px; width: 416px; box-sizing: border-box; display: flex; align-items: center; gap: var(--suoac-space-3); padding: var(--suoac-space-3) var(--suoac-space-4); border: 1px solid var(--suoac-color-success); border-left-width: 4px; border-radius: var(--suoac-radius-md); background: var(--suoac-color-success-soft); box-shadow: var(--suoac-shadow-lg)">
+<span style="display: grid; color: var(--suoac-color-success)"><x-import component-from-global-scope="SUOAC.CheckCircle2" size="{{ 18 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></span>
+<span style="flex: 1; font-size: var(--suoac-font-size-small)">Perfil atualizado.</span>
+<button type="button" aria-label="Fechar aviso" onClick="{{ hideToast }}" style="width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--suoac-radius-sm); background: transparent; color: var(--suoac-color-text-secondary); cursor: pointer"><x-import component-from-global-scope="SUOAC.X" size="{{ 16 }}" stroke-width="{{ 2 }}" aria-hidden="true"></x-import></button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tela":{"editor":"enum","options":["perfil","entrada"],"default":"perfil"},"estado":{"editor":"enum","options":["padrao","campo-invalido","erro-ao-salvar","salvando","carregando","salvo"],"default":"padrao"},"papel":{"editor":"enum","options":["circuito","congregacao"],"default":"circuito"},"tema":{"editor":"enum","options":["claro","escuro"],"default":"claro"},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  state = {};
+
+  componentDidMount() {
+    this.applyTheme();
+  }
+
+  componentDidUpdate() {
+    this.applyTheme();
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+
+  applyTheme() {
+    const dark = (this.props.tema ?? 'claro') === 'escuro';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  }
+
+  person() {
+    if ((this.props.papel ?? 'circuito') === 'congregacao') {
+      return {
+        name: 'Ana Souza',
+        phone: '(19) 98123-4567',
+        email: 'ana.souza@exemplo.com',
+        role: 'Coordenador do arranjo de ônibus na congregação',
+        scopeLabel: 'Congregação',
+        scopeName: 'Jardim Paulista · Cód. 31245',
+        scopeDetail: 'Circuito SP-17',
+      };
+    }
+    return {
+      name: 'Marcos Oliveira',
+      phone: '(19) 99876-5432',
+      email: 'marcos.oliveira@exemplo.com',
+      role: 'Coordenador do arranjo de ônibus no circuito',
+      scopeLabel: 'Circuito',
+      scopeName: 'Circuito SP-17',
+      scopeDetail: '24 congregações',
+    };
+  }
+
+  initials(name) {
+    const parts = name.trim().split(' ').filter(Boolean);
+    const first = parts[0] ?? '';
+    const last = parts.length > 1 ? parts[parts.length - 1] : '';
+    return (first.charAt(0) + last.charAt(0)).toUpperCase();
+  }
+
+  renderVals() {
+    const h = window.React.createElement;
+    const ds = window.SUOAC;
+    const person = this.person();
+    const estado = this.props.estado ?? 'padrao';
+    const isCircuit = (this.props.papel ?? 'circuito') === 'circuito';
+    const isDark = (this.props.tema ?? 'claro') === 'escuro';
+    const startsOpen = (this.props.tela ?? 'perfil') === 'perfil' && estado !== 'salvo';
+
+    const drafts = {
+      'campo-invalido': { name: '', phone: '(19) 9987' },
+      'erro-ao-salvar': { name: person.name, phone: '(19) 99712-0045' },
+      salvando: { name: person.name, phone: '(19) 99712-0045' },
+    };
+    const saved = this.state.saved ?? { name: person.name, phone: person.phone };
+    const draft = this.state.draft ?? drafts[estado] ?? saved;
+    const status = this.state.status ?? estado;
+    const saving = status === 'salvando';
+    const loading = status === 'carregando';
+
+    const digits = draft.phone.replace(/[^0-9]/g, '');
+    const nameError = draft.name.trim() ? undefined : 'Informe seu nome.';
+    const phoneOk = digits.length === 0 || digits.length === 10 || digits.length === 11;
+    const phoneError = phoneOk ? undefined : 'Informe o DDD e o número completo, com 8 ou 9 dígitos.';
+    const changed = draft.name.trim() !== saved.name || draft.phone !== saved.phone;
+    const edit = (patch) => this.setState({ draft: { ...draft, ...patch }, status: 'padrao' });
+
+    const save = () => {
+      if (nameError || phoneError || saving) {
+        return;
+      }
+      this.setState({ status: 'salvando', draft });
+      this.timer = setTimeout(() => {
+        this.setState({ saved: { name: draft.name.trim(), phone: draft.phone }, draft: null, status: 'salvo', isOpen: false, toast: true });
+      }, 900);
+    };
+
+    return {
+      isOpen: this.state.isOpen ?? startsOpen,
+      open: () => this.setState({ isOpen: true, draft: saved, status: 'padrao', toast: false }),
+      close: () => this.setState({ isOpen: false, draft: null, status: 'padrao' }),
+      menuOpen: !(this.state.isOpen ?? startsOpen) && !(this.state.toast ?? estado === 'salvo'),
+      isCircuit,
+      initials: this.initials(saved.name),
+      savedName: saved.name,
+      email: person.email,
+      role: person.role,
+      scopeLabel: person.scopeLabel,
+      scopeName: person.scopeName,
+      scopeDetail: person.scopeDetail,
+      name: draft.name,
+      phone: draft.phone,
+      onName: (event) => edit({ name: event.target.value }),
+      onPhone: (event) => edit({ phone: event.target.value }),
+      nameError,
+      phoneError,
+      nameIcon: h(ds.UserRound, { size: 18, strokeWidth: 1.8, 'aria-hidden': true }),
+      phoneIcon: h(ds.Phone, { size: 18, strokeWidth: 1.8, 'aria-hidden': true }),
+      loading,
+      ready: !loading,
+      saving,
+      saveFailed: status === 'erro-ao-salvar',
+      saveOff: saving || loading || !changed,
+      saveLabel: saving ? 'Salvando…' : 'Salvar alterações',
+      saveLabelShort: saving ? 'Salvando…' : 'Salvar',
+      save,
+      toast: this.state.toast ?? estado === 'salvo',
+      hideToast: () => this.setState({ toast: false }),
+      themeTrack: isDark ? 'var(--suoac-color-primary)' : 'var(--suoac-color-border-strong)',
+      themeKnob: isDark ? '21px' : '3px',
+    };
+  }
+}
+</script>
+</body>
+</html>

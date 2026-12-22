@@ -4,3 +4,18 @@
   border: 1px solid var(--suoac-color-border);
   border-radius: var(--suoac-radius-lg);
 }
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-2);
+  margin: 0;
+  padding: 0 var(--suoac-space-4) var(--suoac-space-3);
+  color: var(--suoac-color-critical);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.errorIcon {
+  flex-shrink: 0;
+}

@@ -21,7 +21,7 @@ describe("StackedScreenBar", () => {
 
       render(<StackedScreenBar />);
 
-      expect(screen.getByRole("link", { name: "Mais" })).toHaveAttribute("href", "/more");
+      expect(screen.getByRole("link", { name: "Voltar para Mais" })).toHaveAttribute("href", "/more");
     },
   );
 

@@ -37,6 +37,17 @@ const securityHeaders = [
  */
 const resetPasswordHeaders = [{ key: "Referrer-Policy", value: "no-referrer" }];
 
+/**
+ * O Service Worker nunca deve ficar em cache HTTP: o navegador precisa checar
+ * novas versões do `/sw.js` a cada navegação para atualizar ou descartar caches
+ * antigos de assets estáticos (SUC-84).
+ */
+const serviceWorkerHeaders = [
+  { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+  { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+  { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+];
+
 const nextConfig: NextConfig = {
   async headers() {
     return [
@@ -51,6 +62,10 @@ const nextConfig: NextConfig = {
       {
         source: "/reset-password",
         headers: resetPasswordHeaders,
+      },
+      {
+        source: "/sw.js",
+        headers: serviceWorkerHeaders,
       },
     ];
   },

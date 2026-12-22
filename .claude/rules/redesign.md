@@ -15,6 +15,14 @@ qualquer coisa do redesign. O que segue e o resumo operacional.
   estados e microinteracoes. Quando uma captura em `screenshots/` divergir do HTML, **o HTML vence**.
 - Esses arquivos sao artefatos recebidos, nao codigo do projeto. Estao fora do ESLint e do Prettier
   de proposito. **Nao os edite, nao os formate, nao os "corrija".**
+- Desenho novo nasce no canvas "SUOAC Telas novas" do claude.ai, com o design system "SUOAC", e só
+  vale depois de entrar no handoff pelo PR do card de desenho (`SUOAC_ESTRATEGIA_REDESIGN.md` §10.1).
+  Nunca implemente a partir do link do canvas.
+- Trazer para o handoff o export aprovado de um card de desenho (arquivos novos, capturas e a seção
+  do README) é permitido. Editar um `.dc.html` que já está lá continua proibido: o handoff cresce
+  por acréscimo.
+- Token e componente mudam primeiro no código. O design system do claude.ai é espelho do código e
+  não é editado à mão.
 
 ### Coexistencia entre o sistema atual e o novo
 

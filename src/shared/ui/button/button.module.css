@@ -27,7 +27,7 @@
 /* Variants */
 .variant-primary {
   background-color: var(--suoac-color-primary);
-  color: var(--suoac-color-text-inverse);
+  color: var(--suoac-color-on-primary);
 }
 
 .variant-primary:hover:not(:disabled) {
@@ -55,7 +55,7 @@
 
 .variant-destructive {
   background-color: var(--suoac-color-critical);
-  color: var(--suoac-color-text-inverse);
+  color: var(--suoac-color-on-critical);
 }
 
 .variant-destructive:hover:not(:disabled) {

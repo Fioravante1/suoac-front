@@ -45,7 +45,10 @@ Principios obrigatorios:
     1024px, e `breakpoints.test.ts` confere cada area com os seus.
   - **Mobile-first no CSS**: o estilo base e o do celular, e `@media (min-width: ...)` acrescenta
     o tablet e o desktop. `@media` nao le `var()`, entao o CSS Module escreve o valor do token;
-    `src/app/styles/breakpoints.test.ts` falha se um corte nao for um dos declarados.
+    `src/app/styles/breakpoints.test.ts` roda como portao automatico no `yarn run check` sobre todo
+    CSS de `src/` e `app/`, falhando em `max-width`, sintaxe de intervalo nao mobile-first ou
+    qualquer corte fora dos tokens declarados (com lista congelada e decrescente apenas para
+    arquivos v1 legados).
   - **O desenho vem do handoff.** Celular e tablet saem de `docs/design_handoff_suoac_redesign/`
     (secoes 9 a 11 do README e as vitrines Mobile e Tablet), nao de improviso. O handoff cobre a
     Fatia 1 e o painel da Fatia 2; as demais so ficam responsivas quando o desenho existir, e o

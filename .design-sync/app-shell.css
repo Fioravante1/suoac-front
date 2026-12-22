@@ -1,0 +1,19 @@
+/*
+ * O que o app monta em volta de `src/shared/ui` e o bundle do design system não traz sozinho.
+ *
+ * Fonte: no app, a Geist e a variável `--font-geist-sans` vêm do `next/font/google`, em
+ * `app/layout.tsx`, durante a compilação do Next. O design system não passa por ela: esta folha
+ * carrega a mesma família do Google Fonts e declara as variáveis que `--suoac-font-family-sans` lê.
+ *
+ * Nome do tema claro: `app/globals.css` declara o claro só em `:root`, e o `LegacyThemeScope`
+ * (que entra no bundle pelo barril `@/shared/theme`) repete os mesmos valores numa classe. Sem um
+ * nome escrito ao lado de `:root`, a página de cores do claude.ai batiza o tema base com o nome
+ * dessa classe. `[data-theme="light"]` é o nome que o app usa quando a pessoa escolhe o claro.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap");
+
+:root,
+[data-theme="light"] {
+  --font-geist-sans: "Geist";
+  --font-geist-mono: "Geist Mono";
+}

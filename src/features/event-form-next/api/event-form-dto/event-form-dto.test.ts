@@ -14,6 +14,8 @@ const values: EventFormValues = {
   registrationDeadline: "2026-10-12",
   paymentDeadline: "2026-10-19",
   observations: "  ",
+  allCongregations: true,
+  congregationIds: [],
   days: [buildEmptyDay({ date: "2026-10-24" }), buildEmptyDay({ date: "2026-10-23", departureTime: "06:30" })],
 };
 
@@ -26,6 +28,7 @@ describe("toCreateEventDto", () => {
       registrationDeadline: "2026-10-12",
       paymentDeadline: "2026-10-19",
       venue: "Salão de Assembleias",
+      allCongregations: true,
       days: [
         { date: "2026-10-23", departureTime: "06:30", returnTime: "18:00" },
         { date: "2026-10-24", departureTime: "06:00", returnTime: "18:00" },
@@ -40,6 +43,18 @@ describe("toCreateEventDto", () => {
     expect(dto).not.toHaveProperty("address");
     expect(dto).not.toHaveProperty("city");
     expect(dto).not.toHaveProperty("state");
+    expect(dto).not.toHaveProperty("congregationIds");
+  });
+
+  it("manda congregationIds ordenados quando todas as congregações está desligado", () => {
+    const dto = toCreateEventDto({
+      ...values,
+      allCongregations: false,
+      congregationIds: ["c-2", "c-1", "c-2"],
+    });
+
+    expect(dto.allCongregations).toBe(false);
+    expect(dto.congregationIds).toEqual(["c-1", "c-2"]);
   });
 });
 
@@ -49,6 +64,21 @@ describe("toUpdateEventDto", () => {
       title: "Novo",
       ticketPrice: 35,
       observations: "",
+    });
+  });
+
+  it("manda congregationIds só quando allCongregations é false e omite quando volta para true", () => {
+    expect(toUpdateEventDto({ allCongregations: false, congregationIds: ["c-2", "c-1"] })).toEqual({
+      allCongregations: false,
+      congregationIds: ["c-1", "c-2"],
+    });
+
+    expect(toUpdateEventDto({ allCongregations: true, congregationIds: ["c-1"] })).toEqual({
+      allCongregations: true,
+    });
+
+    expect(toUpdateEventDto({ congregationIds: ["c-2", "c-1"] })).toEqual({
+      congregationIds: ["c-1", "c-2"],
     });
   });
 

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { endpoints } from "@/shared/api/http-client";
+import { endpoints, getBffOriginHeaders } from "@/shared/api/http-client";
 
 import { createSession, getRefreshToken, toSessionLifetime } from "../session";
 import type { SessionUser } from "../session";
@@ -27,9 +27,10 @@ export async function refreshSession(): Promise<string | null> {
   }
 
   try {
+    const bffHeaders = await getBffOriginHeaders();
     const response = await fetch(`${baseUrl}${endpoints.auth.refresh}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...bffHeaders },
       body: JSON.stringify({ refreshToken }),
     });
 
