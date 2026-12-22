@@ -16,6 +16,31 @@ export async function fetchCongregations(
   return httpClient<PaginatedResponse<Congregation>>(url);
 }
 
+const SELECT_PAGE_LIMIT = 100;
+/** A API aceita até 200 congregações participantes por evento (`ArrayMaxSize(200)`). */
+const MAX_SELECT_PAGES = 2;
+
+/**
+ * Busca todas as congregações ativas do circuito para seletores (1 chamada até 100, 2 até 200).
+ * Mantém o formato `PaginatedResponse` para compatibilidade com os consumidores existentes.
+ */
+export async function fetchAllCircuitCongregations(circuitId: string): Promise<PaginatedResponse<Congregation>> {
+  const first = await fetchCongregations(circuitId, 1, SELECT_PAGE_LIMIT);
+
+  if (first.meta.totalPages <= 1) return first;
+
+  const extraPageCount = Math.min(first.meta.totalPages, MAX_SELECT_PAGES) - 1;
+  const extraPages = await Promise.all(
+    Array.from({ length: extraPageCount }, (_, index) => fetchCongregations(circuitId, index + 2, SELECT_PAGE_LIMIT)),
+  );
+  const data = [first, ...extraPages].flatMap((page) => page.data);
+
+  return {
+    data,
+    meta: { ...first.meta, page: 1, limit: data.length, totalPages: 1 },
+  };
+}
+
 export async function fetchCongregation(id: string): Promise<Congregation> {
   return httpClient<Congregation>(endpoints.congregations.detail(id));
 }
