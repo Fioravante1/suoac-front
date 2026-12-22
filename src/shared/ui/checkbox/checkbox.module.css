@@ -19,8 +19,10 @@
 
 .label {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 0.625rem;
+  min-width: 0;
   font-size: var(--suoac-font-size-small);
   font-weight: var(--suoac-font-weight-medium);
   color: var(--suoac-color-text-primary);
