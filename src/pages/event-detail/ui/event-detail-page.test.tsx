@@ -366,6 +366,18 @@ describe("EventDetailPage", () => {
     expect(screen.getByText(/Editar horários — Dia 1 - Sexta-feira/)).toBeInTheDocument();
   });
 
+  it("salva o evento e atualiza o painel, que mostra o prazo e as congregações", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
+    render(<EventDetailPage eventId="event-1" />, { wrapper: createWrapper() });
+
+    fireEvent.click(await screen.findByRole("button", { name: /^editar$/i }));
+    fireEvent.change(screen.getByLabelText("Título"), { target: { value: "Novo título" } });
+    fireEvent.click(screen.getByRole("button", { name: "Salvar alterações" }));
+
+    await waitFor(() => expect(updateEventActionMock).toHaveBeenCalled());
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all }));
+  });
+
   it("salva os horários do dia e atualiza a ocupação, que os mostra", async () => {
     const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     render(<EventDetailPage eventId="event-1" />, { wrapper: createWrapper() });
@@ -406,6 +418,7 @@ describe("EventDetailPage", () => {
       expect(cancelEventDayActionMock).toHaveBeenCalledWith("day-1");
     });
     await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all }));
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all });
   });
 
   it("oculta botão cancelar evento para coordenador em DRAFT", async () => {
@@ -485,6 +498,7 @@ describe("EventDetailPage", () => {
       expect(cancelEventActionMock).toHaveBeenCalledWith("event-1");
     });
     await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all }));
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all });
   });
 
   it("mostra aviso de último dia ativo no dialog de cancelar dia", async () => {
