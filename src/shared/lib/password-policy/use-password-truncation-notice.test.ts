@@ -1,7 +1,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { PASSWORD_MAX_LENGTH, PASSWORD_TRUNCATED_MESSAGE } from "../password-policy";
+import { PASSWORD_MAX_LENGTH, PASSWORD_TRUNCATED_MESSAGE } from "./password-policy";
 import { usePasswordTruncationNotice } from "./use-password-truncation-notice";
 
 /** Colagem num campo com `value`, trecho selecionado opcional. */

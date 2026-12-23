@@ -54,9 +54,9 @@ export {
   PASSWORD_TRUNCATED_MESSAGE,
   countMetRequirements,
   isPasswordCompliant,
+  usePasswordTruncationNotice,
 } from "./password-policy";
 export { getFirstName, getInitials, getGreetingByTime, pluralize, uppercaseInput } from "./string";
 export { useDebouncedValue } from "./use-debounced-value";
 export { usePagination } from "./use-pagination";
-export { usePasswordTruncationNotice } from "./use-password-truncation-notice";
 export { useServerError } from "./use-server-error";

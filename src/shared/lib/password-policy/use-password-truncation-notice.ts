@@ -2,7 +2,7 @@
 
 import { type ClipboardEvent, useCallback, useState } from "react";
 
-import { PASSWORD_MAX_LENGTH, PASSWORD_TRUNCATED_MESSAGE } from "../password-policy";
+import { PASSWORD_MAX_LENGTH, PASSWORD_TRUNCATED_MESSAGE } from "./password-policy";
 
 interface UsePasswordTruncationNoticeReturn {
   /** Mensagem a exibir abaixo do campo, ou `undefined` quando nao houve corte. */
