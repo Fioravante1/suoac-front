@@ -11,3 +11,4 @@ export {
 } from "./password-policy";
 export type { PasswordRequirementId } from "./password-policy";
 export { newPasswordSchema } from "./password-schema";
+export { usePasswordTruncationNotice } from "./use-password-truncation-notice";

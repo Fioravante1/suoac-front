@@ -144,6 +144,7 @@ export const themeTokens = {
       dayTileSm: "1.1875rem",
       dayTile: "1.375rem",
       eventTitle: "2.25rem",
+      metric: "4rem",
     },
     lineHeight: {
       tight: "1.2",
@@ -181,6 +182,7 @@ export const themeTokens = {
     sheet: "24px",
     brandMark: "9px",
     accountMenu: "18px",
+    pager: "9px",
   },
   shadow: {
     xs: "0 1px 2px rgb(16 24 40 / 0.06)",
@@ -196,6 +198,8 @@ export const themeTokens = {
     buttonPrimaryStrong: "0 10px 24px rgb(31 110 90 / 0.28)",
     floatingNav: "0 12px 32px rgb(13 43 69 / 0.16)",
     fab: "0 10px 24px rgb(31 110 90 / 0.35)",
+    segment: "0 1px 3px rgb(16 24 40 / 0.12)",
+    bus: "0 6px 14px rgb(16 24 40 / 0.06)",
     focusRing: "0 0 0 4px var(--suoac-color-primary-light)",
   },
   overlay: {
@@ -356,6 +360,8 @@ export const darkThemeTokens: ThemeVariant = {
     buttonPrimaryStrong: "0 10px 24px rgb(0 0 0 / 0.4)",
     floatingNav: "0 12px 32px rgb(0 0 0 / 0.45)",
     fab: "0 10px 24px rgb(0 0 0 / 0.45)",
+    segment: "0 1px 3px rgb(0 0 0 / 0.4)",
+    bus: "0 6px 14px rgb(0 0 0 / 0.3)",
     // Mesma declaracao do tema claro: a cor vem de um token que ja muda.
     focusRing: "0 0 0 4px var(--suoac-color-primary-light)",
   },

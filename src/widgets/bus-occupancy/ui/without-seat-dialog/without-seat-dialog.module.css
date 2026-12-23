@@ -1,0 +1,104 @@
+.modal {
+  --modal-next-width: 560px;
+  --modal-next-tablet-width: 560px;
+  --modal-next-sheet-max-height: 88dvh;
+}
+
+.info {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 6px;
+  padding: var(--suoac-space-3) 14px;
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-info-soft);
+  font-size: var(--suoac-font-size-label);
+  line-height: 1.45;
+}
+
+.infoIcon {
+  flex-shrink: 0;
+  color: var(--suoac-color-info);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (pointer: coarse) {
+  .modal {
+    --pagination-button-height: var(--suoac-button-height);
+  }
+}
+
+.content:focus-visible,
+.list:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: -2px;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: var(--suoac-space-3);
+  align-items: center;
+  min-height: 56px;
+  padding: 0 var(--suoac-space-1);
+  border-bottom: 1px solid var(--suoac-color-border);
+}
+
+.order {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.person {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name {
+  overflow: hidden;
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.congregation,
+.date {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+}
+
+.date {
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--suoac-space-8) 0;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-small);
+  text-align: center;
+}
+
+/* No celular a ação principal vem em cima, na largura toda; nas outras larguras, à direita. */
+.footer {
+  display: flex;
+  flex: 1;
+  flex-direction: column-reverse;
+  gap: var(--suoac-space-2);
+}
+
+@media (min-width: 47.5rem) {
+  .footer {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

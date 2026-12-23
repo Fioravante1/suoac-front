@@ -1,0 +1,187 @@
+/* Quando os dias não cabem, só esta faixa rola. */
+.days {
+  display: grid;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  color: var(--suoac-color-text-primary);
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard),
+    border-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
+}
+
+/* Para dentro: a faixa rola na horizontal e cortaria um contorno externo. */
+.day:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: -2px;
+}
+
+.name {
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.day[data-cancelled] .name {
+  text-decoration: line-through;
+}
+
+.detail {
+  color: var(--suoac-color-text-secondary);
+  font-weight: var(--suoac-font-weight-medium);
+  white-space: nowrap;
+}
+
+.day[data-tone="normal"] .detail {
+  color: var(--suoac-color-primary);
+}
+
+.day[data-tone="warning"] .detail {
+  color: var(--suoac-color-attention-text);
+}
+
+.day[data-tone="critical"] .detail {
+  color: var(--suoac-color-critical-dark);
+}
+
+/* Celular e tablet. */
+.days[data-layout="segments"] {
+  /* Com muitos dias o texto não encolhe: a faixa rola. */
+  grid-auto-columns: minmax(max-content, 1fr);
+  gap: var(--suoac-space-1);
+  padding: var(--suoac-space-1);
+  border-radius: var(--suoac-radius-control);
+  background: var(--suoac-color-surface-muted);
+}
+
+.days[data-layout="segments"] .day {
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 60px;
+  min-height: 48px;
+  padding: var(--suoac-space-1) 6px;
+  border: 0;
+  border-radius: var(--suoac-radius-item);
+  background: transparent;
+}
+
+.days[data-layout="segments"] .day[aria-pressed="true"] {
+  background: var(--suoac-color-surface);
+  box-shadow: var(--suoac-shadow-segment);
+}
+
+.days[data-layout="segments"] .name {
+  font-size: var(--suoac-font-size-label);
+}
+
+.days[data-layout="segments"] .detail {
+  font-size: var(--suoac-font-size-overline);
+}
+
+/* O texto de atenção não alcança 4,5:1 sobre o fundo do controle, só sobre o dia escolhido. */
+.days[data-layout="segments"] .day[data-tone="warning"][aria-pressed="false"] .detail {
+  color: var(--suoac-color-text-primary);
+}
+
+/* Desktop. */
+.days[data-layout="cards"] {
+  grid-auto-columns: minmax(132px, 1fr);
+  gap: 10px;
+}
+
+.days[data-layout="cards"] .day {
+  gap: 10px;
+  padding: 14px;
+  border: 1.5px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-control);
+  background: var(--suoac-color-surface);
+  text-align: left;
+}
+
+.days[data-layout="cards"] .day:hover {
+  border-color: var(--suoac-color-border-strong);
+}
+
+.days[data-layout="cards"] .day[aria-pressed="true"] {
+  border-color: var(--suoac-color-primary);
+  background: var(--suoac-color-primary-light);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.days[data-layout="cards"] .name {
+  font-size: var(--suoac-font-size-small);
+}
+
+.date {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+}
+
+/* O cinza e o texto de atenção não alcançam 4,5:1 sobre o verde claro do dia escolhido. */
+.day[aria-pressed="true"] .date,
+.days[data-layout="cards"] .day[data-tone="warning"][aria-pressed="true"] .detail {
+  color: var(--suoac-color-text-primary);
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--suoac-space-2);
+  min-height: 26px;
+}
+
+.value {
+  font-size: var(--suoac-font-size-h2);
+  font-weight: var(--suoac-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.day[data-cancelled] .value {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-body);
+}
+
+.days[data-layout="cards"] .detail {
+  font-size: var(--suoac-font-size-label);
+}
+
+/* No rodapé, para as barras se alinharem quando só alguns cartões quebram a linha. */
+.track {
+  height: 4px;
+  margin-top: auto;
+  overflow: hidden;
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-border);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-primary);
+  transform-origin: left;
+  animation-name: var(--suoac-animation-grow);
+  animation-duration: var(--suoac-motion-duration-slow);
+  animation-timing-function: var(--suoac-motion-ease-standard);
+  animation-fill-mode: both;
+}
+
+.day[data-tone="critical"] .bar {
+  background: var(--suoac-color-critical);
+}

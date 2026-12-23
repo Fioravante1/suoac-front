@@ -29,6 +29,10 @@ vi.mock("@/entities/congregation", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/entities/congregation")>()),
   congregationEventStatusesOptions: (eventId: string) => ({ queryKey: ["event-statuses", eventId] }),
 }));
+vi.mock("@/entities/bus", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/bus")>()),
+  eventOccupancyOptions: (eventId: string) => ({ queryKey: ["occupancy", eventId] }),
+}));
 vi.mock("@/features/select-event", () => ({ useSelectedEvent: mocks.useSelectedEvent }));
 vi.mock("@/shared/theme", () => ({
   useTheme: () => ({ toggle: mocks.toggleTheme }),
@@ -69,6 +73,13 @@ const coordinator: SessionUser = {
   circuitId: "circuit-1",
   congregationId: null,
 };
+
+/** Responde só à consulta com essa chave; as outras seguem carregando. */
+function answerQuery(key: string, data: unknown) {
+  mocks.useQuery.mockImplementation(({ queryKey }: { queryKey: string[] }) => ({
+    data: queryKey[0] === key ? data : undefined,
+  }));
+}
 
 describe("MoreScreen", () => {
   beforeEach(() => {
@@ -118,9 +129,12 @@ describe("MoreScreen", () => {
   });
 
   it("resume as congregações do evento: quantas no circuito e quantas finalizaram", () => {
-    mocks.useQuery.mockReturnValue({
-      data: [{ status: "FINALIZED" }, { status: "PENDING" }, { status: "PENDING" }, { status: "FINALIZED" }],
-    });
+    answerQuery("event-statuses", [
+      { status: "FINALIZED" },
+      { status: "PENDING" },
+      { status: "PENDING" },
+      { status: "FINALIZED" },
+    ]);
 
     render(<MoreScreen />);
 
@@ -128,7 +142,7 @@ describe("MoreScreen", () => {
   });
 
   it("escreve a finalizada no singular quando só uma terminou", () => {
-    mocks.useQuery.mockReturnValue({ data: [{ status: "FINALIZED" }, { status: "PENDING" }] });
+    answerQuery("event-statuses", [{ status: "FINALIZED" }, { status: "PENDING" }]);
 
     render(<MoreScreen />);
 
@@ -139,6 +153,20 @@ describe("MoreScreen", () => {
     render(<MoreScreen />);
 
     expect(screen.getByRole("link", { name: /Congregações/ })).not.toHaveTextContent("no circuito");
+  });
+
+  it("diz quantos ônibus e lugares o evento tem", () => {
+    answerQuery("occupancy", { days: [{ status: "ACTIVE", capacity: 874, buses: Array.from({ length: 19 }) }] });
+
+    render(<MoreScreen />);
+
+    expect(screen.getByRole("link", { name: /Ônibus/ })).toHaveTextContent("19 ônibus · 874 lugares");
+  });
+
+  it("deixa o apoio de Ônibus em branco enquanto a ocupação não chega", () => {
+    render(<MoreScreen />);
+
+    expect(screen.getByRole("link", { name: /Ônibus/ })).not.toHaveTextContent("lugares");
   });
 
   it("alterna o tema pelo interruptor, que mostra o tema que está na tela", () => {
@@ -216,5 +244,6 @@ describe("MoreScreen", () => {
     mocks.useAuthPermissions.mockReturnValue({ isCircuitUser: false });
     render(<MoreScreen />);
     expect(mocks.useQuery).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }));
+    expect(mocks.useQuery).not.toHaveBeenCalledWith(expect.objectContaining({ enabled: true }));
   });
 });

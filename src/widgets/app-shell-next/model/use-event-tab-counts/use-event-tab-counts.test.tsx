@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   isCircuitUser: true,
   fetchEventPassengers: vi.fn(),
   fetchCongregations: vi.fn(),
+  fetchEventOccupancy: vi.fn(),
 }));
 
 vi.mock("@/entities/event-passenger/api/event-passenger.queries", () => ({
@@ -26,10 +27,22 @@ vi.mock("@/entities/congregation/api/congregation.queries", () => ({
 
 vi.mock("@/shared/auth", () => ({ useAuthPermissions: () => ({ isCircuitUser: mocks.isCircuitUser }) }));
 
-vi.mock("../use-is-panel-desktop", () => ({ useIsPanelDesktop: () => mocks.isPanelDesktop }));
+vi.mock("@/entities/bus/api/bus-occupancy/bus-occupancy-query", () => ({
+  fetchEventOccupancy: mocks.fetchEventOccupancy,
+}));
+
+vi.mock("@/shared/lib", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib")>()),
+  useIsPanelDesktop: () => mocks.isPanelDesktop,
+}));
 
 function page(total: number) {
   return { data: [], meta: { total, page: 1, limit: 10, totalPages: Math.ceil(total / 10) } };
+}
+
+/** Ocupação de um dia ativo com essa quantidade de ônibus. */
+function occupancy(busCount: number) {
+  return { days: [{ id: "day-1", status: "ACTIVE", buses: Array.from({ length: busCount }, () => ({})) }] };
 }
 
 // O cliente do app, que lança no error boundary toda falha que não é de sessão. Sem a nova
@@ -51,15 +64,17 @@ describe("useEventTabCounts", () => {
     vi.clearAllMocks();
     mocks.isCircuitUser = true;
     mocks.isPanelDesktop = true;
+    mocks.fetchEventOccupancy.mockResolvedValue(occupancy(19));
   });
 
-  it("conta os inscritos do evento e as congregações do circuito pelo total das listas", async () => {
+  it("conta os inscritos, os ônibus do evento e as congregações do circuito", async () => {
     mocks.fetchEventPassengers.mockResolvedValue(page(912));
     mocks.fetchCongregations.mockResolvedValue(page(20));
 
     const { result } = renderHook(() => useEventTabCounts("event-1", "circuit-1"), { wrapper });
 
-    await waitFor(() => expect(result.current).toEqual({ passengers: 912, congregations: 20 }));
+    await waitFor(() => expect(result.current).toEqual({ passengers: 912, buses: 19, congregations: 20 }));
+    expect(mocks.fetchEventOccupancy).toHaveBeenCalledWith("event-1");
     expect(mocks.fetchEventPassengers).toHaveBeenCalledWith("event-1", 1);
     expect(mocks.fetchCongregations).toHaveBeenCalledWith("circuit-1", 1);
   });
@@ -92,24 +107,38 @@ describe("useEventTabCounts", () => {
 
     expect(mocks.fetchEventPassengers).not.toHaveBeenCalled();
     expect(mocks.fetchCongregations).not.toHaveBeenCalled();
+    expect(mocks.fetchEventOccupancy).not.toHaveBeenCalled();
   });
 
-  it("não conta ônibus até a Fatia 7", async () => {
+  it("deixa a aba Ônibus sem contador enquanto o evento não tem ônibus", async () => {
     mocks.fetchEventPassengers.mockResolvedValue(page(1));
     mocks.fetchCongregations.mockResolvedValue(page(1));
+    mocks.fetchEventOccupancy.mockResolvedValue(occupancy(0));
 
     const { result } = renderHook(() => useEventTabCounts("event-1", "circuit-1"), { wrapper });
 
     await waitFor(() => expect(result.current.passengers).toBe(1));
-    expect(result.current).not.toHaveProperty("buses");
+    expect(result.current.buses).toBeUndefined();
   });
 
-  it("não busca congregações do circuito para papel de congregação", async () => {
+  it("tira só o contador de ônibus quando a ocupação falha", async () => {
+    mocks.fetchEventPassengers.mockResolvedValue(page(5));
+    mocks.fetchCongregations.mockResolvedValue(page(1));
+    mocks.fetchEventOccupancy.mockRejectedValue(new Error("falhou"));
+
+    const { result } = renderHook(() => useEventTabCounts("event-1", "circuit-1"), { wrapper });
+
+    await waitFor(() => expect(result.current.passengers).toBe(5));
+    expect(result.current.buses).toBeUndefined();
+  });
+
+  it("não busca ônibus nem congregações do circuito para papel de congregação", async () => {
     mocks.isCircuitUser = false;
     mocks.fetchEventPassengers.mockResolvedValue(page(5));
     const { result } = renderHook(() => useEventTabCounts("e1", "c1"), { wrapper });
     await waitFor(() => expect(result.current.passengers).toBe(5));
     expect(mocks.fetchCongregations).not.toHaveBeenCalled();
+    expect(mocks.fetchEventOccupancy).not.toHaveBeenCalled();
   });
 
   it("não dispara contadores desktop no celular ou tablet e busca ao entrar no desktop", async () => {
@@ -121,6 +150,7 @@ describe("useEventTabCounts", () => {
 
     expect(mocks.fetchEventPassengers).not.toHaveBeenCalled();
     expect(mocks.fetchCongregations).not.toHaveBeenCalled();
+    expect(mocks.fetchEventOccupancy).not.toHaveBeenCalled();
     expect(result.current).toEqual({ passengers: undefined, congregations: undefined });
 
     mocks.isPanelDesktop = true;

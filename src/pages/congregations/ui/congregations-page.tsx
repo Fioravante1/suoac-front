@@ -55,6 +55,8 @@ export function CongregationsPage() {
     onSuccess: (result) => {
       if (result.success) {
         queryClient.invalidateQueries({ queryKey: queryKeys.congregations.all });
+        // A lista de quem está sem poltrona mostra o nome da congregação.
+        queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
         formModal.close();
         toast.success("Congregação atualizada com sucesso.");
       }

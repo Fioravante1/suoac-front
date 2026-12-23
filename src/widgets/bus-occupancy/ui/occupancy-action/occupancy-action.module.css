@@ -1,0 +1,95 @@
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--suoac-space-2);
+  min-height: var(--suoac-button-height);
+  padding: 0 var(--suoac-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--suoac-radius-md);
+  font-family: inherit;
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard),
+    border-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
+}
+
+.action[data-size="large"] {
+  min-height: var(--suoac-input-height-lg);
+}
+
+.action[data-variant="primary"] {
+  background: var(--suoac-color-primary);
+  color: var(--suoac-color-on-primary);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.action[data-variant="primary"]:hover {
+  background: var(--suoac-color-primary-dark);
+}
+
+.action[data-variant="secondary"] {
+  border-color: var(--suoac-color-border-strong);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+}
+
+.action[data-variant="secondary"]:hover {
+  background: var(--suoac-color-surface-muted);
+}
+
+.action[data-variant="ghost"] {
+  background: transparent;
+  color: var(--suoac-color-primary);
+}
+
+.action[data-variant="ghost"]:hover {
+  background: var(--suoac-color-surface-muted);
+}
+
+.action[data-variant="coming-soon"] {
+  border-color: var(--suoac-color-border);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-secondary);
+  cursor: not-allowed;
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+.soon {
+  padding: 2px var(--suoac-space-2);
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-surface-muted);
+  font-size: var(--suoac-font-size-overline);
+}
+
+@media (min-width: 47.5rem) {
+  .action[data-variant="ghost"] {
+    border-color: var(--suoac-color-border-strong);
+    background: var(--suoac-color-surface);
+    color: var(--suoac-color-text-primary);
+  }
+}
+
+@media (min-width: 80rem) {
+  .action {
+    min-height: var(--suoac-strip-control-height);
+    padding: 0 var(--suoac-space-4);
+  }
+
+  .action[data-size="large"] {
+    min-height: var(--suoac-button-height);
+  }
+}
+
+@media (pointer: coarse) {
+  .action {
+    min-height: var(--suoac-button-height);
+  }
+}

@@ -24,7 +24,9 @@ function getServerSnapshot(): boolean {
 }
 
 /**
- * A largura só habilita consultas: o CSS continua responsável pelo layout e pela primeira pintura.
+ * Se o painel está na largura de desktop (`--suoac-breakpoint-panel-desktop`). Serve para habilitar
+ * consultas e para montar só a versão da largura atual quando as duas são pesadas demais para
+ * esconder uma por CSS; no resto, o CSS continua responsável pelo layout e pela primeira pintura.
  * O snapshot SSR é false, compartilhado com a hidratação, sem consultas desktop no servidor.
  */
 export function useIsPanelDesktop(): boolean {

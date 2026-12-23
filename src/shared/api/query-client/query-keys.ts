@@ -55,6 +55,12 @@ export const queryKeys = {
       ["suoac", "event-passengers", "financial-list", eventId, page, paymentStatus] as const,
     detail: (id: string) => ["suoac", "event-passengers", "detail", id] as const,
   },
+  buses: {
+    all: ["suoac", "buses"] as const,
+    occupancy: (eventId: string) => ["suoac", "buses", "occupancy", eventId] as const,
+    withoutSeat: (eventId: string, eventDayId: string, page: number) =>
+      ["suoac", "buses", "without-seat", eventId, eventDayId, page] as const,
+  },
   payments: {
     all: ["suoac", "payments"] as const,
     list: (eventPassengerId: string) => ["suoac", "payments", "list", eventPassengerId] as const,

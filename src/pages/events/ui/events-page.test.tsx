@@ -17,6 +17,7 @@ import { cancelEventAction } from "@/features/event/cancel-event";
 import { deleteEventAction } from "@/features/event/delete-event";
 import { publishEventAction } from "@/features/event/publish-event";
 import { updateEventAction } from "@/features/event/update-event/api";
+import { queryKeys } from "@/shared/api";
 
 import { EventsPage } from "./events-page";
 
@@ -416,6 +417,7 @@ describe("EventsPage", () => {
   });
 
   it("confirma cancelamento de evento via ActionMenu e chama cancelEventAction", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     fetchEventsMock.mockResolvedValue({
       data: [{ ...draftEvent, status: EVENT_STATUSES.OPEN }],
       meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
@@ -435,5 +437,6 @@ describe("EventsPage", () => {
     await waitFor(() => {
       expect(cancelEventActionMock).toHaveBeenCalledWith("event-1");
     });
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all }));
   });
 });

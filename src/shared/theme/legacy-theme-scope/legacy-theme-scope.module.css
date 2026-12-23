@@ -75,6 +75,8 @@
   --suoac-shadow-button-primary-strong: 0 10px 24px rgb(31 110 90 / 0.28);
   --suoac-shadow-floating-nav: 0 12px 32px rgb(13 43 69 / 0.16);
   --suoac-shadow-fab: 0 10px 24px rgb(31 110 90 / 0.35);
+  --suoac-shadow-segment: 0 1px 3px rgb(16 24 40 / 0.12);
+  --suoac-shadow-bus: 0 6px 14px rgb(16 24 40 / 0.06);
   --suoac-color-scrim: rgb(16 24 40 / 0.45);
   --suoac-color-overlay: rgb(247 249 248 / 0.72);
 }

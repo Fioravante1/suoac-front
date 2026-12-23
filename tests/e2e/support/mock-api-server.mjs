@@ -415,6 +415,34 @@ async function handleShellRoute(request, response, url) {
     return true;
   }
 
+  // Nenhum dia tem onibus: a aba Onibus fica sem contador, como nas capturas do shell.
+  if (method === "GET" && (params = match(/^\/events\/([^/]+)\/occupancy$/))) {
+    const event = readEvent(params[1]);
+
+    if (!event) {
+      sendJson(response, 404, { message: "Evento não encontrado." });
+      return true;
+    }
+
+    const days = event.days.map((day) => ({
+      eventDayId: day.id,
+      date: day.date,
+      label: day.label,
+      status: day.status,
+      departureTime: day.departureTime,
+      returnTime: day.returnTime,
+      passengers: 0,
+      capacity: 0,
+      occupied: 0,
+      free: 0,
+      withoutSeat: 0,
+      buses: [],
+    }));
+
+    sendJson(response, 200, { days });
+    return true;
+  }
+
   if (method === "GET" && (params = match(/^\/events\/([^/]+)\/congregation-statuses$/))) {
     const event = readEvent(params[1]);
 

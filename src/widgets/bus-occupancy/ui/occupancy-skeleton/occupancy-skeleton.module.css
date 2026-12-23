@@ -1,0 +1,53 @@
+.skeleton,
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 14px;
+}
+
+.days,
+.stage {
+  display: block;
+  width: 100%;
+  border-radius: var(--suoac-radius-control);
+}
+
+.days {
+  height: 56px;
+}
+
+.stage {
+  height: 138px;
+}
+
+@media (min-width: 80rem) {
+  .skeleton {
+    gap: var(--suoac-space-5);
+  }
+
+  .content {
+    flex-direction: row;
+    gap: 28px;
+  }
+
+  .days {
+    height: 98px;
+  }
+
+  .stage {
+    flex: none;
+    width: 460px;
+    height: 372px;
+  }
+
+  .summary {
+    flex: 1;
+    justify-content: center;
+  }
+}

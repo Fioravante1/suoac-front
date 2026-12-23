@@ -80,6 +80,11 @@ export const endpoints = {
     export: (circuitId: string, eventId: string, format: "pdf" | "xlsx") =>
       `/circuits/${circuitId}/events/${eventId}/passengers/export.${format}` as const,
   },
+  buses: {
+    occupancy: (eventId: string) => `/events/${eventId}/occupancy` as const,
+    passengersWithoutSeat: (eventId: string, eventDayId: string) =>
+      `/events/${eventId}/days/${eventDayId}/passengers-without-seat` as const,
+  },
   payments: {
     list: (eventPassengerId: string) => `/event-passengers/${eventPassengerId}/payments` as const,
     create: (eventPassengerId: string) => `/event-passengers/${eventPassengerId}/payments` as const,

@@ -1,0 +1,139 @@
+/* Celular e tablet: chips soltos, que rolam de ponta a ponta do card. */
+.filters {
+  display: flex;
+  gap: var(--suoac-space-2);
+  margin: 0 calc(var(--suoac-space-4) * -1);
+  padding: 0 var(--suoac-space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filter {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--suoac-space-1);
+  height: var(--suoac-button-height);
+  padding: 0 14px;
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+  font-family: inherit;
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter[aria-pressed="true"] {
+  border-color: var(--suoac-color-primary);
+  background: var(--suoac-color-primary-light);
+  color: var(--suoac-color-primary);
+}
+
+.filter:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: -2px;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.range {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-pager);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+  cursor: pointer;
+}
+
+.arrow:hover {
+  background: var(--suoac-color-surface-muted);
+}
+
+.arrow[aria-disabled] {
+  background: var(--suoac-color-surface);
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.arrow:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+/* Desktop: controle segmentado e setas na mesma linha. */
+@media (min-width: 80rem) {
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .filters {
+    gap: 2px;
+    margin: 0;
+    padding: 3px;
+    border-radius: var(--suoac-radius-item);
+    background: var(--suoac-color-surface-muted);
+  }
+
+  .filter {
+    gap: 6px;
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--suoac-radius-sm);
+    background: transparent;
+    color: var(--suoac-color-text-secondary);
+  }
+
+  .filter[aria-pressed="true"] {
+    background: var(--suoac-color-surface);
+    box-shadow: var(--suoac-shadow-segment);
+    color: var(--suoac-color-text-primary);
+  }
+
+  .count {
+    color: var(--suoac-color-text-secondary);
+    font-size: var(--suoac-font-size-caption);
+  }
+}
+
+/* Tela larga com toque: as duas fileiras precisam quebrar para os alvos de 44px caberem. */
+@media (pointer: coarse) {
+  .bar {
+    flex-wrap: wrap;
+  }
+
+  .filter {
+    height: var(--suoac-button-height);
+  }
+
+  .arrow {
+    width: var(--suoac-button-height);
+    height: var(--suoac-button-height);
+  }
+}

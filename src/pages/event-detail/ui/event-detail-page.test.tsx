@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EVENT_DAY_STATUSES, EVENT_STATUSES, EVENT_TYPES } from "@/entities/event";
 import { fetchEvent } from "@/entities/event/api/event.queries";
@@ -10,6 +10,7 @@ import { deleteEventAction } from "@/features/event/delete-event";
 import { publishEventAction } from "@/features/event/publish-event";
 import { updateEventAction } from "@/features/event/update-event/api";
 import { updateEventDayAction } from "@/features/update-event-day/api";
+import { queryKeys } from "@/shared/api";
 
 import { EventDetailPage } from "./event-detail-page";
 
@@ -159,6 +160,8 @@ const eventWithDays = {
 };
 
 describe("EventDetailPage", () => {
+  afterEach(() => vi.restoreAllMocks());
+
   beforeEach(() => {
     authMock.role = "CIRCUIT_COORDINATOR";
     fetchEventMock.mockResolvedValue(eventWithDays);
@@ -363,6 +366,17 @@ describe("EventDetailPage", () => {
     expect(screen.getByText(/Editar horários — Dia 1 - Sexta-feira/)).toBeInTheDocument();
   });
 
+  it("salva os horários do dia e atualiza a ocupação, que os mostra", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
+    render(<EventDetailPage eventId="event-1" />, { wrapper: createWrapper() });
+
+    fireEvent.click(await screen.findByRole("button", { name: /editar horários/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() => expect(updateEventDayActionMock).toHaveBeenCalled());
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all }));
+  });
+
   it("abre ConfirmDialog de cancelar dia ao clicar no botão", async () => {
     fetchEventMock.mockResolvedValue({ ...eventWithDays, status: EVENT_STATUSES.OPEN });
 
@@ -375,6 +389,7 @@ describe("EventDetailPage", () => {
   });
 
   it("confirma cancelamento de dia e chama cancelEventDayAction", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     fetchEventMock.mockResolvedValue({ ...eventWithDays, status: EVENT_STATUSES.OPEN });
 
     render(<EventDetailPage eventId="event-1" />, { wrapper: createWrapper() });
@@ -390,6 +405,7 @@ describe("EventDetailPage", () => {
     await waitFor(() => {
       expect(cancelEventDayActionMock).toHaveBeenCalledWith("day-1");
     });
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all }));
   });
 
   it("oculta botão cancelar evento para coordenador em DRAFT", async () => {
@@ -453,6 +469,7 @@ describe("EventDetailPage", () => {
   });
 
   it("abre dialog de cancelar evento e chama cancelEventAction", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     fetchEventMock.mockResolvedValue({ ...eventWithDays, status: EVENT_STATUSES.OPEN });
 
     render(<EventDetailPage eventId="event-1" />, { wrapper: createWrapper() });
@@ -467,6 +484,7 @@ describe("EventDetailPage", () => {
     await waitFor(() => {
       expect(cancelEventActionMock).toHaveBeenCalledWith("event-1");
     });
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all }));
   });
 
   it("mostra aviso de último dia ativo no dialog de cancelar dia", async () => {

@@ -88,6 +88,8 @@ export function EventEnrollmentsSection({ event, userRole, userCongregationId }:
     // exibir dados defasados.
     queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
     queryClient.invalidateQueries({ queryKey: queryKeys.financialSummary.all });
+    // Trocar os dias ou remover libera poltronas, que passam para quem estava sem.
+    queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
   }
 
   const enrollMutation = useEnrollPassengerMutation(event.id);

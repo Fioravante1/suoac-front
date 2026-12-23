@@ -286,6 +286,8 @@ export function EventsPage() {
       }
 
       queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
+      // Cancelar o evento libera as poltronas de todos os dias.
+      queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
       cancelEventModal.close();
       toast.success("Evento cancelado.");
     },
