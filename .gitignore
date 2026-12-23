@@ -52,3 +52,7 @@ next-env.d.ts
 /.design-sync/.cache/
 /.design-sync/learnings/
 /.design-sync/node_modules
+
+# documentos de infraestrutura: ficam so na maquina local, porque o repositorio e publico
+/DEPLOY.md
+/INFRAESTRUTURA.md
