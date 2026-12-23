@@ -26,7 +26,10 @@ vi.mock("@/entities/congregation/api/congregation.queries", () => ({
 
 vi.mock("@/shared/auth", () => ({ useAuthPermissions: () => ({ isCircuitUser: mocks.isCircuitUser }) }));
 
-vi.mock("../use-is-panel-desktop", () => ({ useIsPanelDesktop: () => mocks.isPanelDesktop }));
+vi.mock("@/shared/lib", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib")>()),
+  useIsPanelDesktop: () => mocks.isPanelDesktop,
+}));
 
 function page(total: number) {
   return { data: [], meta: { total, page: 1, limit: 10, totalPages: Math.ceil(total / 10) } };

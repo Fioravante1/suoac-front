@@ -58,5 +58,6 @@ export {
 } from "./password-policy";
 export { getFirstName, getInitials, getGreetingByTime, pluralize, uppercaseInput } from "./string";
 export { useDebouncedValue } from "./use-debounced-value";
+export { useIsPanelDesktop } from "./use-is-panel-desktop";
 export { usePagination } from "./use-pagination";
 export { useServerError } from "./use-server-error";

@@ -1,11 +1,11 @@
 import { useAuthPermissions } from "@/shared/auth";
+import { useIsPanelDesktop } from "@/shared/lib";
 
 import { congregationListOptions } from "@/entities/congregation";
 import { eventPassengerListOptions } from "@/entities/event-passenger";
 import { useQuery, type PaginatedResponse } from "@/shared/api";
 
 import { EVENT_TAB_IDS, type EventTabId } from "../event-tabs";
-import { useIsPanelDesktop } from "../use-is-panel-desktop";
 
 export type EventTabCounts = Partial<Record<EventTabId, number>>;
 
