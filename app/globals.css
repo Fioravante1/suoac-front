@@ -175,6 +175,8 @@
   --suoac-font-size-day-tile: 1.375rem;
   /* 36px: titulo do resumo do evento no desktop. */
   --suoac-font-size-event-title: 2.25rem;
+  /* 30px: numero dos indicadores da Visao geral no desktop. */
+  --suoac-font-size-stat: 1.875rem;
   /* 64px: lugares livres do dia, na ocupacao dos onibus no desktop. */
   --suoac-font-size-metric: 4rem;
   --suoac-line-height-tight: 1.2;

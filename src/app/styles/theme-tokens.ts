@@ -144,6 +144,7 @@ export const themeTokens = {
       dayTileSm: "1.1875rem",
       dayTile: "1.375rem",
       eventTitle: "2.25rem",
+      stat: "1.875rem",
       metric: "4rem",
     },
     lineHeight: {
