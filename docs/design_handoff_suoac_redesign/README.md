@@ -186,9 +186,9 @@ Fundo da página fora do app: `#e4e9e7`. Links: `#1f6e5a`, hover `#174e40`.
 - `congregacoes-do-evento/` — escolha das congregações que participam do evento, em desktop, celular e tablet (seção 13). Pasta própria, com cópia do `support.js` e do design system, porque veio do canvas novo.
 - `meu-perfil/` — tela Meu perfil e como se chega a ela, em desktop, celular e tablet (seção 14). Pasta própria pelo mesmo motivo.
 - `pagamentos-da-congregacao/` — aba Pagamentos dos papéis da congregação (seção 15) e remoção de um pagamento na ficha do passageiro (seção 16), em desktop, celular e tablet. Pasta própria pelo mesmo motivo.
-- `ocupacao-dos-onibus/` — estados da ocupação na Visão geral (seção 17), em desktop, celular e tablet. Pasta própria pelo mesmo motivo.
+- `ocupacao-dos-onibus/` — estados da ocupação na Visão geral, embarque do ônibus e troca de poltrona (seção 17), em desktop, celular e tablet. Pasta própria pelo mesmo motivo.
 - `assets/` — logos.
-- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13) as 26 a 37, de Meu perfil (seção 14), as 38 a 55, dos Pagamentos da congregação (seção 15), as 56 a 67, da remoção de pagamento (seção 16), e as 68 a 73, 79 a 84 e 93 a 98, da ocupação dos ônibus (seção 17), em tamanho real e nos dois temas.
+- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13) as 26 a 37, de Meu perfil (seção 14), as 38 a 55, dos Pagamentos da congregação (seção 15), as 56 a 67, da remoção de pagamento (seção 16), e as 68 a 103, da ocupação dos ônibus (seção 17), em tamanho real e nos dois temas.
 
 
 ### 10. Dashboard em celular e tablet
@@ -423,11 +423,12 @@ Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-97 · Remover paga
 - Editar dados, Trocar poltrona, Remover inscrição, Registrar pagamento, Importar e Exportar só mostram um aviso.
 - Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.
 
-### 17. Ocupação dos ônibus (SUC-143)
-Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-143 · Ocupação e troca de poltrona". Completa a Visão geral (seção 1) com os estados que faltavam. Parte do `SUOAC Dashboard v3.dc.html` no desktop e do `SUOAC Dashboard Mobile.dc.html` no celular e no tablet. Onde esta seção divergir deles, vale esta. Arquivos em `ocupacao-dos-onibus/`:
+### 17. Ocupação dos ônibus e troca de poltrona (SUC-143)
+Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-143 · Ocupação e troca de poltrona". Completa a Visão geral (seção 1) e o embarque com os estados que faltavam. Parte do `SUOAC Dashboard v3.dc.html` no desktop e do `SUOAC Dashboard Mobile.dc.html` no celular e no tablet. Onde esta seção divergir deles, vale esta. Arquivos em `ocupacao-dos-onibus/`:
 - `Ocupacao-Desktop.dc.html`, `Ocupacao-Celular.dc.html` e `Ocupacao-Tablet.dc.html` — as bases da Visão geral, uma por largura. Aceitam os ajustes `estado` (`sem-poltrona`, `sem-onibus` ou `em-dia`), `dias` (`1`, `2`, `3` ou `5`), `dia` (o dia aberto, a partir de 0), `tela` (`painel` ou `lista`) e `tema` (`claro` ou `escuro`).
-- Os outros arquivos só importam uma base com os ajustes fixos. Ocupação, nas três larguras: `-Sem-Poltrona`, `-Lista`, `-Sem-Onibus`, `-1-Dia`, `-2-Dias` e `-Dia-Cancelado` (5 dias).
-- Capturas 68 a 73 (desktop), 79 a 84 (celular) e 93 a 98 (tablet). As que terminam em `-escuro` estão no tema escuro.
+- `Embarque-Desktop.dc.html`, `Embarque-Celular.dc.html` e `Embarque-Tablet.dc.html` — as bases do embarque. Aceitam `tela` (`planta`, `passageiro`, `escolher`, `confirmar`, `ocupada` ou `trocado`), `dia` (`com-vagas` ou `lotado`) e `tema`. No celular, também `aba` (`planta` ou `lista`).
+- Os outros arquivos só importam uma base com os ajustes fixos. Ocupação, nas três larguras: `-Sem-Poltrona`, `-Lista`, `-Sem-Onibus`, `-1-Dia`, `-2-Dias` e `-Dia-Cancelado` (5 dias). Embarque, nas três larguras: `-Passageiro`, `-Escolher`, `-Confirmar`, `-Ocupada` e `-Trocado`; só no celular, `-Planta`, `-Lista` e `-Lotado`.
+- Capturas 68 a 78 (desktop), 79 a 92 (celular) e 93 a 103 (tablet). As que terminam em `-escuro` estão no tema escuro.
 
 **Ocupação do dia**
 - **Com gente sem poltrona:** a aba do dia mostra "12 sem poltrona" ("12 sem lugar" no celular e no tablet) e o número grande passa a ser o de pessoas sem poltrona, em tom crítico. O aviso diz quantos ônibus a mais resolvem e traz **Adicionar ônibus** e **Ver passageiros**.
@@ -447,9 +448,23 @@ Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-143 · Ocupação 
 
 **Rastreamento:** no desktop, o card aparece com "Em breve" e sem ação. No celular e no tablet, fica de fora.
 
-**API nova da Fatia 3:** cadastro de ônibus (SUC-144), alocação de poltronas (SUC-145), ocupação e passageiros por ônibus (SUC-146) e ranking e pendências (SUC-147).
+**Embarque**
+- Desktop e tablet: planta deitada, ficha do passageiro escolhido e lista completa com busca e o filtro "Todos / Pagamento em aberto".
+- Celular: tela cheia com as abas **Planta** e **Passageiros**, no lugar do sheet do protótipo, que só mostrava 10 nomes. Tocar numa poltrona ou num nome abre a ficha num sheet.
+- A ficha traz **Registrar pagamento** (só para quem deve) e **Trocar poltrona**.
+- **Exportar** aparece desativado, com "Em breve" (SUC-12). "Definir compartilhador" sai, porque depende do rastreamento.
+
+**Trocar poltrona**
+1. **Escolher:** as poltronas livres ganham destaque, a atual fica marcada e as ocupadas, apagadas. A lista de passageiros some. Uma faixa mostra os ônibus do mesmo dia com lugar livre.
+2. **Confirmar:** na própria tela, com a poltrona de antes, a nova e o aviso de que a troca vale só para aquele dia. Ações **Escolher outra** e **Confirmar troca**.
+3. **Troca feita:** a ficha continua aberta, com o número novo, e aparece o toast "Nome está na poltrona X do ônibus Y".
+- Só vale para poltrona livre do mesmo dia, no mesmo ônibus ou em outro. Duas pessoas não trocam entre si.
+- Se alguém ocupar a poltrona antes da confirmação: "A poltrona X acabou de ser ocupada". O passageiro continua onde estava, a planta é atualizada e dá para escolher outra.
+- Com todos os ônibus do dia lotados, **Trocar poltrona** fica desativado e a ficha explica o motivo.
+
+**API nova da Fatia 3:** cadastro de ônibus (SUC-144), alocação de poltronas (SUC-145), ocupação e passageiros por ônibus (SUC-146), ranking e pendências (SUC-147) e troca de poltrona (SUC-150).
 
 **No protótipo**
 - Os nomes e os números são ilustrativos.
-- Adicionar ônibus, Encerrar inscrições, Ver pendentes e Ver congregação não abrem nada.
+- Adicionar ônibus, Registrar pagamento, Encerrar inscrições, Ver pendentes e Ver congregação não abrem nada.
 - Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.
