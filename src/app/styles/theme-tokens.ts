@@ -200,6 +200,7 @@ export const themeTokens = {
     fab: "0 10px 24px rgb(31 110 90 / 0.35)",
     segment: "0 1px 3px rgb(16 24 40 / 0.12)",
     bus: "0 6px 14px rgb(16 24 40 / 0.06)",
+    busBoarding: "0 24px 40px rgb(13 43 69 / 0.1)",
     focusRing: "0 0 0 4px var(--suoac-color-primary-light)",
   },
   overlay: {
@@ -362,6 +363,7 @@ export const darkThemeTokens: ThemeVariant = {
     fab: "0 10px 24px rgb(0 0 0 / 0.45)",
     segment: "0 1px 3px rgb(0 0 0 / 0.4)",
     bus: "0 6px 14px rgb(0 0 0 / 0.3)",
+    busBoarding: "0 24px 40px rgb(0 0 0 / 0.35)",
     // Mesma declaracao do tema claro: a cor vem de um token que ja muda.
     focusRing: "0 0 0 4px var(--suoac-color-primary-light)",
   },

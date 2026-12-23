@@ -241,6 +241,8 @@
   --suoac-shadow-segment: 0 1px 3px rgb(16 24 40 / 0.12);
   /* Carroceria do onibus na planta de poltronas. */
   --suoac-shadow-bus: 0 6px 14px rgb(16 24 40 / 0.06);
+  /* A mesma carroceria, grande, no embarque do onibus. */
+  --suoac-shadow-bus-boarding: 0 24px 40px rgb(13 43 69 / 0.1);
   /*
    * Anel de foco dos campos. Nao tem par escuro porque nao precisa: a cor sai de
    * `--suoac-color-primary-light`, que ja muda de tema. Esta e a unica sombra
@@ -661,6 +663,7 @@ html[data-theme="dark"] {
   --suoac-shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
   --suoac-shadow-segment: 0 1px 3px rgb(0 0 0 / 0.4);
   --suoac-shadow-bus: 0 6px 14px rgb(0 0 0 / 0.3);
+  --suoac-shadow-bus-boarding: 0 24px 40px rgb(0 0 0 / 0.35);
 
   /* Scrim & overlay */
   --suoac-color-scrim: rgb(0 0 0 / 0.6);
@@ -722,6 +725,7 @@ html[data-theme="dark"] {
     --suoac-shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
     --suoac-shadow-segment: 0 1px 3px rgb(0 0 0 / 0.4);
     --suoac-shadow-bus: 0 6px 14px rgb(0 0 0 / 0.3);
+    --suoac-shadow-bus-boarding: 0 24px 40px rgb(0 0 0 / 0.35);
 
     /* Scrim & overlay */
     --suoac-color-scrim: rgb(0 0 0 / 0.6);

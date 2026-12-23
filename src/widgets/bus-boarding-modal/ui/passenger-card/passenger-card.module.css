@@ -1,0 +1,220 @@
+.card {
+  display: grid;
+  grid-template-areas:
+    "tile name close"
+    "tile trip close"
+    "document document status"
+    "note note note"
+    "actions actions actions";
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--suoac-space-3);
+}
+
+.tile {
+  grid-area: tile;
+}
+
+/* Só no tablet o nome e o status formam uma linha; nas outras larguras cada um tem o seu lugar. */
+.heading {
+  display: contents;
+}
+
+.name {
+  grid-area: name;
+  align-self: end;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--suoac-font-size-lead);
+  font-weight: var(--suoac-font-weight-semibold);
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* No celular o RG fica na linha do status, separado do resto. */
+.details {
+  display: contents;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+}
+
+.trip {
+  grid-area: trip;
+  align-self: start;
+  margin-top: 3px;
+}
+
+.days::before {
+  content: " · ";
+}
+
+.document {
+  grid-area: document;
+  margin-top: 14px;
+}
+
+.status {
+  grid-area: status;
+  justify-self: end;
+  margin-top: 14px;
+  padding: var(--suoac-space-1) 10px;
+  border-radius: var(--suoac-radius-pill);
+  background: var(--payment-soft);
+  color: var(--payment-text);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.actions {
+  display: flex;
+  grid-area: actions;
+  gap: var(--suoac-space-2);
+}
+
+.actions:not(:empty) {
+  margin-top: 14px;
+}
+
+.swap {
+  flex: 1;
+}
+
+.payment {
+  flex: 1.15;
+}
+
+.close {
+  display: grid;
+  grid-area: close;
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--suoac-radius-md);
+  background: transparent;
+  color: var(--suoac-color-text-secondary);
+  cursor: pointer;
+  place-items: center;
+}
+
+.close:hover {
+  background: var(--suoac-color-surface-muted);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+.note {
+  grid-area: note;
+  margin: 14px 0 0;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+  line-height: 1.4;
+}
+
+@media (min-width: 47.5rem) {
+  .card {
+    grid-template-areas:
+      "tile heading actions close"
+      "tile details actions close"
+      "note note note note";
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: 10px;
+  }
+
+  .tile {
+    margin-right: var(--suoac-space-2);
+  }
+
+  .heading {
+    display: flex;
+    grid-area: heading;
+    align-items: center;
+    align-self: end;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .status {
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+
+  .details {
+    display: flex;
+    grid-area: details;
+    flex-direction: column;
+    align-self: start;
+    gap: 3px;
+    margin-top: 3px;
+  }
+
+  .trip,
+  .document {
+    margin-top: 0;
+  }
+
+  .actions:not(:empty) {
+    margin-top: 0;
+  }
+
+  .swap,
+  .payment {
+    flex: none;
+  }
+
+  /* No desenho, o pagamento vem antes da troca quando os dois ficam ao lado da ficha. */
+  .payment {
+    order: -1;
+  }
+
+  .note {
+    margin-top: 10px;
+  }
+}
+
+@media (min-width: 80rem) {
+  .card {
+    grid-template-areas:
+      "tile name status actions close"
+      "tile details status actions close"
+      "note note note note note";
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  }
+
+  .heading {
+    display: contents;
+  }
+
+  .status {
+    align-self: center;
+    margin-right: var(--suoac-space-2);
+  }
+
+  /* Uma linha só: congregação, RG e dias. */
+  .details {
+    flex-direction: row;
+    gap: 0;
+    white-space: pre;
+  }
+
+  .trip {
+    display: contents;
+  }
+
+  .document {
+    order: 1;
+  }
+
+  .document::before {
+    content: " · ";
+  }
+
+  .days {
+    order: 2;
+  }
+}

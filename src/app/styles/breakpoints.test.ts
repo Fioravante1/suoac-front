@@ -46,6 +46,7 @@ const RESPONSIVE_DIRECTORIES: ReadonlyArray<[string, readonly string[]]> = [
   ["src/pages/team", PANEL_BREAKPOINTS],
   ["src/entities/bus", PANEL_BREAKPOINTS],
   ["src/widgets/bus-occupancy", PANEL_BREAKPOINTS],
+  ["src/widgets/bus-boarding-modal", PANEL_BREAKPOINTS],
 ];
 
 /**

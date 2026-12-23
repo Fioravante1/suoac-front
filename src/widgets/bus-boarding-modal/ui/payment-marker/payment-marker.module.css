@@ -1,0 +1,48 @@
+.tone[data-payment="PAID"] {
+  --payment-soft: var(--suoac-color-primary-light);
+  --payment-solid: var(--suoac-color-primary);
+  --payment-text: var(--suoac-color-primary);
+}
+
+.tone[data-payment="PARTIAL"] {
+  --payment-soft: var(--suoac-color-attention-soft);
+  --payment-solid: var(--suoac-color-attention-text);
+  /* O par do design system dá 4,47:1 no tema claro; um toque do texto principal passa dos 4,5:1. */
+  --payment-text: color-mix(in srgb, var(--suoac-color-attention-text) 92%, var(--suoac-color-text-primary));
+}
+
+.tone[data-payment="PENDING"] {
+  --payment-soft: var(--suoac-color-critical-soft);
+  --payment-solid: var(--suoac-color-critical);
+  --payment-text: var(--suoac-color-critical-dark);
+}
+
+.tone[data-payment="EXEMPT"] {
+  --payment-soft: var(--suoac-color-info-soft);
+  --payment-solid: var(--suoac-color-info);
+  --payment-text: var(--suoac-color-text-primary);
+}
+
+.marker {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--payment-solid);
+  border-radius: 50%;
+  background: var(--payment-solid);
+}
+
+.marker[data-payment="PARTIAL"] {
+  border-width: 1.5px;
+  background: linear-gradient(90deg, var(--payment-solid) 50%, transparent 50%);
+}
+
+.marker[data-payment="PENDING"] {
+  background: transparent;
+}
+
+.marker[data-payment="EXEMPT"] {
+  border-radius: 1px;
+  transform: rotate(45deg) scale(0.85);
+}

@@ -1,0 +1,189 @@
+/* Celular: cabeçalho e abas presos, a planta ou a lista rola, e o painel de ações é um sheet. */
+.view {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tabs {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--suoac-space-1);
+  margin: var(--suoac-space-3) var(--suoac-space-4) 0;
+  padding: var(--suoac-space-1);
+  border-radius: var(--suoac-radius-control);
+  background: var(--suoac-color-surface-muted);
+}
+
+.tab {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--suoac-radius-item);
+  background: transparent;
+  color: var(--suoac-color-text-secondary);
+  font-family: inherit;
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-semibold);
+  cursor: pointer;
+}
+
+.tab[aria-pressed="true"] {
+  background: var(--suoac-color-surface);
+  box-shadow: var(--suoac-shadow-segment);
+  color: var(--suoac-color-text-primary);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+.plan {
+  flex: 1;
+  min-height: 0;
+  padding: var(--suoac-space-3) var(--suoac-space-4) var(--sheet-clearance, 26px);
+  overflow-y: auto;
+}
+
+.compactLegend {
+  padding-bottom: var(--suoac-space-3);
+}
+
+.passengers {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.view[data-tab="passengers"] .plan,
+.view[data-tab="plan"] .passengers {
+  display: none;
+}
+
+.dock {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--suoac-space-4) var(--suoac-space-4) var(--suoac-space-6);
+  border-top: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-sheet) var(--suoac-radius-sheet) 0 0;
+  background: var(--suoac-color-surface);
+  box-shadow: var(--suoac-shadow-sheet);
+  transform: translateX(-50%);
+  animation-name: var(--suoac-animation-sheet-in);
+  animation-duration: var(--suoac-motion-duration-medium);
+  animation-timing-function: var(--suoac-motion-ease-standard);
+  animation-fill-mode: both;
+}
+
+/* Recebe o foco quando o botão acionado some: não é um controle, e não mostra anel. */
+.dock:focus {
+  outline: none;
+}
+
+/* Sem nada escolhido, a legenda acima da planta basta no celular. */
+.dock[data-empty] {
+  display: none;
+}
+
+.hint {
+  display: flex;
+  justify-content: center;
+}
+
+.hintText,
+.prompt {
+  margin: 0;
+}
+
+.prompt {
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.wideLegend {
+  display: none;
+}
+
+/* Tablet e desktop: uma página só, com tudo na ordem da leitura. */
+@media (min-width: 47.5rem) {
+  .view {
+    gap: 22px;
+    padding: var(--suoac-space-6) var(--suoac-space-6) var(--suoac-space-10);
+    overflow-y: auto;
+  }
+
+  .tabs,
+  .compactLegend {
+    display: none;
+  }
+
+  .view[data-tab] .plan,
+  .view[data-tab] .passengers {
+    display: block;
+    flex: none;
+  }
+
+  .plan {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .dock,
+  .dock[data-empty] {
+    position: static;
+    display: block;
+    flex-shrink: 0;
+    padding: 0;
+    /* O painel rola até aparecer inteiro, com folga na borda da tela. */
+    scroll-margin-block: var(--suoac-space-6);
+    border-top: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    animation-name: none;
+  }
+
+  .hint {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--suoac-space-2) 18px;
+    min-height: 60px;
+    color: var(--suoac-color-text-secondary);
+    font-size: var(--suoac-font-size-label);
+  }
+
+  .prompt {
+    color: var(--suoac-color-text-primary);
+    font-size: var(--suoac-font-size-label);
+  }
+
+  .wideLegend {
+    display: block;
+  }
+
+  .card {
+    padding: var(--suoac-space-4) var(--suoac-space-5);
+    border: 1px solid var(--suoac-color-border);
+    border-radius: var(--suoac-radius-account-menu);
+    background: var(--suoac-color-surface);
+    box-shadow: var(--suoac-shadow-xs), var(--suoac-shadow-sm);
+  }
+}
+
+/* 1120px de conteúdo no centro da tela, como no desenho de 1280px. */
+@media (min-width: 80rem) {
+  .view {
+    padding-inline: max(80px, calc((100% - 1120px) / 2));
+  }
+}

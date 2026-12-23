@@ -1,0 +1,50 @@
+.skeleton {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--suoac-space-6);
+  min-height: 0;
+  padding: var(--suoac-space-3) var(--suoac-space-4);
+  overflow: hidden;
+}
+
+.skeleton .bus {
+  flex-shrink: 0;
+  width: 100%;
+  height: 720px;
+  border-radius: 44px 44px 20px 20px;
+}
+
+.list {
+  display: none;
+}
+
+.skeleton .row {
+  width: 100%;
+  height: 52px;
+  border-radius: var(--suoac-radius-md);
+}
+
+@media (min-width: 47.5rem) {
+  .skeleton {
+    flex: none;
+    padding: 14px 0;
+  }
+
+  .skeleton .bus {
+    height: 270px;
+    border-radius: 44px 20px 20px 44px;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px var(--suoac-space-3);
+  }
+}
+
+@media (min-width: 80rem) {
+  .list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
