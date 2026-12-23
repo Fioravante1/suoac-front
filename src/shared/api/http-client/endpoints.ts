@@ -49,6 +49,7 @@ export const endpoints = {
     cancel: (id: string) => `/events/${id}/cancel` as const,
     delete: (id: string) => `/events/${id}` as const,
     dashboard: (eventId: string) => `/events/${eventId}/dashboard` as const,
+    overview: (eventId: string) => `/events/${eventId}/overview` as const,
     financialSummary: (eventId: string) => `/events/${eventId}/financial-summary` as const,
     congregationStatus: (eventId: string, congregationId: string) =>
       `/events/${eventId}/congregation-statuses/${congregationId}` as const,
