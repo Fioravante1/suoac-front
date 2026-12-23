@@ -222,7 +222,7 @@
   }
 
   .sheet {
-    max-width: 540px;
+    max-width: var(--modal-next-tablet-width, 540px);
     max-height: 84vh;
   }
 

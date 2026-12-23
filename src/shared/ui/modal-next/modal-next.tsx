@@ -32,6 +32,7 @@ import styles from "./modal-next.module.css";
  * declaradas na classe passada em `className`:
  *
  * - `--modal-next-width`: largura no desktop (480 a 1040px no desenho; padrao 540px);
+ * - `--modal-next-tablet-width`: largura do sheet no tablet (padrao 540px);
  * - `--modal-next-radius`: raio no desktop (padrao `--suoac-radius-modal`);
  * - `--modal-next-sheet-max-height`: altura maxima do sheet no celular (padrao 92dvh);
  * - `--modal-next-enter`: entrada do `wide` no celular (padrao o sheet; a busca
