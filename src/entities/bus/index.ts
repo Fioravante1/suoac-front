@@ -1,4 +1,4 @@
-export { eventOccupancyOptions, passengersWithoutSeatOptions } from "./api";
+export { busPassengersOptions, eventOccupancyOptions, passengersWithoutSeatOptions } from "./api";
 export {
   BUS_DEFAULT_CAPACITY,
   BUS_FILTERS,
@@ -7,6 +7,7 @@ export {
   OCCUPANCY_DAY_STATUSES,
   OCCUPANCY_SEVERITIES,
   OCCUPANCY_WARNING_THRESHOLD,
+  buildBusSeats,
   calculateOccupancyPercentage,
   countBusFilters,
   countBusesNeeded,
@@ -19,8 +20,12 @@ export {
   pickInitialOccupancyDayId,
 } from "./model";
 export type {
+  BusBoarding,
+  BusBoardingDay,
   BusFilter,
   BusOccupancy,
+  BusPassenger,
+  BusSeat,
   EventDayOccupancy,
   EventOccupancy,
   OccupancyDayStatus,

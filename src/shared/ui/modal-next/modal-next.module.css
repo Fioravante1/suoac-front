@@ -20,7 +20,8 @@
 }
 
 /* No celular o modal largo ocupa a tela inteira: sem fundo escurecido. */
-.root[data-variant="wide"] .scrim {
+.root[data-variant="wide"] .scrim,
+.root[data-variant="full"] .scrim {
   display: none;
 }
 
@@ -66,6 +67,16 @@
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--suoac-color-background);
   animation-name: var(--modal-next-enter, var(--suoac-animation-sheet-in));
+}
+
+/* Tela inteira em qualquer largura: nada muda no tablet nem no desktop. */
+.full {
+  inset: 0;
+  max-width: none;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--suoac-color-background);
+  transform: none;
+  animation-name: var(--suoac-animation-fade);
 }
 
 /*
@@ -256,7 +267,7 @@
  * de translate(-50%).
  */
 @media (min-width: 80rem) {
-  .root {
+  .root:not([data-variant="full"]) {
     display: flex;
     padding: var(--suoac-space-6);
     overflow-y: auto;

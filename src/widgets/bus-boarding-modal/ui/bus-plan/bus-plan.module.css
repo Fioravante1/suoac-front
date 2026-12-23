@@ -1,0 +1,344 @@
+/*
+ * As medidas da carroceria e das poltronas são as do desenho (`Embarque-*.dc.html`), só desta
+ * planta. Base: em pé, com a frente para cima. Do tablet em diante, deitada, com a frente à esquerda.
+ */
+.bus {
+  position: relative;
+  box-sizing: border-box;
+  padding: 44px 14px 18px;
+  border-radius: 44px 44px 20px 20px;
+  background: var(--suoac-color-surface);
+  box-shadow: inset 0 0 0 2.5px var(--suoac-color-border-strong);
+}
+
+.windshield {
+  position: absolute;
+  top: 10px;
+  right: 18px;
+  left: 18px;
+  height: 10px;
+  border-radius: 10px 10px 3px 3px;
+  background: var(--suoac-color-info-soft);
+  box-shadow: inset 0 0 0 1.5px var(--suoac-color-border-strong);
+}
+
+.front,
+.door {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-overline-sm);
+  font-weight: var(--suoac-font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.front {
+  position: absolute;
+  top: 25px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.steeringWheel,
+.frontWheels,
+.backWheels {
+  display: none;
+}
+
+.seats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) 14px repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 50px;
+  gap: 6px;
+}
+
+/* No vão de duas poltronas; o recorte apaga o contorno da carroceria. */
+.door {
+  position: relative;
+  display: grid;
+  grid-row: 8;
+  grid-column: 4 / 6;
+  place-items: center;
+}
+
+.door::after {
+  position: absolute;
+  top: 0;
+  right: -14px;
+  width: 4px;
+  height: 100%;
+  background: var(--suoac-color-background);
+  content: "";
+}
+
+.seat {
+  display: flex;
+  grid-row: var(--seat-row);
+  grid-column: var(--seat-column);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 6px 7px;
+  /* O sheet do celular cobre a base da tela: a poltrona escolhida rola para acima dele. */
+  scroll-margin-block: var(--suoac-space-4) 230px;
+  border: 0;
+  border-radius: 9px 9px 12px 12px;
+  background: transparent;
+  color: var(--suoac-color-text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard),
+    box-shadow var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard);
+}
+
+.seat:disabled {
+  cursor: default;
+}
+
+.seat[aria-disabled="true"] {
+  cursor: progress;
+}
+
+.seat:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-1);
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-overline);
+  font-weight: var(--suoac-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--suoac-font-size-caption);
+  font-weight: var(--suoac-font-weight-medium);
+  line-height: var(--suoac-line-height-tight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seat[data-kind="passenger"] {
+  background: var(--payment-soft);
+}
+
+/* O número sobre a cor do pagamento usa o texto do status: o cinza não alcança o contraste. */
+.seat[data-kind="passenger"] .number {
+  color: var(--payment-text);
+}
+
+.seat[data-kind="free"] {
+  box-shadow: inset 0 0 0 1.5px var(--suoac-color-border-strong);
+}
+
+.seat[data-kind="free"] .name {
+  color: var(--suoac-color-text-secondary);
+}
+
+.seat[data-kind="blocked"] {
+  background: var(--suoac-color-surface-muted);
+  opacity: 0.42;
+}
+
+.seat[data-kind="blocked"] .name {
+  color: var(--suoac-color-text-secondary);
+}
+
+.seat[data-kind="available"] {
+  background: var(--suoac-color-primary-light);
+  box-shadow: inset 0 0 0 2px var(--suoac-color-primary);
+  color: var(--suoac-color-primary);
+}
+
+.seat[data-kind="current"] {
+  box-shadow: inset 0 0 0 2px var(--suoac-color-text-primary);
+}
+
+.seat[data-kind="lost"] {
+  background: var(--suoac-color-critical-soft);
+  box-shadow: inset 0 0 0 2px var(--suoac-color-critical);
+  color: var(--suoac-color-critical-dark);
+}
+
+.seat[data-kind="target"] {
+  background: var(--suoac-color-primary);
+  color: var(--suoac-color-on-primary);
+}
+
+.seat:not([data-kind="passenger"], [data-kind="free"], [data-kind="blocked"]) .name {
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.seat:not([data-kind="passenger"], [data-kind="free"], [data-kind="blocked"]) .number {
+  color: inherit;
+}
+
+.seat[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--suoac-color-surface),
+    0 0 0 4px var(--seat-ring, var(--suoac-color-text-primary));
+  transform: translateY(-3px);
+}
+
+.seat[data-kind="target"] {
+  --seat-ring: var(--suoac-color-primary);
+}
+
+@media (min-width: 47.5rem) {
+  .stage {
+    display: flex;
+    justify-content: center;
+    padding: 14px 0 26px;
+  }
+
+  .bus {
+    --bus-padding-block: 20px;
+
+    width: 100%;
+    padding: var(--bus-padding-block) 16px var(--bus-padding-block) 64px;
+    border-radius: 44px 20px 20px 44px;
+    box-shadow:
+      inset 0 0 0 3px var(--suoac-color-border-strong),
+      var(--suoac-shadow-bus-boarding);
+  }
+
+  .windshield {
+    top: 20px;
+    right: auto;
+    bottom: 20px;
+    left: 12px;
+    width: 14px;
+    height: auto;
+    border-radius: 12px 3px 3px 12px;
+    box-shadow: inset 0 0 0 2px var(--suoac-color-border-strong);
+  }
+
+  .steeringWheel {
+    position: absolute;
+    top: 28px;
+    left: 35px;
+    display: block;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 3px var(--suoac-color-text-secondary);
+    opacity: 0.6;
+  }
+
+  .front {
+    top: auto;
+    bottom: 28px;
+    left: 41px;
+    transform: rotate(180deg);
+    writing-mode: vertical-rl;
+  }
+
+  /* Cada par de rodas é um elemento só, com as pontas pintadas acima e abaixo da carroceria. */
+  .frontWheels,
+  .backWheels {
+    position: absolute;
+    top: -8px;
+    bottom: -8px;
+    z-index: 0;
+    display: block;
+    width: 60px;
+    background:
+      linear-gradient(var(--suoac-color-text-secondary) 0 0) top / 100% 8px no-repeat,
+      linear-gradient(var(--suoac-color-text-secondary) 0 0) bottom / 100% 8px no-repeat;
+    border-radius: 5px;
+    opacity: 0.55;
+  }
+
+  .frontWheels {
+    left: 130px;
+  }
+
+  .backWheels {
+    right: 70px;
+  }
+
+  .seats {
+    position: relative;
+    width: 100%;
+    grid-template-rows: 48px 48px 14px 48px 48px;
+    grid-template-columns: repeat(var(--row-count), minmax(0, 1fr));
+    grid-auto-rows: auto;
+    gap: 6px 3px;
+  }
+
+  .seat {
+    grid-row: var(--seat-column);
+    grid-column: var(--seat-row);
+    padding: 5px 3px;
+    scroll-margin-block: var(--suoac-space-6);
+  }
+
+  /* Sem o marcador na frente, o número encostaria no contorno. */
+  .seat:not([data-kind="passenger"], [data-kind="blocked"]) {
+    padding-left: 6px;
+  }
+
+  .name {
+    font-size: var(--suoac-font-size-overline);
+  }
+
+  .door {
+    grid-row: 4 / 6;
+    grid-column: 8;
+    align-items: end;
+    margin-bottom: calc(-1 * var(--bus-padding-block) - 20px);
+    line-height: 16px;
+  }
+
+  .door::after {
+    top: auto;
+    right: 0;
+    bottom: 20px;
+    width: 100%;
+    height: 4px;
+    background: var(--suoac-color-surface);
+  }
+}
+
+@media (min-width: 80rem) {
+  .bus {
+    --bus-padding-block: 22px;
+
+    width: auto;
+    max-width: 100%;
+    padding-right: 26px;
+    padding-left: 118px;
+    border-radius: 56px 22px 22px 56px;
+  }
+
+  .steeringWheel {
+    left: 52px;
+  }
+
+  .front {
+    left: 58px;
+  }
+
+  .seats {
+    grid-template-rows: 46px 46px 16px 46px 46px;
+    grid-template-columns: repeat(var(--row-count), minmax(0, 74px));
+    gap: 7px 6px;
+  }
+
+  .seat {
+    padding: 5px 6px;
+  }
+
+  .name {
+    font-size: var(--suoac-font-size-caption);
+  }
+}

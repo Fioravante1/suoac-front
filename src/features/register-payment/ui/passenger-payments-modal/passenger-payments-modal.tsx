@@ -129,6 +129,8 @@ export function PassengerPaymentsModal({
     // Marcamos como stale para refazer o fetch ao voltar, evitando exibir valores defasados.
     queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
     queryClient.invalidateQueries({ queryKey: queryKeys.financialSummary.all });
+    // O embarque do ônibus pinta cada poltrona pelo status do pagamento.
+    queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
   }
 
   const deleteMutation = useMutation({

@@ -1,0 +1,57 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { LUCIA, buildBoarding, buildFullBus, buildPassenger } from "../../boarding-testing";
+import { buildBoardingSeats } from "../../model";
+
+import { BusPlan } from "./bus-plan";
+
+const seats = buildBoardingSeats(buildFullBus(1), null, null);
+const getSeat = (number: number) => screen.getByRole("button", { name: new RegExp(`^Poltrona ${number},`) });
+
+describe("BusPlan", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("é uma parada só do Tab, e as setas levam o foco", () => {
+    render(<BusPlan label="Planta" seats={seats} onSelect={vi.fn()} />);
+    expect(screen.getAllByRole("button").filter((seat) => seat.tabIndex === 0)).toEqual([getSeat(1)]);
+
+    getSeat(1).focus();
+    fireEvent.keyDown(getSeat(1), { key: "ArrowDown" });
+
+    expect(getSeat(5)).toHaveFocus();
+    expect(getSeat(5)).toHaveAttribute("tabindex", "0");
+    expect(getSeat(1)).toHaveAttribute("tabindex", "-1");
+  });
+
+  it("com a planta deitada, a seta para a direita vai à fileira seguinte", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(900);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(230);
+    render(<BusPlan label="Planta" seats={seats} onSelect={vi.fn()} />);
+
+    fireEvent.keyDown(getSeat(1), { key: "ArrowRight" });
+
+    expect(getSeat(5)).toHaveFocus();
+  });
+
+  it("o Tab entra pela poltrona escolhida", () => {
+    const boarding = buildBoarding(3, [LUCIA, buildPassenger(2)]);
+    render(
+      <BusPlan label="Planta" seats={buildBoardingSeats(boarding, LUCIA.eventPassengerId, null)} onSelect={vi.fn()} />,
+    );
+
+    expect(getSeat(14)).toHaveAttribute("tabindex", "0");
+    expect(getSeat(6)).toBeDisabled();
+  });
+
+  it("travada, não escolhe", () => {
+    const onSelect = vi.fn();
+    const { rerender } = render(<BusPlan label="Planta" seats={seats} isLocked onSelect={onSelect} />);
+    fireEvent.click(getSeat(1));
+    expect(onSelect).not.toHaveBeenCalled();
+
+    rerender(<BusPlan label="Planta" seats={seats} onSelect={onSelect} />);
+    fireEvent.click(getSeat(1));
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ number: 1 }));
+  });
+});
