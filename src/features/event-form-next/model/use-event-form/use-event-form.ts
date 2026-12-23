@@ -142,6 +142,8 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
       predicate: (query) => options.includeSelection === true || query.queryKey[2] !== queryKeys.events.selected("")[2],
     });
     queryClient.invalidateQueries({ queryKey: queryKeys.eventDays.all });
+    // Dias, horários e cancelamentos aparecem na ocupação, e cancelar libera as poltronas.
+    queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
     queryClient.invalidateQueries({ queryKey: queryKeys.congregations.all });
     queryClient.invalidateQueries({ queryKey: queryKeys.financialSummary.all });
     queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });

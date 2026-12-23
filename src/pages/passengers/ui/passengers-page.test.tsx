@@ -4,6 +4,8 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { fetchCircuitPassengers, fetchPassengers } from "@/entities/passenger/api";
+import { updatePassengerAction } from "@/features/update-passenger";
+import { queryKeys } from "@/shared/api";
 
 import { PassengersPage } from "./passengers-page";
 
@@ -165,6 +167,37 @@ describe("PassengersPage", () => {
     // Refetch em andamento: skeleton volta e os dados antigos somem.
     await waitFor(() => expect(screen.getByRole("status")).toBeInTheDocument());
     expect(screen.queryAllByText("Maria")).toHaveLength(0);
+  });
+
+  it("ao editar o cadastro, atualiza também a ocupação, que lista os nomes", async () => {
+    const passenger = {
+      id: "p-1",
+      name: "Maria",
+      rg: "12.345.678-9",
+      phone: null,
+      observations: null,
+      congregationId: "congregation-1",
+      congregationName: "Congregação A",
+      createdAt: "2026-01-01T00:00:00Z",
+      updatedAt: "2026-01-01T00:00:00Z",
+    };
+    fetchPassengersMock.mockResolvedValue({
+      data: [passenger],
+      meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
+    });
+    vi.mocked(updatePassengerAction).mockResolvedValue({ success: true, data: passenger });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
+    render(
+      <QueryClientProvider client={queryClient}>
+        <PassengersPage />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click((await screen.findAllByRole("button", { name: /editar/i }))[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all }));
   });
 
   it("exibe campo de busca sem botão Buscar", () => {

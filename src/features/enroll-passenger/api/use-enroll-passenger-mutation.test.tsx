@@ -43,6 +43,7 @@ describe("useEnrollPassengerMutation", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.passengers.all });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all });
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.financialSummary.all });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all });
   });
 
   it("não confirma nem atualiza nada quando a inscrição é recusada: o erro fica no modal", async () => {

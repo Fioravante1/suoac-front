@@ -1,9 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
 import { CongregationsPage } from "./congregations-page";
 import { fetchCongregations } from "@/entities/congregation/api/congregation.queries";
+import { queryKeys } from "@/shared/api";
+import { updateCongregationAction } from "../api/update-congregation-action";
 
 vi.mock("@/shared/auth", () => ({
   useAuthPermissions: () => ({
@@ -80,5 +82,35 @@ describe("CongregationsPage", () => {
     render(<CongregationsPage />, { wrapper: createWrapper() });
 
     expect(screen.getByRole("status")).toBeInTheDocument();
+  });
+
+  it("ao editar a congregação, atualiza também a ocupação, que mostra o nome dela", async () => {
+    const congregation = {
+      id: "c-1",
+      name: "Taquaral",
+      code: "105478",
+      email: null,
+      city: "Campinas",
+      circuitId: "circuit-1",
+      createdAt: "2026-01-01T00:00:00.000Z",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    };
+    fetchCongregationsMock.mockResolvedValue({
+      data: [congregation],
+      meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
+    });
+    vi.mocked(updateCongregationAction).mockResolvedValue({ success: true, data: congregation });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
+    render(
+      <QueryClientProvider client={queryClient}>
+        <CongregationsPage />
+      </QueryClientProvider>,
+    );
+
+    fireEvent.click((await screen.findAllByRole("button", { name: "Editar Taquaral" }))[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all }));
   });
 });
