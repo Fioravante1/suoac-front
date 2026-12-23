@@ -1,8 +1,8 @@
 # SUOAC — Estratégia de Redesign Incremental
 
 **Criado em:** 09/10/2026
-**Status:** em execução — Fatia 2 em andamento
-**Última atualização:** 18/12/2026
+**Status:** em execução — Fatia 2 entregue, com o corte adiado para o fim; Fatia 3 planejada
+**Última atualização:** 23/12/2026
 **Proposta de design:** `docs/design_handoff_suoac_redesign/`
 
 Este documento define **como** o redesign do SUOAC será executado sem parar a aplicação atual, que já
@@ -19,7 +19,7 @@ mudam no `AGENTS.md` durante a transição.
 | P1  | O backend é nosso. Funcionalidades novas (ônibus/poltronas, importação, notificações, busca, autocadastro, recuperação de senha, convite) ganham endpoints próprios.                                                          | Cada fatia tem um par front/API. A flag da fatia só liga quando a API está de pé em staging.                                                                                                          |
 | P2  | **Web responsivo, em três larguras.** O SUOAC web funciona em celular (abaixo de 760px), tablet (760px a 1023px) e desktop (1024px em diante). Cada fatia nasce responsiva. Substitui o desktop-first de 09/10/2026 (SUC-83). | A regra desktop-first sai de `.claude/rules/ui-e-design-system.md`. O desenho de celular e tablet vem do handoff; sem desenho, a fatia não é responsiva. Larguras de corte em `--suoac-breakpoint-*`. |
 | P3  | **Sem app nativo.** O celular usa a mesma aplicação web, que ganha instalação (PWA) em card próprio (SUC-84).                                                                                                                 | A fase mobile separada deixa de existir. Não bloqueia nenhuma fatia.                                                                                                                                  |
-| P4  | Rollout por ambiente: flag ligada em `staging.suoac.com` primeiro; produção liga por fatia, depois de aprovada.                                                                                                               | Sem `identify()` nem targeting por usuário. Override individual em produção via Vercel Toolbar (§4.4).                                                                                                |
+| P4  | Rollout por ambiente: flag ligada em `staging.suoac.com` primeiro; produção liga no fim do redesign, com todas as abas prontas (§4.6).                                                                                        | Sem `identify()` nem targeting por usuário. Override individual em produção via Vercel Toolbar (§4.4).                                                                                                |
 | P5  | A primeira fatia é a **tela de Login**.                                                                                                                                                                                       | É a fatia mais isolada do sistema: nenhuma outra tela depende dela, e ela não depende do shell. Serve para exercitar toda a mecânica (flag, tokens, tema escuro, corte) com risco mínimo.             |
 
 > P4 não é só preferência: na tela de login **não existe usuário identificado**, então targeting por
@@ -255,6 +255,23 @@ Enquanto a flag existe, ela é também o kill switch da fatia: deu problema em p
 usuário volta à tela antiga em segundos, sem deploy. **Esse é o motivo pelo qual o código antigo não
 pode ser apagado no mesmo PR que liga a flag** — ver §6.
 
+### 4.6 Produção só no fim do redesign (22/12/2026, SUC-114)
+
+O shell novo com telas v1 dentro não ficou satisfatório, e o usuário decidiu não levar essa mistura
+para produção. `REDESIGN_APP_SHELL` e as flags das abas só ligam em produção quando todas as abas
+estiverem prontas. Até lá, cada fatia é validada em staging. O login ficou fora disso: já foi ligado
+e cortado.
+
+O que muda nas regras acima:
+
+- **Flag de aba depende do shell.** A tela nova de uma aba só aparece com `REDESIGN_APP_SHELL` e a
+  flag da aba ligadas. Sem o shell, vale a tela atual, seja qual for o valor da flag da aba.
+- **O kill switch tem dois níveis.** Desligar a flag da aba devolve só aquela aba à tela antiga;
+  desligar a do shell devolve o sistema inteiro.
+- **O teto de duas flags (§4.2) não impede começar as fatias 3 a 9**, porque nenhuma delas está
+  ligada em produção. Na ativação final ele é ultrapassado de propósito, uma única vez. Depois dela,
+  a prioridade é cortar: nenhum trabalho novo de redesign começa antes dos cortes.
+
 ---
 
 ## 5. Ordem das fatias
@@ -267,11 +284,11 @@ dependência de API nova, e valor entregue.
 | 0   | **Fundação**                 | —              | não      | Tokens dark, escopo de contenção do legado, primitivos novos, `ThemeProvider` por cookie. Sem flag: é aditivo e invisível até alguém usar. |
 | 1   | **Login**                    | Fundação       | sim      | Recuperação de senha, aceite de convite e autocadastro de circuito **não existem hoje** (§7). O login em si usa a API atual.               |
 | 2   | **Shell do evento**          | Fundação       | parcial  | Faixa fixa, seletor de evento, abas, avatar, encerrar inscrições. Substitui `widgets/app-shell`. Pré-requisito de todas as abas.           |
-| 3   | **Visão geral**              | Shell          | sim      | Ocupação por poltrona é a maior dependência de backend do projeto.                                                                         |
+| 3   | **Visão geral**              | Shell          | sim      | Ocupação por poltrona é a maior dependência de backend do projeto. Inclui adicionar ônibus (§5.2).                                         |
 | 4   | **Passageiros + importação** | Shell          | sim      | Importação de planilha com classificação por RG.                                                                                           |
 | 5   | **Financeiro**               | Shell          | pouca    | Mais próximo do que já existe; bom candidato a adiantar se a API de ônibus atrasar.                                                        |
 | 6   | **Congregações**             | Shell          | sim      | Código de congregação e coordenador/assistente com convite.                                                                                |
-| 7   | **Ônibus**                   | Shell, Fatia 3 | sim      | Criar/excluir ônibus com realocação e renumeração.                                                                                         |
+| 7   | **Ônibus**                   | Shell, Fatia 3 | sim      | Aba Ônibus, detalhe e edição, e exclusão com realocação e renumeração. Adicionar foi para a Fatia 3.                                       |
 | 8   | **Listas e exportações**     | Shell, Fatia 7 | parcial  | Já existe export de inscritos; muda formato e seleção de colunas.                                                                          |
 | 9   | **Busca ⌘K e notificações**  | Shell          | sim      | Transversal; depois das abas existirem para serem alvo da busca.                                                                           |
 | 10  | **Corte final do legado**    | todas          | —        | Remoção do legado e limpeza de flags e do escopo de contenção. O celular não é mais desta fatia: cada fatia nasce responsiva (P2).         |
@@ -331,9 +348,35 @@ usam endpoints que já existem.
 - SUC-99: o que acontece com datas e prazos ao duplicar um evento.
 - SUC-100: como as devoluções são registradas, e por quem.
 
+### 5.2 Decisões da Fatia 3 (23/12/2026, SUC-7)
+
+O handoff cobre a Visão geral nas três larguras: `SUOAC Dashboard v3.dc.html` no desktop e a tela
+Início do `SUOAC Dashboard Mobile.dc.html` no celular e no tablet. Os estados que faltam estão no
+SUC-143.
+
+| Decisão                                                                        | Motivo                                                                                                                                 |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Poltrona individual** por passageiro e dia, sem cotas por congregação.       | Os requisitos previam cotas e controle numérico. O redesign mostra quem está em cada poltrona, e as Fatias 4, 7 e 8 usam o mesmo dado. |
+| **"Adicionar ônibus" entra nesta fatia**, vindo da Fatia 7.                    | Sem ônibus cadastrado, a ocupação ficaria sempre vazia.                                                                                |
+| As **poltronas são alocadas pelo sistema**.                                    | A regra está nos requisitos do backend (`SUOAC_REQUISITOS_v2.md`, seção 2.7.5) e não se repete aqui.                                   |
+| **Inscrição sem vaga é aceita**, e o passageiro fica sem poltrona.             | Impedir a inscrição travaria as congregações enquanto o circuito contrata mais ônibus. O painel alerta.                                |
+| **Rastreamento em "Em breve"**, sem o modal "Quem compartilha a localização?". | Não existe envio de localização. Escolher o responsável agora prometeria algo que não funciona.                                        |
+| **"Enviar lembrete" e "Exportar" em "Em breve"**.                              | São das Fatias 9 (SUC-13) e 8 (SUC-12).                                                                                                |
+| **`REDESIGN_OVERVIEW` só tem efeito com o shell novo ligado.**                 | A Visão geral nova depende da faixa, do resumo e das abas do shell (§4.6).                                                             |
+
+A fatia também traz a **Visão geral dos papéis da congregação** (SUC-152), que o SUC-113 deixou para
+cá, e a **troca de poltrona** (SUC-150).
+
+**API nova da fatia:** cadastro de ônibus (SUC-144), alocação de poltronas (SUC-145), ocupação e
+passageiros por ônibus (SUC-146), ranking e pendências (SUC-147), troca de poltrona (SUC-150) e
+lugares livres para a congregação (SUC-152).
+
 ---
 
 ## 6. Critério de corte (quando o antigo morre)
+
+As fatias 2 a 9 ligam em produção juntas (§4.6), então os cortes delas acontecem no fim do redesign,
+cada um no seu PR.
 
 Uma fatia só é cortada quando todas as condições abaixo são verdadeiras:
 
@@ -442,8 +485,10 @@ etapa 3, porque a unicidade é do servidor. O identificador exibido como Circuit
 `field` (`coordinator.email`, `circuit.name`, `congregations.N.code`), e a tela precisa saber voltar
 para a etapa que contém aquele campo.
 
-**Demais fatias:** ônibus e poltronas (modelo de dados novo, inclusive `legs[dia] = {bus, seat}` por
-passageiro), importação de planilha com deduplicação por RG, notificações, busca global,
+**Fatia 3 — Visão geral:** ônibus e poltronas, com um modelo de dados novo. A lista por card está na
+§5.2.
+
+**Demais fatias:** importação de planilha com deduplicação por RG, notificações, busca global,
 código de congregação, coordenador/assistente por congregação.
 
 Regra de sequenciamento: **a flag de uma fatia não liga em staging antes da API dela estar em
@@ -518,7 +563,7 @@ Sequência fixa, repetida em cada fatia:
 4. **PR 2 — flag + fachada.** A rota passa a escolher. Flag desligada por padrão
    (`defaultValue: false`, como o helper já faz). Issue de remoção criada.
 5. **Validação em staging** com a flag ligada.
-6. **Produção**: flag ligada, override individual antes se quiser conferir com dados reais.
+6. **Produção**: flag ligada no fim do redesign, junto com as demais abas (§4.6).
 7. **Observação** pelo período definido em §6.
 8. **PR 3 — corte.** Apaga o antigo, renomeia o novo, remove a flag.
 
@@ -569,8 +614,8 @@ Regras que valem junto com esse fluxo:
 
 | Risco                                         | Mitigação                                                                                                                                                                                                                                           |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Flags acumulam e o legado nunca morre         | Teto de 2 flags de redesign vivas em produção (§4.2); corte é PR próprio e priorizado.                                                                                                                                                              |
-| Shell novo com abas v1 dentro fica incoerente | Período curto e assumido; escopo de contenção de tema evita o pior (ilegibilidade). Priorizar as abas logo após a Fatia 2.                                                                                                                          |
+| Flags acumulam e o legado nunca morre         | Teto de 2 flags de redesign vivas em produção (§4.2), com uma exceção na ativação final (§4.6); corte é PR próprio e priorizado.                                                                                                                    |
+| Shell novo com abas v1 dentro fica incoerente | Não vai para produção: o shell só liga com todas as abas prontas (§4.6). Em staging, o escopo de contenção de tema evita o pior (ilegibilidade). Priorizar as abas logo após a Fatia 2.                                                             |
 | API nova atrasa e trava a fila                | Fatia 5 (Financeiro) é a de menor dependência — serve de fatia de folga para não parar o front.                                                                                                                                                     |
 | Tema escuro vaza para telas não redesenhadas  | `LegacyThemeScope` (§3.3), removido no corte final.                                                                                                                                                                                                 |
 | Fatia redesenhada sem desenho de celular      | O card de cada fatia exige o desenho nas três larguras antes de começar. Na Fatia 2, resolvido em 28/10/2026: o handoff cobre o painel nas três larguras, e o que falta desenhar virou card impeditivo (§5.1). As Fatias 3 a 9 conferem ao começar. |
@@ -589,7 +634,7 @@ consome — a dependência front/API precisa ficar visível no mesmo board.
 | 0 — Fundação                 | SUC-4  | histórias criadas  |
 | 1 — Login e acesso           | SUC-5  | histórias criadas  |
 | 2 — Shell do evento          | SUC-6  | histórias criadas  |
-| 3 — Visão geral e ocupação   | SUC-7  | quebrar ao iniciar |
+| 3 — Visão geral e ocupação   | SUC-7  | histórias criadas  |
 | 4 — Passageiros e importação | SUC-8  | quebrar ao iniciar |
 | 5 — Financeiro               | SUC-9  | quebrar ao iniciar |
 | 6 — Congregações             | SUC-10 | quebrar ao iniciar |
@@ -598,10 +643,11 @@ consome — a dependência front/API precisa ficar visível no mesmo board.
 | 9 — Busca e notificações     | SUC-13 | quebrar ao iniciar |
 | 10 — Corte final             | SUC-14 | quebrar ao iniciar |
 
-As fatias 3 a 10 ganham histórias **no início da própria fatia**, não agora: o contrato de API de
+As fatias 4 a 10 ganham histórias **no início da própria fatia**, não agora: o contrato de API de
 cada uma muda o formato das histórias de front, e card escrito com seis meses de antecedência é card
 reescrito. A Fatia 2 foi quebrada em 28/10/2026, do SUC-96 ao SUC-116, mais o SUC-118, aberto
 durante o SUC-105 (§5.1). A devolução de evento cancelado (SUC-100) foi para o épico da Fatia 5.
+A Fatia 3 foi quebrada em 23/12/2026, do SUC-142 ao SUC-155 (§5.2).
 
 Labels em uso: `redesign`, `fatia-N`, `frontend`, `backend`, `design-system`, `feature-flags`,
 `corte-legado`, `divida-temporaria`, `decisao`, `testes`, `documentacao`, `bug`.
