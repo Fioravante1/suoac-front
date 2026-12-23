@@ -6,7 +6,7 @@ import { eventOccupancyOptions } from "@/entities/bus";
 import { useQuery } from "@/shared/api";
 import { PanelErrorState } from "@/shared/ui/panel-error-state";
 
-import { EventOccupancyDetails, type AddBusHandler } from "../event-occupancy";
+import { EventOccupancyDetails, type AddBusHandler, type SelectBusHandler } from "../event-occupancy";
 import { OccupancyHeader } from "../occupancy-header";
 import { OccupancySkeleton } from "../occupancy-skeleton";
 
@@ -19,7 +19,7 @@ type BusOccupancyCardProps = Readonly<{
   /** Abre o cadastro de ônibus com o dia já escolhido (SUC-149). Sem ela, a ação fica "Em breve". */
   onAddBus?: AddBusHandler;
   /** Abre o embarque do ônibus (SUC-150). Sem ela, a ação fica "Em breve". */
-  onSelectBus?: (busId: string) => void;
+  onSelectBus?: SelectBusHandler;
 }>;
 
 /**

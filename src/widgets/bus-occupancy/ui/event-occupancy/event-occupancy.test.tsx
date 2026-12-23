@@ -109,6 +109,15 @@ describe("EventOccupancyDetails", () => {
     expect(onAddBus).toHaveBeenCalledWith("saturday", sectionRef);
   });
 
+  it("ao abrir um ônibus, informa para onde o foco volta se ele sair do filtro", () => {
+    const onSelectBus = vi.fn();
+    const { sectionRef } = renderDetails({ onSelectBus, occupancy: { days: [SATURDAY] } });
+
+    fireEvent.click(screen.getByRole("button", { name: /ônibus 2/i }));
+
+    expect(onSelectBus).toHaveBeenCalledWith("bus-2", sectionRef);
+  });
+
   it("leva o foco ao filtro Todos ao limpar um filtro vazio", () => {
     renderDetails({ occupancy: { days: [SATURDAY] } });
     fireEvent.click(screen.getByRole("button", { name: "Com vagas 0" }));

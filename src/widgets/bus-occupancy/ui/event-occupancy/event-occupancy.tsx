@@ -20,6 +20,9 @@ import styles from "./event-occupancy.module.css";
  */
 export type AddBusHandler = (dayId: string, returnFocusRef: RefObject<HTMLElement | null>) => void;
 
+/** Abre o embarque do ônibus. `sectionRef` recebe o foco se o ônibus tiver saído do filtro ao fechar. */
+export type SelectBusHandler = (busId: string, sectionRef: RefObject<HTMLElement | null>) => void;
+
 type EventOccupancyDetailsProps = Readonly<{
   eventId: string;
   occupancy: EventOccupancy;
@@ -28,7 +31,7 @@ type EventOccupancyDetailsProps = Readonly<{
   sectionRef: RefObject<HTMLElement | null>;
   canAddBus: boolean;
   onAddBus?: AddBusHandler;
-  onSelectBus?: (busId: string) => void;
+  onSelectBus?: SelectBusHandler;
 }>;
 
 /**
@@ -64,6 +67,7 @@ export function EventOccupancyDetails({
   const hasBuses = getDayState(selectedDay) === DAY_STATES.WITH_BUSES;
   const hint = isDesktop || isSingleDay ? getOccupancyHint(selectedDay, isSingleDay) : undefined;
   const addBusToDay = onAddBus && (() => onAddBus(selectedDay.id, sectionRef));
+  const selectBus = onSelectBus && ((busId: string) => onSelectBus(busId, sectionRef));
   const addBusFromList =
     onAddBus &&
     (() => {
@@ -127,7 +131,7 @@ export function EventOccupancyDetails({
               key={`${selectedDay.id}-${state.filter}`}
               buses={isDesktop ? state.pageBuses : state.filteredBuses}
               isDesktop={isDesktop}
-              onSelectBus={onSelectBus}
+              onSelectBus={selectBus}
               onClearFilter={clearFilter}
             />
           </div>

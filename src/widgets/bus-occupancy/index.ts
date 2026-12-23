@@ -1,2 +1,2 @@
-export { BusOccupancyCard } from "./ui";
+export { BusOccupancyCard, WithoutSeatDialog } from "./ui";
 export type { AddBusHandler } from "./ui";
