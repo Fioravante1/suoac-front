@@ -42,6 +42,7 @@ const RESPONSIVE_DIRECTORIES: ReadonlyArray<[string, readonly string[]]> = [
   ["src/widgets/app-shell-next", PANEL_BREAKPOINTS],
   ["src/features/event-form-next", PANEL_BREAKPOINTS],
   ["src/features/my-profile", PANEL_BREAKPOINTS],
+  ["src/features/event/add-buses", PANEL_BREAKPOINTS],
   ["src/pages/team", PANEL_BREAKPOINTS],
   ["src/entities/bus", PANEL_BREAKPOINTS],
   ["src/widgets/bus-occupancy", PANEL_BREAKPOINTS],

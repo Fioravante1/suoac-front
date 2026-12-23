@@ -499,3 +499,28 @@ export function buildCongregationStatus(eventId, congregationId, status, isTouch
     createdAt: "2026-10-01T12:00:00.000Z",
   };
 }
+
+/** Ocupação do evento por dia, sem inscritos: só os ônibus cadastrados durante o teste. */
+export function buildOccupancy(event, buses) {
+  return {
+    days: event.days.map((day) => {
+      const dayBuses = buses.filter((bus) => bus.eventDayId === day.id);
+      const capacity = dayBuses.length * 46;
+
+      return {
+        eventDayId: day.id,
+        date: day.date,
+        label: day.label,
+        status: day.status,
+        departureTime: day.departureTime,
+        returnTime: day.returnTime,
+        passengers: 0,
+        capacity,
+        occupied: 0,
+        free: capacity,
+        withoutSeat: 0,
+        buses: dayBuses.map(({ id, number, label }) => ({ id, number, label, capacity: 46, occupiedSeats: [] })),
+      };
+    }),
+  };
+}

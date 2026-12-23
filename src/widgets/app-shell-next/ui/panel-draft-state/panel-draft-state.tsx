@@ -1,16 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
 
+import { eventOccupancyOptions } from "@/entities/bus";
 import { circuitSummaryOptions } from "@/entities/circuit";
 import type { Event } from "@/entities/event";
+import { AddBusesModal } from "@/features/event/add-buses";
 import { usePublishEvent } from "@/features/event/publish-event";
 import { useQuery } from "@/shared/api";
+import { useAuthPermissions } from "@/shared/auth";
 import { VisuallyHidden } from "@/shared/ui/visually-hidden";
 
 import { buildDraftChecklist, getDraftEventDescription, ON_PUBLISH_STEPS, useEventFormActions } from "../../model";
-import { ComingSoonButton } from "../coming-soon-button";
 
 import styles from "./panel-draft-state.module.css";
 
@@ -20,7 +23,14 @@ import styles from "./panel-draft-state.module.css";
  */
 export function PanelDraftState({ event }: Readonly<{ event: Event }>) {
   const summary = useQuery(circuitSummaryOptions(event.circuitId));
-  const checklist = buildDraftChecklist(event, summary.data?.activeCongregationCount);
+  const { isCircuitUser } = useAuthPermissions();
+  const occupancy = useQuery({
+    ...eventOccupancyOptions(event.id),
+    enabled: isCircuitUser,
+    throwOnError: false,
+  });
+  const [isAddingBuses, setIsAddingBuses] = useState(false);
+  const checklist = buildDraftChecklist(event, summary.data?.activeCongregationCount, occupancy.data);
   const description = getDraftEventDescription(event);
   const { publish, isPublishing, error } = usePublishEvent(event.id);
   const formActions = useEventFormActions();
@@ -79,8 +89,16 @@ export function PanelDraftState({ event }: Readonly<{ event: Event }>) {
                   {item.action.label}
                 </button>
               )}
-              {!item.isDone && item.action.kind === "coming-soon" && (
-                <ComingSoonButton label={item.action.label} variant="compact" />
+              {/* Continua depois de pronto: cada envio aceita poucos ônibus, e o evento pode ter muitos. */}
+              {isCircuitUser && item.action.kind === "add-buses" && (
+                <button
+                  type="button"
+                  className={styles.edit}
+                  aria-label="Adicionar ônibus"
+                  onClick={() => setIsAddingBuses(true)}
+                >
+                  {item.action.label}
+                </button>
               )}
             </li>
           ))}
@@ -128,6 +146,7 @@ export function PanelDraftState({ event }: Readonly<{ event: Event }>) {
           ))}
         </ol>
       </aside>
+      <AddBusesModal eventId={event.id} open={isAddingBuses} onClose={() => setIsAddingBuses(false)} />
     </section>
   );
 }
