@@ -532,6 +532,12 @@ No SUOAC:
   decide qual versão é montada (`useIsPanelDesktop`, de `shared/lib`): plantas em pé, de quatro em
   quatro, no desktop, e carrossel no celular e no tablet. A falha da consulta fica dentro do bloco.
   Quem monta o widget na Visão geral é o SUC-151.
+- `bus-boarding-modal` — embarque de um ônibus (SUC-150), para os papéis do circuito: a planta com o
+  nome e o status do pagamento em cada poltrona, a lista de passageiros, o registro de pagamento e a
+  troca de poltrona. Expõe `BusBoardingModal` (`event`, `initialBusId`, `userRole`, `onClose`),
+  montado só enquanto aberto; quem o abre é o `onSelectBus` do `BusOccupancyCard`, na página do
+  SUC-151. A árvore é uma só nas três larguras: o CSS deita a planta e, no celular, transforma planta
+  e lista em abas e o painel de ações em sheet.
 - `event-overview`
 - `financial-summary`
 - `congregation-status-list`
@@ -1214,10 +1220,11 @@ Status atual da fatia de eventos:
 
 Status atual da fatia de passageiros e inscricoes:
 
-- `entities/bus` contem model (ocupação do evento, por dia e por ônibus, limiares de 80% e 95%, filtros e planta das poltronas), queries e options (`eventOccupancyOptions`, `passengersWithoutSeatOptions`) e o `BusSeatMap`. Toda mutação que ocupa ou libera poltrona invalida `queryKeys.buses.all`.
+- `entities/bus` contem model (ocupação do evento, por dia e por ônibus, limiares de 80% e 95%, filtros e planta das poltronas), queries e options (`eventOccupancyOptions`, `passengersWithoutSeatOptions`, `busPassengersOptions`) e o `BusSeatMap`. Toda mutação que ocupa ou libera poltrona invalida `queryKeys.buses.all`.
 - `entities/passenger` contem model, queries e options para listagem e busca por congregacao.
 - `entities/event-passenger` contem model com tipos (`EventPassenger`, `PaymentStatus`), constantes de status de pagamento (`PAYMENT_STATUSES`, `PAYMENT_STATUS_LABELS`, `PAYMENT_STATUS_BADGE_VARIANTS`), helper `canManageEventPassengers`, queries e options para listagem e detalhe.
 - `features/enroll-passenger` contem schema Zod com modos existente/inline, busca de passageiros, Server Action (POST) e modal de inscricao.
+- `features/move-passenger-seat` contém a Server Action (PATCH) e a mutation que troca a poltrona de um passageiro num dia. O resultado carrega o `code` da API, para a tela separar `SEAT_TAKEN` das outras recusas.
 - `features/update-event-passenger-days` contem Server Action (PATCH) e modal para alterar dias selecionados.
 - `features/remove-event-passenger` contem Server Action (DELETE) para remover inscricao.
 - `widgets/event-enrollments` exibe tabela de inscricoes com cards mobile e tabela desktop, botoes de inscricao, edicao de dias, remocao e pagamentos.
