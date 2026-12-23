@@ -1209,6 +1209,8 @@ Status atual da fatia de eventos:
 - A exclusao de eventos em rascunho foi implementada em `features/event/delete-event`.
 - Encerrar e reabrir as inscricoes (`OPEN` <-> `CLOSED`, reabrir so antes do prazo) foi implementado em
   `features/event/close-registrations`, com a confirmacao de encerrar (SUC-109).
+- O cadastro de onibus por dia do evento fica em `features/event/add-buses` (SUC-149): modal com a previa da
+  ocupacao, aberto pelo checklist do rascunho e reutilizavel pela Visao geral e pela aba Onibus.
 
 Status atual da fatia de passageiros e inscricoes:
 
