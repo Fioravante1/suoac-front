@@ -48,3 +48,4 @@ export type {
   EventUpdateField,
   EventViewer,
 } from "./event";
+export { useEventToday } from "./use-event-today";

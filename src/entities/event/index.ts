@@ -36,6 +36,7 @@ export {
   sortEventsByPeriod,
   toEventCalendarDate,
   toEventViewer,
+  useEventToday,
 } from "./model";
 export {
   eventDetailOptions,

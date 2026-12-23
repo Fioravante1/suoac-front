@@ -19,7 +19,10 @@ vi.mock("@/shared/auth", async (original) => ({
   ...(await original<typeof import("@/shared/auth")>()),
   useAuthPermissions: mocks.useAuthPermissions,
 }));
-vi.mock("../use-event-today", () => ({ useEventToday: mocks.useEventToday }));
+vi.mock("@/entities/event", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/entities/event")>()),
+  useEventToday: mocks.useEventToday,
+}));
 
 vi.mock("@/shared/api", async (original) => ({
   ...(await original<typeof import("@/shared/api")>()),
