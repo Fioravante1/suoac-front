@@ -100,6 +100,15 @@ describe("EventOccupancyDetails", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("ao adicionar pelo resumo do dia, informa para onde o foco volta, porque o botão pode sumir", () => {
+    const onAddBus = vi.fn();
+    const { sectionRef } = renderDetails({ onAddBus, occupancy: { days: [SATURDAY] } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar ônibus" }));
+
+    expect(onAddBus).toHaveBeenCalledWith("saturday", sectionRef);
+  });
+
   it("leva o foco ao filtro Todos ao limpar um filtro vazio", () => {
     renderDetails({ occupancy: { days: [SATURDAY] } });
     fireEvent.click(screen.getByRole("button", { name: "Com vagas 0" }));

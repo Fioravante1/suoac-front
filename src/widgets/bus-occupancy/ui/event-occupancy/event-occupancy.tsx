@@ -15,10 +15,10 @@ import { WithoutSeatDialog } from "../without-seat-dialog";
 import styles from "./event-occupancy.module.css";
 
 /**
- * Abre o cadastro de ônibus no dia escolhido. `returnFocusRef` só vem quando quem abriu some junto
- * (a lista de quem está sem poltrona) e é para o modal repassar ao `ModalNext`.
+ * Abre o cadastro de ônibus no dia escolhido. O modal repassa `returnFocusRef` ao `ModalNext`: o
+ * botão que o abriu some quando a lista fecha ou quando os ônibus novos dão lugar a todos.
  */
-export type AddBusHandler = (dayId: string, returnFocusRef?: RefObject<HTMLElement | null>) => void;
+export type AddBusHandler = (dayId: string, returnFocusRef: RefObject<HTMLElement | null>) => void;
 
 type EventOccupancyDetailsProps = Readonly<{
   eventId: string;
@@ -63,7 +63,7 @@ export function EventOccupancyDetails({
   const isSingleDay = occupancy.days.length === 1;
   const hasBuses = getDayState(selectedDay) === DAY_STATES.WITH_BUSES;
   const hint = isDesktop || isSingleDay ? getOccupancyHint(selectedDay, isSingleDay) : undefined;
-  const addBusToDay = onAddBus && (() => onAddBus(selectedDay.id));
+  const addBusToDay = onAddBus && (() => onAddBus(selectedDay.id, sectionRef));
   const addBusFromList =
     onAddBus &&
     (() => {
