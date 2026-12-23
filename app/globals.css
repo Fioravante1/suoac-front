@@ -175,6 +175,8 @@
   --suoac-font-size-day-tile: 1.375rem;
   /* 36px: titulo do resumo do evento no desktop. */
   --suoac-font-size-event-title: 2.25rem;
+  /* 64px: lugares livres do dia, na ocupacao dos onibus no desktop. */
+  --suoac-font-size-metric: 4rem;
   --suoac-line-height-tight: 1.2;
   --suoac-line-height-heading: 1.25;
   --suoac-line-height-body: 1.5;
@@ -214,6 +216,8 @@
   --suoac-radius-brand-mark: 0.5625rem;
   /* 18px: menu da conta, aberto pelo avatar da faixa do evento. */
   --suoac-radius-account-menu: 1.125rem;
+  /* 9px: setas de pagina da ocupacao dos onibus. */
+  --suoac-radius-pager: 0.5625rem;
 
   /* Shadows */
   --suoac-shadow-xs: 0 1px 2px rgb(16 24 40 / 0.06);
@@ -233,6 +237,10 @@
   --suoac-shadow-floating-nav: 0 12px 32px rgb(13 43 69 / 0.16);
   /* Botao "+" central da navegacao do celular e do tablet. */
   --suoac-shadow-fab: 0 10px 24px rgb(31 110 90 / 0.35);
+  /* Opcao marcada de um controle segmentado. */
+  --suoac-shadow-segment: 0 1px 3px rgb(16 24 40 / 0.12);
+  /* Carroceria do onibus na planta de poltronas. */
+  --suoac-shadow-bus: 0 6px 14px rgb(16 24 40 / 0.06);
   /*
    * Anel de foco dos campos. Nao tem par escuro porque nao precisa: a cor sai de
    * `--suoac-color-primary-light`, que ja muda de tema. Esta e a unica sombra
@@ -651,6 +659,8 @@ html[data-theme="dark"] {
   --suoac-shadow-button-primary-strong: 0 10px 24px rgb(0 0 0 / 0.4);
   --suoac-shadow-floating-nav: 0 12px 32px rgb(0 0 0 / 0.45);
   --suoac-shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
+  --suoac-shadow-segment: 0 1px 3px rgb(0 0 0 / 0.4);
+  --suoac-shadow-bus: 0 6px 14px rgb(0 0 0 / 0.3);
 
   /* Scrim & overlay */
   --suoac-color-scrim: rgb(0 0 0 / 0.6);
@@ -710,6 +720,8 @@ html[data-theme="dark"] {
     --suoac-shadow-button-primary-strong: 0 10px 24px rgb(0 0 0 / 0.4);
     --suoac-shadow-floating-nav: 0 12px 32px rgb(0 0 0 / 0.45);
     --suoac-shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
+    --suoac-shadow-segment: 0 1px 3px rgb(0 0 0 / 0.4);
+    --suoac-shadow-bus: 0 6px 14px rgb(0 0 0 / 0.3);
 
     /* Scrim & overlay */
     --suoac-color-scrim: rgb(0 0 0 / 0.6);
