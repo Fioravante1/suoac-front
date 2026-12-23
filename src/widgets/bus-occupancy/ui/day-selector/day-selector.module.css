@@ -132,6 +132,7 @@
 
 /* O cinza e o texto de atenção não alcançam 4,5:1 sobre o verde claro do dia escolhido. */
 .day[aria-pressed="true"] .date,
+.days[data-layout="cards"] .day[data-tone="neutral"][aria-pressed="true"] .detail,
 .days[data-layout="cards"] .day[data-tone="warning"][aria-pressed="true"] .detail {
   color: var(--suoac-color-text-primary);
 }
