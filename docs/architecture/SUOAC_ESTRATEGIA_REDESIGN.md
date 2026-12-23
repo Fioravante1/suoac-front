@@ -19,7 +19,7 @@ mudam no `AGENTS.md` durante a transição.
 | P1  | O backend é nosso. Funcionalidades novas (ônibus/poltronas, importação, notificações, busca, autocadastro, recuperação de senha, convite) ganham endpoints próprios.                                                          | Cada fatia tem um par front/API. A flag da fatia só liga quando a API está de pé em staging.                                                                                                          |
 | P2  | **Web responsivo, em três larguras.** O SUOAC web funciona em celular (abaixo de 760px), tablet (760px a 1023px) e desktop (1024px em diante). Cada fatia nasce responsiva. Substitui o desktop-first de 09/10/2026 (SUC-83). | A regra desktop-first sai de `.claude/rules/ui-e-design-system.md`. O desenho de celular e tablet vem do handoff; sem desenho, a fatia não é responsiva. Larguras de corte em `--suoac-breakpoint-*`. |
 | P3  | **Sem app nativo.** O celular usa a mesma aplicação web, que ganha instalação (PWA) em card próprio (SUC-84).                                                                                                                 | A fase mobile separada deixa de existir. Não bloqueia nenhuma fatia.                                                                                                                                  |
-| P4  | Rollout por ambiente: flag ligada em `staging.suoac.com` primeiro; produção liga por fatia, depois de aprovada.                                                                                                               | Sem `identify()` nem targeting por usuário. Override individual em produção via Vercel Toolbar (§4.4).                                                                                                |
+| P4  | Rollout por ambiente: flag ligada em `staging.suoac.com` primeiro; produção liga no fim do redesign, com todas as abas prontas (§4.6).                                                                                        | Sem `identify()` nem targeting por usuário. Override individual em produção via Vercel Toolbar (§4.4).                                                                                                |
 | P5  | A primeira fatia é a **tela de Login**.                                                                                                                                                                                       | É a fatia mais isolada do sistema: nenhuma outra tela depende dela, e ela não depende do shell. Serve para exercitar toda a mecânica (flag, tokens, tema escuro, corte) com risco mínimo.             |
 
 > P4 não é só preferência: na tela de login **não existe usuário identificado**, então targeting por
@@ -255,6 +255,23 @@ Enquanto a flag existe, ela é também o kill switch da fatia: deu problema em p
 usuário volta à tela antiga em segundos, sem deploy. **Esse é o motivo pelo qual o código antigo não
 pode ser apagado no mesmo PR que liga a flag** — ver §6.
 
+### 4.6 Produção só no fim do redesign (22/12/2026, SUC-114)
+
+O shell novo com telas v1 dentro não ficou satisfatório, e o usuário decidiu não levar essa mistura
+para produção. `REDESIGN_APP_SHELL` e as flags das abas só ligam em produção quando todas as abas
+estiverem prontas. Até lá, cada fatia é validada em staging. O login ficou fora disso: já foi ligado
+e cortado.
+
+O que muda nas regras acima:
+
+- **Flag de aba depende do shell.** A tela nova de uma aba só aparece com `REDESIGN_APP_SHELL` e a
+  flag da aba ligadas. Sem o shell, vale a tela atual, seja qual for o valor da flag da aba.
+- **O kill switch tem dois níveis.** Desligar a flag da aba devolve só aquela aba à tela antiga;
+  desligar a do shell devolve o sistema inteiro.
+- **O teto de duas flags (§4.2) não impede começar as fatias 3 a 9**, porque nenhuma delas está
+  ligada em produção. Na ativação final ele é ultrapassado de propósito, uma única vez. Depois dela,
+  a prioridade é cortar: nenhum trabalho novo de redesign começa antes dos cortes.
+
 ---
 
 ## 5. Ordem das fatias
@@ -334,6 +351,9 @@ usam endpoints que já existem.
 ---
 
 ## 6. Critério de corte (quando o antigo morre)
+
+As fatias 2 a 9 ligam em produção juntas (§4.6), então os cortes delas acontecem no fim do redesign,
+cada um no seu PR.
 
 Uma fatia só é cortada quando todas as condições abaixo são verdadeiras:
 
@@ -518,7 +538,7 @@ Sequência fixa, repetida em cada fatia:
 4. **PR 2 — flag + fachada.** A rota passa a escolher. Flag desligada por padrão
    (`defaultValue: false`, como o helper já faz). Issue de remoção criada.
 5. **Validação em staging** com a flag ligada.
-6. **Produção**: flag ligada, override individual antes se quiser conferir com dados reais.
+6. **Produção**: flag ligada no fim do redesign, junto com as demais abas (§4.6).
 7. **Observação** pelo período definido em §6.
 8. **PR 3 — corte.** Apaga o antigo, renomeia o novo, remove a flag.
 
@@ -569,8 +589,8 @@ Regras que valem junto com esse fluxo:
 
 | Risco                                         | Mitigação                                                                                                                                                                                                                                           |
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Flags acumulam e o legado nunca morre         | Teto de 2 flags de redesign vivas em produção (§4.2); corte é PR próprio e priorizado.                                                                                                                                                              |
-| Shell novo com abas v1 dentro fica incoerente | Período curto e assumido; escopo de contenção de tema evita o pior (ilegibilidade). Priorizar as abas logo após a Fatia 2.                                                                                                                          |
+| Flags acumulam e o legado nunca morre         | Teto de 2 flags de redesign vivas em produção (§4.2), com uma exceção na ativação final (§4.6); corte é PR próprio e priorizado.                                                                                                                    |
+| Shell novo com abas v1 dentro fica incoerente | Não vai para produção: o shell só liga com todas as abas prontas (§4.6). Em staging, o escopo de contenção de tema evita o pior (ilegibilidade). Priorizar as abas logo após a Fatia 2.                                                             |
 | API nova atrasa e trava a fila                | Fatia 5 (Financeiro) é a de menor dependência — serve de fatia de folga para não parar o front.                                                                                                                                                     |
 | Tema escuro vaza para telas não redesenhadas  | `LegacyThemeScope` (§3.3), removido no corte final.                                                                                                                                                                                                 |
 | Fatia redesenhada sem desenho de celular      | O card de cada fatia exige o desenho nas três larguras antes de começar. Na Fatia 2, resolvido em 28/10/2026: o handoff cobre o painel nas três larguras, e o que falta desenhar virou card impeditivo (§5.1). As Fatias 3 a 9 conferem ao começar. |
