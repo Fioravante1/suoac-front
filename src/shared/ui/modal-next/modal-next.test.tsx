@@ -182,6 +182,19 @@ describe("ModalNext", () => {
     expect(getDialog().firstElementChild?.tagName).toBe("HEADER");
   });
 
+  it("na tela inteira não tem alça, e o Esc continua fechando", () => {
+    const onClose = vi.fn();
+    render(
+      <ModalNext open onClose={onClose} title="Embarque" variant="full" chrome="none">
+        <p>conteúdo</p>
+      </ModalNext>,
+    );
+
+    expect(screen.getByRole("dialog", { name: "Embarque" }).firstElementChild?.tagName).toBe("P");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("renderiza o rodapé só quando recebe um", () => {
     const { rerender } = render(
       <ModalNext open onClose={vi.fn()} title="Trocar evento">
