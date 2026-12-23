@@ -76,6 +76,7 @@ export const endpoints = {
     create: (eventId: string) => `/events/${eventId}/passengers` as const,
     detail: (id: string) => `/event-passengers/${id}` as const,
     updateDays: (id: string) => `/event-passengers/${id}/days` as const,
+    moveSeat: (id: string, eventDayId: string) => `/event-passengers/${id}/days/${eventDayId}/seat` as const,
     delete: (id: string) => `/event-passengers/${id}` as const,
     export: (circuitId: string, eventId: string, format: "pdf" | "xlsx") =>
       `/circuits/${circuitId}/events/${eventId}/passengers/export.${format}` as const,
