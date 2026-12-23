@@ -1,0 +1,139 @@
+/* As medidas da carroceria e das poltronas são as do desenho (`Ocupacao-*.dc.html`), só desta planta. */
+.bus {
+  position: relative;
+  display: block;
+  background: var(--suoac-color-surface);
+}
+
+.windshield,
+.steeringWheel,
+.mirrors,
+.frontWheels,
+.backWheels {
+  position: absolute;
+}
+
+.windshield {
+  background: var(--suoac-color-info-soft);
+}
+
+.seats {
+  display: grid;
+}
+
+.seat {
+  box-shadow: inset 0 0 0 var(--seat-outline) var(--suoac-color-border-strong);
+  animation-name: var(--suoac-animation-seat);
+  animation-duration: var(--suoac-motion-duration-slow);
+  animation-timing-function: var(--suoac-motion-ease-standard);
+  animation-delay: min(calc(var(--seat-index) * var(--suoac-motion-stagger-step)), var(--suoac-motion-stagger-max));
+  animation-fill-mode: both;
+}
+
+.seat[data-occupied] {
+  background: var(--suoac-color-primary);
+  box-shadow: none;
+}
+
+/* Em pé: 5 colunas (o corredor é a do meio), a frente para cima. */
+.bus[data-orientation="vertical"] {
+  --seat-outline: 1.5px;
+
+  padding: 32px 9px 12px;
+  border-radius: 22px 22px 12px 12px;
+  box-shadow:
+    inset 0 0 0 2px var(--suoac-color-border-strong),
+    var(--suoac-shadow-bus);
+}
+
+.bus[data-orientation="vertical"] .windshield {
+  top: 8px;
+  right: 11px;
+  left: 11px;
+  height: 8px;
+  border-radius: 7px 7px 2px 2px;
+  box-shadow: inset 0 0 0 1.5px var(--suoac-color-border-strong);
+}
+
+.steeringWheel {
+  top: 20px;
+  left: 13px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--suoac-color-text-secondary);
+  opacity: 0.7;
+}
+
+/* Espelhos e rodas saem dos dois lados da carroceria: um elemento só, com as pontas pintadas. */
+.mirrors {
+  top: 11px;
+  right: -6px;
+  left: -6px;
+  height: 9px;
+  border: solid var(--suoac-color-border-strong);
+  border-width: 0 6px;
+  border-radius: 4px;
+}
+
+.frontWheels,
+.backWheels {
+  right: -4px;
+  left: -4px;
+  height: 22px;
+  border: solid var(--suoac-color-text-secondary);
+  border-width: 0 4px;
+  border-radius: 2px;
+  opacity: 0.55;
+}
+
+.frontWheels {
+  top: 48px;
+}
+
+.backWheels {
+  bottom: 26px;
+}
+
+.bus[data-orientation="vertical"] .seats {
+  grid-template-columns: 12px 12px 8px 12px 12px;
+  grid-auto-rows: 12px;
+  gap: 3px;
+}
+
+.bus[data-orientation="vertical"] .seat {
+  grid-row: var(--seat-row);
+  grid-column: var(--seat-column);
+  border-radius: 3px 3px 4px 4px;
+}
+
+/* Deitada: a frente à esquerda. A coluna da direita do ônibus vira a linha de cima. */
+.bus[data-orientation="horizontal"] {
+  --seat-outline: 1px;
+
+  padding: 8px 8px 8px 14px;
+  border-radius: 12px 6px 6px 12px;
+  box-shadow: inset 0 0 0 1.5px var(--suoac-color-border-strong);
+}
+
+.bus[data-orientation="horizontal"] .windshield {
+  top: 8px;
+  bottom: 8px;
+  left: 4px;
+  width: 4px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--suoac-color-border-strong);
+}
+
+.bus[data-orientation="horizontal"] .seats {
+  grid-template-rows: auto auto 1px auto auto;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 2px;
+}
+
+.bus[data-orientation="horizontal"] .seat {
+  grid-row: calc(6 - var(--seat-column));
+  grid-column: var(--seat-row);
+  aspect-ratio: 1;
+  border-radius: 2px;
+}
