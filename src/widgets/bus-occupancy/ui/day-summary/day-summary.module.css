@@ -1,0 +1,185 @@
+.summary {
+  --summary-tone: var(--suoac-color-success);
+
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.summary[data-tone="warning"] {
+  --summary-tone: var(--suoac-color-attention-text);
+}
+
+.summary[data-tone="critical"] {
+  --summary-tone: var(--suoac-color-critical-dark);
+}
+
+.figures {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--suoac-space-3);
+}
+
+.headline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+}
+
+.value {
+  color: var(--summary-tone);
+  font-size: var(--suoac-font-size-display);
+  font-weight: var(--suoac-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.label {
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.taken {
+  display: flex;
+  flex-direction: column;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-surface-muted);
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-primary);
+  transform-origin: left;
+  animation-name: var(--suoac-animation-grow);
+  animation-duration: var(--suoac-motion-duration-slow);
+  animation-timing-function: var(--suoac-motion-ease-standard);
+  animation-fill-mode: both;
+}
+
+.summary[data-tone="critical"] .bar {
+  background: var(--suoac-color-critical);
+}
+
+/* O aviso de 80% fica na cor do texto: a de atenção não alcança 4,5:1 sobre o amarelo claro. */
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: var(--suoac-radius-control);
+  background: var(--suoac-color-attention-soft);
+}
+
+.summary[data-tone="critical"] .notice {
+  background: var(--suoac-color-critical-soft);
+  color: var(--suoac-color-critical-dark);
+}
+
+.noticeText {
+  margin: 0;
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+  line-height: 1.4;
+}
+
+/* No celular a ação principal fica à direita; quando as duas não cabem, cada uma ocupa a linha. */
+.actions {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  gap: var(--suoac-space-2);
+}
+
+.actions > * {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 80rem) {
+  .summary {
+    justify-content: center;
+    gap: var(--suoac-space-4);
+  }
+
+  .day {
+    color: var(--suoac-color-text-secondary);
+    font-size: var(--suoac-font-size-small);
+    font-weight: var(--suoac-font-weight-medium);
+  }
+
+  .figures {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .headline {
+    gap: 6px;
+  }
+
+  .value {
+    font-size: var(--suoac-font-size-metric);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+
+  .label {
+    font-size: var(--suoac-font-size-body);
+  }
+
+  .taken {
+    text-align: left;
+  }
+
+  .track {
+    height: 10px;
+  }
+
+  /* A marca de 80% da capacidade. */
+  .track::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 80%;
+    width: 2px;
+    background: var(--suoac-color-surface);
+    content: "";
+  }
+
+  .schedule {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--suoac-color-text-secondary);
+    font-size: var(--suoac-font-size-label);
+  }
+
+  .notice {
+    align-items: flex-start;
+    border-radius: var(--suoac-radius-md);
+  }
+
+  .actions {
+    flex-direction: row;
+  }
+
+  .actions > * {
+    flex: none;
+  }
+}
