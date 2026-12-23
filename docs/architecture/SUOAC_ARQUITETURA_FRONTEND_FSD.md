@@ -503,12 +503,12 @@ No SUOAC:
   pelos estados alternativos. `LegacyThemeScope` envolve apenas o conteúdo v1; `/more` e os estados
   alternativos do painel permanecem fora da contenção, assim como o shell. O conteúdo v1 e os
   estados alternativos dividem o mesmo contêiner, com o respiro do `main` do handoff. Os contadores
-  das abas só consultam no desktop (`min-width: 80rem`), sem alternar a árvore renderizada por
-  largura. Tem a faixa do evento e o menu da conta (SUC-106) e o resumo do evento (SUC-108): no
-  desktop, `EventSummary`, com a linha de etapas e as abas; no celular e no tablet,
-  `EventHomeHero`, o hero da tela Inicio. A regra das etapas e da contagem
-  regressiva fica no `model` do widget, como funcao pura sobre o evento e o "hoje" de Sao Paulo.
-  A navegacao do celular e do tablet (SUC-110) e do circuito: `PanelTopBar` (circuito e evento, que
+  das abas (Passageiros, Ônibus e Congregações) só consultam no desktop (`min-width: 80rem`), sem
+  alternar a árvore renderizada por largura. Tem a faixa do evento e o menu da conta (SUC-106) e o
+  resumo do evento (SUC-108): no desktop, `EventSummary`, com a linha de etapas e as abas; no
+  celular e no tablet, `EventHomeHero`, o hero da tela Inicio. A regra das etapas e da contagem
+  regressiva fica no `model` do widget, como funcao pura sobre o evento e o "hoje" de Sao Paulo. A
+  navegacao do celular e do tablet (SUC-110) e do circuito: `PanelTopBar` (circuito e evento, que
   abre a sheet de eventos, busca e notificacoes "Em breve" e o avatar), `PanelBottomNav` (Inicio,
   Passageiros, o "+" de Cadastrar passageiro, Financeiro e Mais; barra no celular, pilula no
   tablet), `StackedScreenBar` (o "‹ Mais" de Onibus, Congregacoes e Listas) e `MoreScreen`, a tela
@@ -526,6 +526,12 @@ No SUOAC:
   do checklist) e seleciona o evento criado. O seletor recebe as acoes por props
   (`onCreateEvent`, `onEditEvent`) e repassa o gatilho para onde o foco volta ao fechar.
 
+- `bus-occupancy` — ocupação dos ônibus por dia, poltrona a poltrona (SUC-148), para os papéis do
+  circuito. Expõe `BusOccupancyCard`, que recebe `eventId`, `canAddBus` e os callbacks `onAddBus`
+  (SUC-149) e `onSelectBus` (SUC-150); sem o callback, a ação aparece com "Em breve". A largura
+  decide qual versão é montada (`useIsPanelDesktop`, de `shared/lib`): plantas em pé, de quatro em
+  quatro, no desktop, e carrossel no celular e no tablet. A falha da consulta fica dentro do bloco.
+  Quem monta o widget na Visão geral é o SUC-151.
 - `event-overview`
 - `financial-summary`
 - `congregation-status-list`
@@ -1206,6 +1212,7 @@ Status atual da fatia de eventos:
 
 Status atual da fatia de passageiros e inscricoes:
 
+- `entities/bus` contem model (ocupação do evento, por dia e por ônibus, limiares de 80% e 95%, filtros e planta das poltronas), queries e options (`eventOccupancyOptions`, `passengersWithoutSeatOptions`) e o `BusSeatMap`. Toda mutação que ocupa ou libera poltrona invalida `queryKeys.buses.all`.
 - `entities/passenger` contem model, queries e options para listagem e busca por congregacao.
 - `entities/event-passenger` contem model com tipos (`EventPassenger`, `PaymentStatus`), constantes de status de pagamento (`PAYMENT_STATUSES`, `PAYMENT_STATUS_LABELS`, `PAYMENT_STATUS_BADGE_VARIANTS`), helper `canManageEventPassengers`, queries e options para listagem e detalhe.
 - `features/enroll-passenger` contem schema Zod com modos existente/inline, busca de passageiros, Server Action (POST) e modal de inscricao.
