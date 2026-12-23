@@ -60,6 +60,7 @@ export const queryKeys = {
     occupancy: (eventId: string) => ["suoac", "buses", "occupancy", eventId] as const,
     withoutSeat: (eventId: string, eventDayId: string, page: number) =>
       ["suoac", "buses", "without-seat", eventId, eventDayId, page] as const,
+    passengers: (busId: string) => ["suoac", "buses", "passengers", busId] as const,
   },
   payments: {
     all: ["suoac", "payments"] as const,

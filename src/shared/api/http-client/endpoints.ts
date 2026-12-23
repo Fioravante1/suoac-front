@@ -85,6 +85,7 @@ export const endpoints = {
     occupancy: (eventId: string) => `/events/${eventId}/occupancy` as const,
     passengersWithoutSeat: (eventId: string, eventDayId: string) =>
       `/events/${eventId}/days/${eventDayId}/passengers-without-seat` as const,
+    passengers: (busId: string) => `/buses/${busId}/passengers` as const,
   },
   payments: {
     list: (eventPassengerId: string) => `/event-passengers/${eventPassengerId}/payments` as const,
