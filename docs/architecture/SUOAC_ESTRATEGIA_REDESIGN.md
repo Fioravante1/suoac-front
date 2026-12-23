@@ -1,8 +1,8 @@
 # SUOAC — Estratégia de Redesign Incremental
 
 **Criado em:** 09/10/2026
-**Status:** em execução — Fatia 2 em andamento
-**Última atualização:** 18/12/2026
+**Status:** em execução — Fatia 2 entregue, com o corte adiado para o fim; Fatia 3 planejada
+**Última atualização:** 23/12/2026
 **Proposta de design:** `docs/design_handoff_suoac_redesign/`
 
 Este documento define **como** o redesign do SUOAC será executado sem parar a aplicação atual, que já
@@ -284,11 +284,11 @@ dependência de API nova, e valor entregue.
 | 0   | **Fundação**                 | —              | não      | Tokens dark, escopo de contenção do legado, primitivos novos, `ThemeProvider` por cookie. Sem flag: é aditivo e invisível até alguém usar. |
 | 1   | **Login**                    | Fundação       | sim      | Recuperação de senha, aceite de convite e autocadastro de circuito **não existem hoje** (§7). O login em si usa a API atual.               |
 | 2   | **Shell do evento**          | Fundação       | parcial  | Faixa fixa, seletor de evento, abas, avatar, encerrar inscrições. Substitui `widgets/app-shell`. Pré-requisito de todas as abas.           |
-| 3   | **Visão geral**              | Shell          | sim      | Ocupação por poltrona é a maior dependência de backend do projeto.                                                                         |
+| 3   | **Visão geral**              | Shell          | sim      | Ocupação por poltrona é a maior dependência de backend do projeto. Inclui adicionar ônibus (§5.2).                                         |
 | 4   | **Passageiros + importação** | Shell          | sim      | Importação de planilha com classificação por RG.                                                                                           |
 | 5   | **Financeiro**               | Shell          | pouca    | Mais próximo do que já existe; bom candidato a adiantar se a API de ônibus atrasar.                                                        |
 | 6   | **Congregações**             | Shell          | sim      | Código de congregação e coordenador/assistente com convite.                                                                                |
-| 7   | **Ônibus**                   | Shell, Fatia 3 | sim      | Criar/excluir ônibus com realocação e renumeração.                                                                                         |
+| 7   | **Ônibus**                   | Shell, Fatia 3 | sim      | Aba Ônibus, detalhe e edição, e exclusão com realocação e renumeração. Adicionar foi para a Fatia 3.                                       |
 | 8   | **Listas e exportações**     | Shell, Fatia 7 | parcial  | Já existe export de inscritos; muda formato e seleção de colunas.                                                                          |
 | 9   | **Busca ⌘K e notificações**  | Shell          | sim      | Transversal; depois das abas existirem para serem alvo da busca.                                                                           |
 | 10  | **Corte final do legado**    | todas          | —        | Remoção do legado e limpeza de flags e do escopo de contenção. O celular não é mais desta fatia: cada fatia nasce responsiva (P2).         |
@@ -347,6 +347,29 @@ usam endpoints que já existem.
 - SUC-108: o que as abas Ônibus e Listas mostram até as Fatias 7 e 8.
 - SUC-99: o que acontece com datas e prazos ao duplicar um evento.
 - SUC-100: como as devoluções são registradas, e por quem.
+
+### 5.2 Decisões da Fatia 3 (23/12/2026, SUC-7)
+
+O handoff cobre a Visão geral nas três larguras: `SUOAC Dashboard v3.dc.html` no desktop e a tela
+Início do `SUOAC Dashboard Mobile.dc.html` no celular e no tablet. Os estados que faltam estão no
+SUC-143.
+
+| Decisão                                                                        | Motivo                                                                                                                                 |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Poltrona individual** por passageiro e dia, sem cotas por congregação.       | Os requisitos previam cotas e controle numérico. O redesign mostra quem está em cada poltrona, e as Fatias 4, 7 e 8 usam o mesmo dado. |
+| **"Adicionar ônibus" entra nesta fatia**, vindo da Fatia 7.                    | Sem ônibus cadastrado, a ocupação ficaria sempre vazia.                                                                                |
+| As **poltronas são alocadas pelo sistema**.                                    | A regra está nos requisitos do backend (`SUOAC_REQUISITOS_v2.md`, seção 2.7.5) e não se repete aqui.                                   |
+| **Inscrição sem vaga é aceita**, e o passageiro fica sem poltrona.             | Impedir a inscrição travaria as congregações enquanto o circuito contrata mais ônibus. O painel alerta.                                |
+| **Rastreamento em "Em breve"**, sem o modal "Quem compartilha a localização?". | Não existe envio de localização. Escolher o responsável agora prometeria algo que não funciona.                                        |
+| **"Enviar lembrete" e "Exportar" em "Em breve"**.                              | São das Fatias 9 (SUC-13) e 8 (SUC-12).                                                                                                |
+| **`REDESIGN_OVERVIEW` só tem efeito com o shell novo ligado.**                 | A Visão geral nova depende da faixa, do resumo e das abas do shell (§4.6).                                                             |
+
+A fatia também traz a **Visão geral dos papéis da congregação** (SUC-152), que o SUC-113 deixou para
+cá, e a **troca de poltrona** (SUC-150).
+
+**API nova da fatia:** cadastro de ônibus (SUC-144), alocação de poltronas (SUC-145), ocupação e
+passageiros por ônibus (SUC-146), ranking e pendências (SUC-147), troca de poltrona (SUC-150) e
+lugares livres para a congregação (SUC-152).
 
 ---
 
@@ -462,8 +485,10 @@ etapa 3, porque a unicidade é do servidor. O identificador exibido como Circuit
 `field` (`coordinator.email`, `circuit.name`, `congregations.N.code`), e a tela precisa saber voltar
 para a etapa que contém aquele campo.
 
-**Demais fatias:** ônibus e poltronas (modelo de dados novo, inclusive `legs[dia] = {bus, seat}` por
-passageiro), importação de planilha com deduplicação por RG, notificações, busca global,
+**Fatia 3 — Visão geral:** ônibus e poltronas, com um modelo de dados novo. A lista por card está na
+§5.2.
+
+**Demais fatias:** importação de planilha com deduplicação por RG, notificações, busca global,
 código de congregação, coordenador/assistente por congregação.
 
 Regra de sequenciamento: **a flag de uma fatia não liga em staging antes da API dela estar em
@@ -609,7 +634,7 @@ consome — a dependência front/API precisa ficar visível no mesmo board.
 | 0 — Fundação                 | SUC-4  | histórias criadas  |
 | 1 — Login e acesso           | SUC-5  | histórias criadas  |
 | 2 — Shell do evento          | SUC-6  | histórias criadas  |
-| 3 — Visão geral e ocupação   | SUC-7  | quebrar ao iniciar |
+| 3 — Visão geral e ocupação   | SUC-7  | histórias criadas  |
 | 4 — Passageiros e importação | SUC-8  | quebrar ao iniciar |
 | 5 — Financeiro               | SUC-9  | quebrar ao iniciar |
 | 6 — Congregações             | SUC-10 | quebrar ao iniciar |
@@ -618,10 +643,11 @@ consome — a dependência front/API precisa ficar visível no mesmo board.
 | 9 — Busca e notificações     | SUC-13 | quebrar ao iniciar |
 | 10 — Corte final             | SUC-14 | quebrar ao iniciar |
 
-As fatias 3 a 10 ganham histórias **no início da própria fatia**, não agora: o contrato de API de
+As fatias 4 a 10 ganham histórias **no início da própria fatia**, não agora: o contrato de API de
 cada uma muda o formato das histórias de front, e card escrito com seis meses de antecedência é card
 reescrito. A Fatia 2 foi quebrada em 28/10/2026, do SUC-96 ao SUC-116, mais o SUC-118, aberto
 durante o SUC-105 (§5.1). A devolução de evento cancelado (SUC-100) foi para o épico da Fatia 5.
+A Fatia 3 foi quebrada em 23/12/2026, do SUC-142 ao SUC-155 (§5.2).
 
 Labels em uso: `redesign`, `fatia-N`, `frontend`, `backend`, `design-system`, `feature-flags`,
 `corte-legado`, `divida-temporaria`, `decisao`, `testes`, `documentacao`, `bug`.
