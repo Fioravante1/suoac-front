@@ -6,12 +6,13 @@
   padding: var(--suoac-space-4) 0;
 }
 
+/* `--pagination-button-height`: altura dos botões, para quem precisa do alvo de 44px no toque. */
 .button {
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 2.25rem;
-  height: 2.25rem;
+  height: var(--pagination-button-height, 2.25rem);
   padding: 0 var(--suoac-space-3);
   border: 1px solid var(--suoac-color-border);
   border-radius: var(--suoac-radius-sm);
