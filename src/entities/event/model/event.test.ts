@@ -4,6 +4,7 @@ import {
   EVENT_DAY_STATUSES,
   EVENT_STATUSES,
   canCancelEventDay,
+  canAddEventBuses,
   canCancelEventStatus,
   canEnrollPassengers,
   canUpdateEventDayTimes,
@@ -114,6 +115,19 @@ describe("canEnrollPassengers", () => {
 
   it("retorna false para CANCELLED", () => {
     expect(canEnrollPassengers(EVENT_STATUSES.CANCELLED)).toBe(false);
+  });
+});
+
+describe("canAddEventBuses", () => {
+  it("aceita ônibus até o evento terminar, inclusive com as inscrições encerradas", () => {
+    expect(canAddEventBuses(EVENT_STATUSES.DRAFT)).toBe(true);
+    expect(canAddEventBuses(EVENT_STATUSES.OPEN)).toBe(true);
+    expect(canAddEventBuses(EVENT_STATUSES.CLOSED)).toBe(true);
+  });
+
+  it("recusa no evento finalizado ou cancelado, como a API", () => {
+    expect(canAddEventBuses(EVENT_STATUSES.FINISHED)).toBe(false);
+    expect(canAddEventBuses(EVENT_STATUSES.CANCELLED)).toBe(false);
   });
 });
 

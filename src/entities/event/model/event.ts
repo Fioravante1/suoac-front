@@ -208,6 +208,11 @@ export function canEnrollPassengers(status: EventStatus): boolean {
   return status === EVENT_STATUSES.OPEN;
 }
 
+/** O evento ainda recebe ônibus. A API recusa os finalizados e os cancelados. */
+export function canAddEventBuses(status: EventStatus): boolean {
+  return status !== EVENT_STATUSES.FINISHED && status !== EVENT_STATUSES.CANCELLED;
+}
+
 export function canCancelEventStatus(status: EventStatus): boolean {
   return status === EVENT_STATUSES.OPEN;
 }

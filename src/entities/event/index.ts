@@ -14,6 +14,7 @@ export {
   EVENT_TYPES,
   MAX_EVENT_DAYS,
   MAX_OTHER_EVENT_DAYS,
+  canAddEventBuses,
   canCancelEventDay,
   canCancelEventStatus,
   canDeleteEventStatus,
