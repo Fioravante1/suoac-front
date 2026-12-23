@@ -1,7 +1,6 @@
 import { BusSeatMap, countFreeSeats, type BusOccupancy } from "@/entities/bus";
 import { pluralize } from "@/shared/lib";
-
-import { OccupancyAction } from "../occupancy-action";
+import { PanelAction } from "@/shared/ui/panel-action";
 
 import styles from "./bus-stage.module.css";
 
@@ -83,7 +82,7 @@ export function BusStage({ buses, isDesktop, onSelectBus, onClearFilter }: BusSt
     return (
       <div className={styles.empty}>
         <p className={styles.emptyText}>Nenhum ônibus neste filtro</p>
-        <OccupancyAction label="Ver todos os ônibus" onClick={onClearFilter} />
+        <PanelAction label="Ver todos os ônibus" onClick={onClearFilter} />
       </div>
     );
   }

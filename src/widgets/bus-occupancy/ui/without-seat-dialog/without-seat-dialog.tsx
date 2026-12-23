@@ -7,10 +7,10 @@ import { formatInstantDate, formatInstantTime, formatInteger, pluralize, usePagi
 import { ModalNext } from "@/shared/ui/modal-next";
 import { Pagination } from "@/shared/ui/pagination";
 import { SkeletonTableRows } from "@/shared/ui/skeleton";
+import { PanelAction } from "@/shared/ui/panel-action";
+import { PanelErrorState } from "@/shared/ui/panel-error-state";
 
 import { getDayName } from "../../model";
-import { OccupancyAction } from "../occupancy-action";
-import { OccupancyErrorState } from "../occupancy-error-state";
 
 import styles from "./without-seat-dialog.module.css";
 
@@ -73,9 +73,9 @@ export function WithoutSeatDialog({ eventId, day, canAddBus, onAddBus, onClose }
       className={styles.modal}
       footer={
         <div className={styles.footer}>
-          <OccupancyAction label="Fechar" variant="ghost" size="large" onClick={onClose} />
+          <PanelAction label="Fechar" variant="ghost" size="large" onClick={onClose} />
           {canAddBus && (
-            <OccupancyAction label="Adicionar ônibus" variant="primary" size="large" icon={Plus} onClick={onAddBus} />
+            <PanelAction label="Adicionar ônibus" variant="primary" size="large" icon={Plus} onClick={onAddBus} />
           )}
         </div>
       }
@@ -88,7 +88,7 @@ export function WithoutSeatDialog({ eventId, day, canAddBus, onAddBus, onClose }
 
       <div ref={contentRef} className={styles.content} role="group" aria-label="Lista de espera" tabIndex={-1}>
         {isPending && <SkeletonTableRows rows={5} />}
-        {hasFailed && <OccupancyErrorState title="Não foi possível carregar a lista" onRetry={retry} />}
+        {hasFailed && <PanelErrorState title="Não foi possível carregar a lista" onRetry={retry} />}
         {isEmpty && <p className={styles.empty}>Todos os passageiros deste dia já têm poltrona.</p>}
 
         {data && !isEmpty && (

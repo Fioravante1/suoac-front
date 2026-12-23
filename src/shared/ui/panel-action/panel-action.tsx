@@ -1,8 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 
-import styles from "./occupancy-action.module.css";
+import styles from "./panel-action.module.css";
 
-type OccupancyActionProps = Readonly<{
+type PanelActionProps = Readonly<{
   label: string;
   /** Sem ela a ação ainda não existe na página: aparece desativada, com "Em breve". */
   onClick?: () => void;
@@ -13,13 +13,13 @@ type OccupancyActionProps = Readonly<{
 }>;
 
 /** Botão das ações da ocupação, com a altura do desenho em cada largura. */
-export function OccupancyAction({
+export function PanelAction({
   label,
   onClick,
   variant = "secondary",
   size = "default",
   icon: Icon,
-}: OccupancyActionProps) {
+}: PanelActionProps) {
   const isComingSoon = !onClick;
 
   return (
