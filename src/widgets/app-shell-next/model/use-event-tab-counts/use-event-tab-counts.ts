@@ -1,9 +1,9 @@
-import { useAuthPermissions } from "@/shared/auth";
-import { useIsPanelDesktop } from "@/shared/lib";
-
+import { countEventBuses, eventOccupancyOptions } from "@/entities/bus";
 import { congregationListOptions } from "@/entities/congregation";
 import { eventPassengerListOptions } from "@/entities/event-passenger";
 import { useQuery, type PaginatedResponse } from "@/shared/api";
+import { useAuthPermissions } from "@/shared/auth";
+import { useIsPanelDesktop } from "@/shared/lib";
 
 import { EVENT_TAB_IDS, type EventTabId } from "../event-tabs";
 
@@ -19,9 +19,12 @@ function selectTotal<T>(response: PaginatedResponse<T>): number {
  * invalida a lista de inscritos e atualiza o contador junto.
  *
  * Congregações conta as do circuito até existir a escolha de quem participa do evento (SUC-102).
- * Ônibus não tem contador até a Fatia 7 (SUC-11). Enquanto carrega ou depois de uma falha, o
- * contador fica de fora, como o desenho faz com contador vazio: um número que falhou não é
- * motivo para derrubar a tela, então a falha não sobe para o error boundary.
+ * Ônibus conta os do dia que tem mais, entre os dias ativos: cada dia tem a sua frota, e somar os
+ * dias contaria o mesmo ônibus mais de uma vez. Só os papéis do circuito leem a ocupação.
+ *
+ * Enquanto carrega, depois de uma falha ou sem ônibus nenhum, o contador fica de fora, como o
+ * desenho faz com contador vazio: um número que falhou não é motivo para derrubar a tela, então a
+ * falha não sobe para o error boundary.
  */
 export function useEventTabCounts(eventId: string, circuitId: string): EventTabCounts {
   const { isCircuitUser } = useAuthPermissions();
@@ -38,9 +41,16 @@ export function useEventTabCounts(eventId: string, circuitId: string): EventTabC
     select: selectTotal,
     throwOnError: false,
   });
+  const buses = useQuery({
+    ...eventOccupancyOptions(eventId),
+    enabled: isPanelDesktop && isCircuitUser && Boolean(eventId),
+    select: countEventBuses,
+    throwOnError: false,
+  });
 
   return {
     [EVENT_TAB_IDS.PASSENGERS]: passengers.data,
     [EVENT_TAB_IDS.CONGREGATIONS]: congregations.data,
+    [EVENT_TAB_IDS.BUSES]: buses.data || undefined,
   };
 }

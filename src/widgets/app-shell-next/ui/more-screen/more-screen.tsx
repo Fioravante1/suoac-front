@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Bus, FileText, Landmark, Lock, LogOut, Moon, ShieldCheck, UserRound, type LucideIcon } from "lucide-react";
 
+import { eventOccupancyOptions, formatEventBusesHint } from "@/entities/bus";
 import { congregationEventStatusesOptions, countUnfinalizedCongregations } from "@/entities/congregation";
 import { ChangePasswordModal } from "@/features/change-password";
 import { MyProfileModal } from "@/features/my-profile";
@@ -32,10 +33,8 @@ const SCREEN_TONES: Record<MoreScreenId, MoreRowTone> = {
   [MORE_SCREEN_IDS.LISTS]: "attention",
 };
 
-/** Apoio fixo do desenho. Ônibus fica sem apoio até a Fatia 7 (SUC-11): não há dado de ônibus. */
-const SCREEN_HINTS: Partial<Record<MoreScreenId, string>> = {
-  [MORE_SCREEN_IDS.LISTS]: "Embarque, pagamentos, WhatsApp",
-};
+/** Apoio fixo do desenho. O de Ônibus e o de Congregações vêm da API. */
+const LISTS_HINT = "Embarque, pagamentos, WhatsApp";
 
 /**
  * A tela Mais da navegação do celular e do tablet (`SUOAC Dashboard Mobile.dc.html`): o card da
@@ -61,6 +60,11 @@ export function MoreScreen() {
     enabled: isCircuitUser && Boolean(eventId),
     throwOnError: false,
   });
+  const occupancy = useQuery({
+    ...eventOccupancyOptions(eventId),
+    enabled: isCircuitUser && Boolean(eventId),
+    throwOnError: false,
+  });
 
   if (!user) return null;
 
@@ -68,6 +72,11 @@ export function MoreScreen() {
   const congregationsHint = statuses.data
     ? `${statuses.data.length} no circuito · ${finalized} ${finalized === 1 ? "finalizada" : "finalizadas"}`
     : undefined;
+  const screenHints: Record<MoreScreenId, string | undefined> = {
+    [MORE_SCREEN_IDS.BUSES]: occupancy.data && formatEventBusesHint(occupancy.data),
+    [MORE_SCREEN_IDS.CONGREGATIONS]: congregationsHint,
+    [MORE_SCREEN_IDS.LISTS]: LISTS_HINT,
+  };
 
   return (
     <main>
@@ -105,7 +114,7 @@ export function MoreScreen() {
                   icon={SCREEN_ICONS[screen.id]}
                   tone={SCREEN_TONES[screen.id]}
                   label={screen.label}
-                  hint={screen.id === MORE_SCREEN_IDS.CONGREGATIONS ? congregationsHint : SCREEN_HINTS[screen.id]}
+                  hint={screenHints[screen.id]}
                   href={screen.href}
                 />
               ))}
