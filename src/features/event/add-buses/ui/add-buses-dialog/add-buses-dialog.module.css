@@ -1,0 +1,301 @@
+/* Modal de 520px do `v3`; no celular e no tablet, o sheet e o modal central do `ModalNext`. */
+.modal {
+  --modal-next-width: 32.5rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-5);
+}
+
+.days {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.days legend {
+  margin-bottom: var(--suoac-space-2);
+  padding: 0;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+/* Tres colunas no desenho; com mais dias, ou nomes com data, quebra em linhas. */
+.dayGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+  gap: var(--suoac-space-2);
+}
+
+.day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-1);
+  min-height: var(--suoac-button-height);
+  padding: var(--suoac-space-3);
+  border: 1.5px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-surface);
+  cursor: pointer;
+  transition:
+    background-color var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard),
+    border-color var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard);
+}
+
+.day:hover {
+  border-color: var(--suoac-color-border-strong);
+}
+
+.day:has(.dayInput:checked) {
+  border-color: var(--suoac-color-primary);
+  background: var(--suoac-color-primary-light);
+}
+
+.day:has(.dayInput:focus-visible) {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+.day:has(.dayInput:disabled) {
+  background: var(--suoac-color-surface-muted);
+  cursor: not-allowed;
+}
+
+/* Cobre o cartao: continua focavel e anunciado, com o toque no cartao inteiro. */
+.dayInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.dayName {
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.dayHint {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+}
+
+/* Sobre o verde claro do dia marcado, o texto secundario perde o contraste minimo. */
+.day:has(.dayInput:checked) .dayHint {
+  color: var(--suoac-color-text-primary);
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--suoac-space-3);
+}
+
+.quantityText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.quantityLabel {
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.quantityHint {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-1);
+  padding: var(--suoac-space-1);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-surface-muted);
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: var(--suoac-button-height-sm);
+  height: var(--suoac-button-height-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--suoac-radius-sm);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+  cursor: pointer;
+}
+
+.stepper button:hover:not(:disabled) {
+  color: var(--suoac-color-primary);
+}
+
+.stepper button:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+.stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.quantityValue {
+  min-width: 2.5rem;
+  font-size: var(--suoac-font-size-lead);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--suoac-font-weight-semibold);
+  text-align: center;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-2);
+  margin: 0;
+  padding: var(--suoac-space-4);
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-background);
+  font-size: var(--suoac-font-size-small);
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.preview li {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-3);
+}
+
+.previewName {
+  min-width: 2.75rem;
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.previewBuses {
+  flex: 1;
+  color: var(--suoac-color-text-secondary);
+}
+
+.previewBuses strong {
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.previewPercentage {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+/*
+ * Os dias fora da escolha ficam em segundo plano pela cor do texto, e nao por opacidade como no
+ * desenho: a 45%, o texto perderia o contraste minimo.
+ */
+.preview li:not([data-selected]) .previewName {
+  color: var(--suoac-color-text-secondary);
+  font-weight: var(--suoac-font-weight-regular);
+}
+
+.preview li[data-selected] strong {
+  color: var(--suoac-color-text-primary);
+}
+
+.preview li[data-selected] .previewPercentage {
+  color: var(--suoac-color-primary);
+}
+
+.preview li[data-selected] .previewPercentage[data-severity="warning"] {
+  color: var(--suoac-color-attention-text);
+}
+
+.preview li[data-selected] .previewPercentage[data-severity="critical"] {
+  color: var(--suoac-color-critical-dark);
+}
+
+.noActiveDay {
+  margin: 0;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-small);
+}
+
+.problem {
+  /* Respiro entre o aviso e o rodape depois da rolagem. */
+  scroll-margin-block: var(--suoac-space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-3) var(--suoac-space-4);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-critical-soft);
+  color: var(--suoac-color-text-primary);
+  font-size: var(--suoac-font-size-small);
+  line-height: 1.45;
+}
+
+.problem p {
+  margin: 0;
+}
+
+/* O foco vem do codigo, so para rolar ate o aviso e anuncia-lo. */
+.problem:focus {
+  outline: none;
+}
+
+.loadError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--suoac-space-3);
+}
+
+.loadError p {
+  margin: 0;
+  font-size: var(--suoac-font-size-small);
+  line-height: 1.45;
+}
+
+.footer {
+  display: flex;
+  flex: 1;
+  justify-content: flex-end;
+  gap: var(--suoac-space-3);
+}
+
+/* No celular os dois dividem a largura, com o dobro para o de salvar: "Adicionar 10 ônibus" cabe em 320px. */
+.footer > button {
+  flex: 1;
+  padding-inline: var(--suoac-space-3);
+  white-space: nowrap;
+}
+
+.footer > button[type="submit"] {
+  flex: 2;
+}
+
+@media (pointer: coarse) {
+  .stepper button {
+    width: var(--suoac-button-height);
+    height: var(--suoac-button-height);
+  }
+}
+
+@media (min-width: 47.5rem) {
+  .footer > button,
+  .footer > button[type="submit"] {
+    flex: none;
+    padding-inline: var(--suoac-space-6);
+  }
+}
