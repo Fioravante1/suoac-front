@@ -86,6 +86,30 @@ test.describe("troca de evento", () => {
     await expect(page.getByRole("navigation", { name: "Seções do evento" })).toHaveCount(0);
   });
 
+  test("cadastra ônibus pelo checklist do rascunho e devolve o foco ao botão", async ({ page }) => {
+    await openShell(page, CIRCUIT_COORDINATOR, "/dashboard");
+    await switchEvent(page, "Assembleia Especial 2027");
+
+    const opener = page.getByRole("button", { name: "Adicionar ônibus", exact: true });
+    await opener.click();
+
+    const dialog = page.getByRole("dialog", { name: "Adicionar ônibus" });
+    // Evento de um dia só: ele já vem marcado.
+    await expect(dialog.getByRole("checkbox", { name: /Sábado/ })).toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+
+    await opener.click();
+    await dialog.getByRole("button", { name: "Aumentar a quantidade" }).click();
+    await dialog.getByRole("button", { name: "Adicionar 2 ônibus" }).dblclick();
+
+    await expect(page.getByText("2 ônibus adicionados.")).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Evento em rascunho" })).toContainText("2 ônibus · 92 lugares");
+    await expect(opener).toBeFocused();
+  });
+
   test("o circuito sem evento convida a criar um e lista os eventos anteriores", async ({ page }) => {
     await openShell(page, CIRCUIT_EMPTY_COORDINATOR, "/dashboard");
 

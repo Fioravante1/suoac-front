@@ -18,6 +18,7 @@ import {
   buildCongregationStatus,
   buildDashboard,
   buildFinancialSummary,
+  buildOccupancy,
   buildPassengerPage,
   buildRefundsSummary,
 } from "./shell-fixtures.mjs";
@@ -25,6 +26,8 @@ import {
 const port = Number(process.env.E2E_API_PORT ?? "3101");
 const passwordResetRequests = [];
 const passwordResets = [];
+/** Onibus cadastrados pelos testes; nenhum evento da API simulada comeca com algum. */
+const createdBuses = [];
 
 /*
  * O estado do token e decidido pelo proprio valor dele, nao por estado guardado
@@ -379,6 +382,37 @@ async function handleShellRoute(request, response, url) {
     return true;
   }
 
+  if (method === "GET" && (params = match(/^\/events\/([^/]+)\/occupancy$/))) {
+    const event = readEvent(params[1]);
+
+    if (!event) {
+      sendJson(response, 404, { message: "Evento não encontrado." });
+      return true;
+    }
+
+    sendJson(response, 200, buildOccupancy(event, createdBuses));
+    return true;
+  }
+
+  if (method === "POST" && (params = match(/^\/events\/([^/]+)\/buses$/))) {
+    const { eventDayIds, quantity, label } = await readJson(request);
+    const created = eventDayIds.flatMap((eventDayId) => {
+      const lastNumber = createdBuses.filter((bus) => bus.eventDayId === eventDayId).length;
+
+      return Array.from({ length: quantity }, (_, index) => ({
+        id: `${eventDayId}-bus-${lastNumber + index + 1}`,
+        eventDayId,
+        number: lastNumber + index + 1,
+        capacity: 46,
+        label: label ?? null,
+      }));
+    });
+
+    createdBuses.push(...created);
+    sendJson(response, 201, created);
+    return true;
+  }
+
   if (method === "GET" && (params = match(/^\/events\/([^/]+)\/financial-summary$/))) {
     const event = readEvent(params[1]);
 
@@ -412,34 +446,6 @@ async function handleShellRoute(request, response, url) {
     }
 
     sendJson(response, 200, []);
-    return true;
-  }
-
-  // Nenhum dia tem onibus: a aba Onibus fica sem contador, como nas capturas do shell.
-  if (method === "GET" && (params = match(/^\/events\/([^/]+)\/occupancy$/))) {
-    const event = readEvent(params[1]);
-
-    if (!event) {
-      sendJson(response, 404, { message: "Evento não encontrado." });
-      return true;
-    }
-
-    const days = event.days.map((day) => ({
-      eventDayId: day.id,
-      date: day.date,
-      label: day.label,
-      status: day.status,
-      departureTime: day.departureTime,
-      returnTime: day.returnTime,
-      passengers: 0,
-      capacity: 0,
-      occupied: 0,
-      free: 0,
-      withoutSeat: 0,
-      buses: [],
-    }));
-
-    sendJson(response, 200, { days });
     return true;
   }
 

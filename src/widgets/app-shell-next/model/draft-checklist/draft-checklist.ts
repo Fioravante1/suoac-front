@@ -1,3 +1,4 @@
+import { formatEventBusesHint, isCancelledDay, type EventOccupancy } from "@/entities/bus";
 import {
   EVENT_TYPE_LABELS,
   getActiveEventDays,
@@ -16,7 +17,7 @@ export interface DraftChecklistItem {
   action:
     | { label: string; kind: "link"; href: string }
     | { label: string; kind: "edit-event" }
-    | { label: string; kind: "coming-soon" };
+    | { label: string; kind: "add-buses" };
 }
 
 export interface DraftChecklist {
@@ -38,9 +39,13 @@ function validDate(value: string): boolean {
 
 /**
  * Calcula as pendências de publicação com dados reais do evento e do circuito.
- * Ônibus permanece pendente até a Fatia 7, sem impedir a publicação.
+ * Ônibus fica pronto quando todos os dias ativos têm algum, e a falta dele não impede a publicação.
  */
-export function buildDraftChecklist(event: Event, activeCongregationCount?: number): DraftChecklist {
+export function buildDraftChecklist(
+  event: Event,
+  activeCongregationCount?: number,
+  occupancy?: EventOccupancy,
+): DraftChecklist {
   const days = getActiveEventDays(event.days ?? []);
   const edit = { label: "Editar", kind: "edit-event" as const };
   const [first] = days;
@@ -75,9 +80,8 @@ export function buildDraftChecklist(event: Event, activeCongregationCount?: numb
     {
       id: "buses",
       title: "Ônibus",
-      isDone: false,
-      subtitle: "Nenhum ônibus cadastrado",
-      action: { label: "Adicionar", kind: "coming-soon" },
+      ...describeBuses(occupancy),
+      action: { label: "Adicionar", kind: "add-buses" },
     },
     {
       id: "congregations",
@@ -95,6 +99,21 @@ export function buildDraftChecklist(event: Event, activeCongregationCount?: numb
 /** O local com a cidade, quando o evento a tem: o formulário novo guarda só o nome do local. */
 function describeVenue(event: Pick<Event, "venue" | "city">): string {
   return [event.venue, event.city?.trim()].filter(Boolean).join(", ");
+}
+
+/** Sem a ocupação, que ainda carrega ou falhou, o item não afirma que faltam ônibus. */
+function describeBuses(occupancy: EventOccupancy | undefined): Pick<DraftChecklistItem, "isDone" | "subtitle"> {
+  if (!occupancy) return { isDone: false, subtitle: "Ônibus de cada dia de viagem" };
+
+  const activeDays = occupancy.days.filter((day) => !isCancelledDay(day));
+  const daysWithoutBuses = activeDays.filter((day) => day.buses.length === 0).length;
+  const hasBuses = daysWithoutBuses < activeDays.length;
+
+  if (hasBuses && daysWithoutBuses > 0) {
+    return { isDone: false, subtitle: `${daysWithoutBuses} ${pluralize(daysWithoutBuses, "dia")} sem ônibus` };
+  }
+
+  return { isDone: hasBuses, subtitle: formatEventBusesHint(occupancy) };
 }
 
 function congregationDescription(count: number | undefined): string {

@@ -107,6 +107,8 @@ const SCENARIOS: readonly Scenario[] = [
       await expect(page.getByRole("region", { name: "Evento em rascunho" })).toBeVisible();
       // O item de congregacoes vem do resumo do circuito, consulta propria.
       await expect(page.getByText("2 congregações participam")).toBeVisible();
+      // O de onibus vem da ocupacao, que tambem chega depois.
+      await expect(page.getByText("Nenhum ônibus cadastrado")).toBeVisible();
     },
   },
   {
