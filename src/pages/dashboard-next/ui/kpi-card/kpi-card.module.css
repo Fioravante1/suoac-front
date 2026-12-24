@@ -1,0 +1,114 @@
+.frame {
+  min-width: 0;
+  border-radius: var(--suoac-radius-lg);
+}
+
+.frame:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  min-width: 0;
+  height: 100%;
+  padding: 0.875rem;
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-lg);
+  background: var(--suoac-color-surface);
+  box-shadow: var(--suoac-shadow-xs), var(--suoac-shadow-sm);
+  color: var(--suoac-color-text-primary);
+  text-decoration: none;
+  animation-name: var(--suoac-animation-rise);
+  animation-duration: var(--suoac-motion-duration-slow);
+  animation-timing-function: var(--suoac-motion-ease-standard);
+  animation-fill-mode: both;
+  transition: border-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
+}
+
+a.card:hover {
+  border-color: var(--suoac-color-border-strong);
+}
+
+a.card:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+.label,
+.detail {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+}
+
+.label {
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.detail {
+  line-height: 1.3;
+}
+
+.value {
+  /* Abaixo de 375px encolhe com a tela: "R$ 11.880" não cabe inteiro no meio cartão. */
+  font-size: min(var(--suoac-font-size-h2), 6.4vw);
+  font-weight: var(--suoac-font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.value[data-tone="primary"] {
+  color: var(--suoac-color-primary);
+}
+
+.value[data-tone="attention"] {
+  color: var(--suoac-color-attention-text);
+}
+
+.loading,
+.failure {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.retry {
+  min-height: var(--suoac-button-height);
+  margin: calc(var(--suoac-space-2) * -1) 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--suoac-color-primary);
+  font-family: inherit;
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+  text-align: left;
+  cursor: pointer;
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+@media (min-width: 80rem) {
+  .card {
+    gap: var(--suoac-space-2);
+    padding: var(--suoac-space-5) 1.375rem;
+  }
+
+  .label,
+  .detail {
+    font-size: var(--suoac-font-size-label);
+  }
+
+  .value {
+    font-size: var(--suoac-font-size-stat);
+  }
+}

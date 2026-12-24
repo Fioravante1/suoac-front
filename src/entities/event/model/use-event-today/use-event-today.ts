@@ -1,6 +1,8 @@
+"use client";
+
 import { useEffect, useState } from "react";
 
-import { getEventToday } from "@/entities/event";
+import { getEventToday } from "../event";
 
 /** De quanto em quanto tempo o "hoje" é conferido: a virada do dia aparece em até um minuto. */
 const CHECK_INTERVAL_MS = 60_000;

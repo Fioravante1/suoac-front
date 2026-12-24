@@ -254,6 +254,8 @@ export function EventsPage() {
       if (!result.success) return;
 
       queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
+      // Prazo e congregações participantes entram nas pendências do painel.
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
       updateModal.close();
       toast.success("Evento atualizado.");
     },
@@ -288,6 +290,7 @@ export function EventsPage() {
       queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
       // Cancelar o evento libera as poltronas de todos os dias.
       queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
       cancelEventModal.close();
       toast.success("Evento cancelado.");
     },

@@ -43,6 +43,8 @@ export function CongregationsPage() {
     onSuccess: (result) => {
       if (result.success) {
         queryClient.invalidateQueries({ queryKey: queryKeys.congregations.all });
+        // O ranking e as pendências do painel listam as congregações do circuito.
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
         formModal.close();
         toast.success("Congregação cadastrada com sucesso.");
       }
@@ -55,6 +57,8 @@ export function CongregationsPage() {
     onSuccess: (result) => {
       if (result.success) {
         queryClient.invalidateQueries({ queryKey: queryKeys.congregations.all });
+        // O ranking e as pendências do painel listam as congregações do circuito.
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
         // A lista de quem está sem poltrona mostra o nome da congregação.
         queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
         formModal.close();
@@ -68,6 +72,8 @@ export function CongregationsPage() {
     onSuccess: (result, id) => {
       if (result.success) {
         queryClient.invalidateQueries({ queryKey: queryKeys.congregations.all });
+        // O ranking e as pendências do painel listam as congregações do circuito.
+        queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
         toast.success("Congregação excluída.");
       } else {
         toast.error(result.error ?? "Não foi possível excluir a congregação.", {

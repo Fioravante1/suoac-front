@@ -76,6 +76,9 @@ export const queryKeys = {
     all: ["suoac", "dashboard"] as const,
     byEvent: (eventId: string, congregationId?: string) =>
       ["suoac", "dashboard", "byEvent", eventId, congregationId] as const,
+    // Os totais do painel novo, em chave própria: `byEvent` guarda a resposta inteira da tela v1.
+    stats: (eventId: string) => ["suoac", "dashboard", "stats", eventId] as const,
+    overview: (eventId: string) => ["suoac", "dashboard", "overview", eventId] as const,
   },
   financialSummary: {
     all: ["suoac", "financial-summary"] as const,

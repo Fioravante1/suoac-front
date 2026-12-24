@@ -531,12 +531,13 @@ No SUOAC:
   (SUC-149) e `onSelectBus` (SUC-150); sem o callback, a ação aparece com "Em breve". A largura
   decide qual versão é montada (`useIsPanelDesktop`, de `shared/lib`): plantas em pé, de quatro em
   quatro, no desktop, e carrossel no celular e no tablet. A falha da consulta fica dentro do bloco.
-  Quem monta o widget na Visão geral é o SUC-151.
+  Quem o monta é `pages/dashboard-next` (SUC-151), que também usa o `WithoutSeatDialog`, a lista de
+  quem está sem poltrona num dia, a partir das pendências.
 - `bus-boarding-modal` — embarque de um ônibus (SUC-150), para os papéis do circuito: a planta com o
   nome e o status do pagamento em cada poltrona, a lista de passageiros, o registro de pagamento e a
   troca de poltrona. Expõe `BusBoardingModal` (`event`, `initialBusId`, `userRole`, `onClose`),
-  montado só enquanto aberto; quem o abre é o `onSelectBus` do `BusOccupancyCard`, na página do
-  SUC-151. A árvore é uma só nas três larguras: o CSS deita a planta e, no celular, transforma planta
+  montado só enquanto aberto; quem o abre é o `onSelectBus` do `BusOccupancyCard`, em
+  `pages/dashboard-next`. A árvore é uma só nas três larguras: o CSS deita a planta e, no celular, transforma planta
   e lista em abas e o painel de ações em sheet.
 - `event-overview`
 - `financial-summary`
@@ -556,6 +557,10 @@ No SUOAC:
 - `login`
 - `change-password`
 - `dashboard`
+- `dashboard-next` — Visão geral do circuito no shell novo (SUC-151): indicadores, ocupação, pendências
+  e ranking de pagamento do evento selecionado, cada bloco com carregamento e falha próprios. As
+  consultas ficam na página, sob o prefixo `queryKeys.dashboard.all`: toda escrita que muda inscritos,
+  pagamentos, ônibus, congregações ou o evento invalida esse prefixo. Sem rota até o SUC-153.
 - `events`
 - `event-detail`
 - `passengers`
@@ -871,6 +876,10 @@ Import correto:
 ```ts
 import { Button } from "@/shared/ui/button";
 ```
+
+`panel-action` (botao ou link das acoes dos blocos do painel, "Em breve" quando ainda nao ha destino)
+e `panel-error-state` (falha contida num bloco) servem ao painel novo e sao usados por `bus-occupancy`
+e `dashboard-next`.
 
 Evitar um unico barrel `shared/ui/index.ts` exportando tudo, para preservar tree-shaking e reduzir
 custo de build em escala.

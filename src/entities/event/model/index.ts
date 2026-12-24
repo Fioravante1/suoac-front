@@ -14,6 +14,7 @@ export {
   EVENT_TYPES,
   MAX_EVENT_DAYS,
   MAX_OTHER_EVENT_DAYS,
+  canAddEventBuses,
   canCancelEventDay,
   canCancelEventStatus,
   canDeleteEventStatus,
@@ -48,3 +49,4 @@ export type {
   EventUpdateField,
   EventViewer,
 } from "./event";
+export { useEventToday } from "./use-event-today";

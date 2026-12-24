@@ -1,9 +1,9 @@
 import { Bus, BusFront, CalendarX2, Plus } from "lucide-react";
 
 import type { EventDayOccupancy } from "@/entities/bus";
+import { PanelAction } from "@/shared/ui/panel-action";
 
 import { DAY_STATES, getCancelledTitle, getDayState, getWithoutBusesText } from "../../model";
-import { OccupancyAction } from "../occupancy-action";
 
 import styles from "./occupancy-empty-state.module.css";
 
@@ -59,7 +59,7 @@ export function OccupancyEmptyState({ day, isDesktop, canAddBus, onAddBus }: Occ
           </p>
         )}
         {canAddBus && (
-          <OccupancyAction label="Adicionar ônibus" variant="primary" size="large" icon={Plus} onClick={onAddBus} />
+          <PanelAction label="Adicionar ônibus" variant="primary" size="large" icon={Plus} onClick={onAddBus} />
         )}
       </div>
     </div>

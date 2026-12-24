@@ -2,6 +2,7 @@ import { Clock } from "lucide-react";
 
 import type { EventDayOccupancy } from "@/entities/bus";
 import { formatInteger } from "@/shared/lib";
+import { PanelAction } from "@/shared/ui/panel-action";
 
 import {
   getCapacityWarning,
@@ -11,7 +12,6 @@ import {
   getDayTone,
   getWaitingMessage,
 } from "../../model";
-import { OccupancyAction } from "../occupancy-action";
 
 import styles from "./day-summary.module.css";
 
@@ -76,8 +76,8 @@ export function DaySummary({ day, isDesktop, canAddBus, onAddBus, onShowWithoutS
         <div className={styles.notice}>
           <p className={styles.noticeText}>{getWaitingMessage(day)}</p>
           <div className={styles.actions}>
-            {canAddBus && <OccupancyAction label="Adicionar ônibus" variant="primary" onClick={onAddBus} />}
-            <OccupancyAction label="Ver passageiros" onClick={onShowWithoutSeat} />
+            {canAddBus && <PanelAction label="Adicionar ônibus" variant="primary" onClick={onAddBus} />}
+            <PanelAction label="Ver passageiros" onClick={onShowWithoutSeat} />
           </div>
         </div>
       )}
@@ -85,7 +85,7 @@ export function DaySummary({ day, isDesktop, canAddBus, onAddBus, onShowWithoutS
       {capacityWarning && (
         <div className={styles.notice}>
           <p className={styles.noticeText}>{capacityWarning}</p>
-          {canAddFromWarning && <OccupancyAction label="Adicionar ônibus" variant="primary" onClick={onAddBus} />}
+          {canAddFromWarning && <PanelAction label="Adicionar ônibus" variant="primary" onClick={onAddBus} />}
         </div>
       )}
     </div>

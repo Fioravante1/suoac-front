@@ -5,13 +5,12 @@ import {
 } from "@/entities/congregation";
 import { useQuery } from "@/shared/api";
 
-import type { Event } from "@/entities/event";
+import { useEventToday, type Event } from "@/entities/event";
 import { useSelectedEvent } from "@/features/select-event";
 import { useAuthPermissions } from "@/shared/auth";
 
 import { REGISTRATION_ACTIONS, getEventOverview, type EventOverview, type RegistrationAction } from "../event-overview";
 import { hasEventTimeline } from "../event-summary";
-import { useEventToday } from "../use-event-today";
 
 export type EventOverviewState =
   | { status: "loading" }

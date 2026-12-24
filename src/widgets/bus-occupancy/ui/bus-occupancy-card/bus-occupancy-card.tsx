@@ -4,9 +4,9 @@ import { useId, useRef } from "react";
 
 import { eventOccupancyOptions } from "@/entities/bus";
 import { useQuery } from "@/shared/api";
+import { PanelErrorState } from "@/shared/ui/panel-error-state";
 
-import { EventOccupancyDetails, type AddBusHandler } from "../event-occupancy";
-import { OccupancyErrorState } from "../occupancy-error-state";
+import { EventOccupancyDetails, type AddBusHandler, type SelectBusHandler } from "../event-occupancy";
 import { OccupancyHeader } from "../occupancy-header";
 import { OccupancySkeleton } from "../occupancy-skeleton";
 
@@ -19,7 +19,7 @@ type BusOccupancyCardProps = Readonly<{
   /** Abre o cadastro de ônibus com o dia já escolhido (SUC-149). Sem ela, a ação fica "Em breve". */
   onAddBus?: AddBusHandler;
   /** Abre o embarque do ônibus (SUC-150). Sem ela, a ação fica "Em breve". */
-  onSelectBus?: (busId: string) => void;
+  onSelectBus?: SelectBusHandler;
 }>;
 
 /**
@@ -46,7 +46,7 @@ export function BusOccupancyCard({ eventId, canAddBus = false, onAddBus, onSelec
     <section ref={sectionRef} tabIndex={-1} className={styles.card} aria-labelledby={titleId}>
       {!data && <OccupancyHeader titleId={titleId} />}
       {isLoading && <OccupancySkeleton />}
-      {hasFailed && <OccupancyErrorState title="Não foi possível carregar a ocupação" onRetry={retry} />}
+      {hasFailed && <PanelErrorState title="Não foi possível carregar a ocupação" onRetry={retry} />}
       {/* A chave recomeça no dia inicial, sem filtro e na primeira página, quando o evento muda. */}
       {data && (
         <EventOccupancyDetails
