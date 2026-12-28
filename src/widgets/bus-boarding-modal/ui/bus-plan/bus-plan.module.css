@@ -138,6 +138,7 @@
 }
 
 .seat {
+  position: relative;
   display: flex;
   grid-row: var(--seat-row);
   grid-column: var(--seat-column);
@@ -258,6 +259,23 @@
 
 .seat[data-kind="target"] {
   --seat-ring: var(--suoac-color-primary);
+}
+
+/* No toque, o hover ficaria preso na última poltrona. A bloqueada não sobe: não é uma opção. */
+@media (hover: hover) {
+  .seat:hover:not([data-kind="blocked"], [aria-disabled="true"]) {
+    transform: translateY(-3px);
+  }
+
+  /* Cobre o espaço deixado embaixo: sem ele, a poltrona treme com o mouse na borda. */
+  .seat:hover:not([data-kind="blocked"], [aria-disabled="true"])::after {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 3px;
+    content: "";
+  }
 }
 
 @media (min-width: 47.5rem) {

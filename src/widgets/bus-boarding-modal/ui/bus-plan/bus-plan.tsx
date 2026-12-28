@@ -83,6 +83,7 @@ export function BusPlan({ label, seats, isLocked = false, onSelect }: BusPlanPro
               data-kind={seat.kind}
               data-payment={seat.paymentStatus ?? undefined}
               aria-label={seat.description}
+              title={seat.description}
               aria-pressed={seat.isSelectable ? seat.isSelected : undefined}
               disabled={!seat.isSelectable}
               aria-disabled={isLocked || undefined}

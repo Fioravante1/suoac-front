@@ -30,7 +30,9 @@
   font-weight: var(--suoac-font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
+  transition:
+    background-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard),
+    border-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
 }
 
 .back:hover,
@@ -124,6 +126,12 @@
   .neighbor {
     padding: 0 14px;
     border-color: var(--suoac-color-border);
+    background: var(--suoac-color-surface);
+  }
+
+  .back:hover,
+  .neighbor:hover:not(:disabled) {
+    border-color: var(--suoac-color-border-strong);
     background: var(--suoac-color-surface);
   }
 

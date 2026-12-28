@@ -293,10 +293,14 @@
     padding: var(--suoac-space-2) 10px;
     border: 1px solid transparent;
     border-radius: var(--suoac-radius-md);
+    transition:
+      background-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard),
+      border-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
   }
 
   .passenger:hover {
-    background: var(--suoac-color-surface-muted);
+    border-color: var(--suoac-color-border-strong);
+    background: var(--suoac-color-surface);
   }
 
   .passenger[aria-pressed="true"] {

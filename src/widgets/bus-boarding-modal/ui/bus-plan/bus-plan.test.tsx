@@ -44,6 +44,14 @@ describe("BusPlan", () => {
     expect(getSeat(6)).toBeDisabled();
   });
 
+  it("a dica da poltrona diz quem está nela, e a livre também tem a sua", () => {
+    const boarding = buildBoarding(3, [LUCIA]);
+    render(<BusPlan label="Planta" seats={buildBoardingSeats(boarding, null, null)} onSelect={vi.fn()} />);
+
+    expect(getSeat(14)).toHaveAttribute("title", "Poltrona 14, Lúcia Ferreira, Parcial");
+    expect(getSeat(6)).toHaveAttribute("title", "Poltrona 6, livre");
+  });
+
   it("mostra o banheiro só quando sobra o lugar dele no fundo", () => {
     const { rerender } = render(<BusPlan label="Planta" seats={seats} onSelect={vi.fn()} />);
     expect(screen.getByText("Banheiro")).toBeInTheDocument();
