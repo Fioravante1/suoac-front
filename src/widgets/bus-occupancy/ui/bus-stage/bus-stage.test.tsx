@@ -29,6 +29,15 @@ describe("BusStage", () => {
     expect(screen.getAllByText("Em breve")).toHaveLength(3);
   });
 
+  it.each([true, false])("mostra a empresa de cada ônibus que a tem (desktop: %s)", (isDesktop) => {
+    const buses = [{ ...BUSES[0], label: "Viação Cometa" }, BUSES[1]];
+    render(<BusStage buses={buses} isDesktop={isDesktop} onClearFilter={vi.fn()} />);
+
+    const [first, second] = screen.getAllByRole("listitem");
+    expect(first).toHaveTextContent("Viação Cometa");
+    expect(second).not.toHaveTextContent("Viação Cometa");
+  });
+
   it("no celular, o cartão inteiro abre o ônibus", () => {
     const onSelectBus = vi.fn();
     render(<BusStage buses={BUSES} isDesktop={false} onSelectBus={onSelectBus} onClearFilter={vi.fn()} />);

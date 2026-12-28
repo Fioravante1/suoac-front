@@ -31,7 +31,14 @@ export function BoardingHeader({ day, bus, openPayments, onClose, onOpenBus }: B
       </button>
 
       <div className={styles.heading}>
-        <h2 className={styles.title}>Ônibus {bus.number}</h2>
+        <div className={styles.titleRow}>
+          <h2 className={styles.title}>Ônibus {bus.number}</h2>
+          {bus.label && (
+            <span className={styles.company} title={bus.label}>
+              {bus.label}
+            </span>
+          )}
+        </div>
         <p className={styles.day}>
           {getDayTitle(day.date)}
           <span className={styles.compactOnly}>

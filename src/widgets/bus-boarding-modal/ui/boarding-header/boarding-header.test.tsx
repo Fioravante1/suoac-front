@@ -19,6 +19,14 @@ describe("BoardingHeader", () => {
     expect(onOpenBus.mock.calls).toEqual([["bus-3"], ["bus-7"]]);
   });
 
+  it("mostra a empresa ao lado do título, quando informada", () => {
+    const bus = { ...buses[2], label: "Viação Cometa" };
+    render(<BoardingHeader day={day} bus={bus} openPayments={1} onClose={vi.fn()} onOpenBus={vi.fn()} />);
+
+    expect(screen.getByRole("heading", { name: "Ônibus 5" })).toBeInTheDocument();
+    expect(screen.getByText("Viação Cometa")).toBeInTheDocument();
+  });
+
   it("mostra os números do ônibus, e um traço enquanto os pagamentos não chegam", () => {
     render(<BoardingHeader day={day} bus={buses[2]} openPayments={null} onClose={vi.fn()} onOpenBus={vi.fn()} />);
 

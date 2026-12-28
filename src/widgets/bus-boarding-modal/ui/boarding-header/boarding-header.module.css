@@ -72,6 +72,26 @@
   line-height: var(--suoac-line-height-tight);
 }
 
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--suoac-space-2);
+  min-width: 0;
+}
+
+.title {
+  flex-shrink: 0;
+}
+
+.company {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .day {
   color: var(--suoac-color-text-secondary);
   font-size: var(--suoac-font-size-caption);
@@ -92,7 +112,7 @@
     grid-template-areas:
       "back . neighbors"
       "heading stats stats";
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
     align-items: end;
     gap: 22px var(--suoac-space-6);
     padding: 0;
@@ -125,6 +145,14 @@
     font-size: var(--suoac-font-size-event-title);
     line-height: 1.1;
     letter-spacing: -0.03em;
+  }
+
+  .titleRow {
+    gap: var(--suoac-space-3);
+  }
+
+  .company {
+    font-size: var(--suoac-font-size-lead);
   }
 
   .day {

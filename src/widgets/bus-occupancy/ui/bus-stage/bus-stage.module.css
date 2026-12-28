@@ -10,6 +10,18 @@
   white-space: nowrap;
 }
 
+/* Nome longo termina em reticências e não alarga a vaga: a largura vem do ônibus. */
+.company {
+  width: 0;
+  min-width: 100%;
+  min-height: 1lh;
+  overflow: hidden;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .free,
 .ratio {
   color: var(--suoac-color-primary);
@@ -52,6 +64,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  align-self: stretch;
+  text-align: center;
+}
+
+/* Avança sobre o respiro da vaga, para caber um nome como "Viação Cometa". */
+.caption .company {
+  min-width: calc(100% + 2 * (var(--suoac-space-3) - 2px));
 }
 
 .caption .name {
@@ -130,6 +149,10 @@
   color: var(--suoac-color-text-primary);
   font-family: inherit;
   text-align: left;
+}
+
+.card .company {
+  margin-top: -8px;
 }
 
 button.card {

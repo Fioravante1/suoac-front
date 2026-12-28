@@ -41,6 +41,7 @@ export const BUS_FILTER_LABELS: Record<BusFilter, string> = {
 export interface BusOccupancy {
   id: string;
   number: number;
+  /** Empresa do ônibus, quando informada. */
   label: string | null;
   capacity: number;
   /** Números das poltronas ocupadas, em ordem crescente. */

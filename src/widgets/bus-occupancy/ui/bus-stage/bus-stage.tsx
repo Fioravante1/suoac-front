@@ -23,12 +23,26 @@ export function BusStage({ buses, isDesktop, onSelectBus, onClearFilter }: BusSt
     return free === 0 ? "Lotado" : `${free} ${pluralize(free, "livre", "livres")}`;
   }
 
+  // Com a empresa em um só deles, os outros guardam a linha, para os textos ficarem alinhados.
+  const hasCompany = buses.some((bus) => bus.label);
+
+  function renderCompany(bus: BusOccupancy) {
+    return (
+      hasCompany && (
+        <span className={styles.company} title={bus.label ?? undefined}>
+          {bus.label}
+        </span>
+      )
+    );
+  }
+
   function renderBay(bus: BusOccupancy) {
     return (
       <li key={bus.id} className={styles.bay} data-full={countFreeSeats(bus) === 0 || undefined}>
         <BusSeatMap bus={bus} orientation="vertical" />
         <div className={styles.caption}>
           <span className={styles.name}>Ônibus {bus.number}</span>
+          {renderCompany(bus)}
           <span className={styles.free}>{getFreeText(bus)}</span>
           {onSelectBus && (
             <button
@@ -59,6 +73,7 @@ export function BusStage({ buses, isDesktop, onSelectBus, onClearFilter }: BusSt
             {bus.occupiedSeats.length}/{bus.capacity}
           </span>
         </span>
+        {renderCompany(bus)}
         <BusSeatMap bus={bus} orientation="horizontal" />
         <span className={styles.free}>{getFreeText(bus)}</span>
       </>
