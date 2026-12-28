@@ -131,6 +131,7 @@ export function EventOccupancyDetails({
               key={`${selectedDay.id}-${state.filter}`}
               buses={isDesktop ? state.pageBuses : state.filteredBuses}
               isDesktop={isDesktop}
+              isGoingBack={state.isGoingBack}
               onSelectBus={selectBus}
               onClearFilter={clearFilter}
             />

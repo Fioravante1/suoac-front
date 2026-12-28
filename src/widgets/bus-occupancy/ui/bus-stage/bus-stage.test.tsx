@@ -29,6 +29,15 @@ describe("BusStage", () => {
     expect(screen.getAllByText("Em breve")).toHaveLength(3);
   });
 
+  it("ao voltar uma página, os ônibus entram pelo lado contrário", () => {
+    const { rerender } = render(<BusStage buses={BUSES} isDesktop onClearFilter={vi.fn()} />);
+    const stage = screen.getByRole("list", { name: "Ônibus do dia" });
+    expect(stage).not.toHaveAttribute("data-back");
+
+    rerender(<BusStage buses={BUSES} isDesktop isGoingBack onClearFilter={vi.fn()} />);
+    expect(stage).toHaveAttribute("data-back");
+  });
+
   it.each([true, false])("mostra a empresa de cada ônibus que a tem (desktop: %s)", (isDesktop) => {
     const buses = [{ ...BUSES[0], label: "Viação Cometa" }, BUSES[1]];
     render(<BusStage buses={buses} isDesktop={isDesktop} onClearFilter={vi.fn()} />);

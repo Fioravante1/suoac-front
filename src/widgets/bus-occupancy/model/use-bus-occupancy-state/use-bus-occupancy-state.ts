@@ -23,6 +23,8 @@ export interface BusOccupancyState {
   pageBuses: BusOccupancy[];
   page: number;
   totalPages: number;
+  /** A última navegação voltou uma página: os ônibus entram pelo lado contrário. */
+  isGoingBack: boolean;
   selectDay: (dayId: string) => void;
   selectFilter: (filter: BusFilter) => void;
   setPage: (page: number) => void;
@@ -36,7 +38,8 @@ export interface BusOccupancyState {
 export function useBusOccupancyState(days: EventDayOccupancy[]): BusOccupancyState {
   const [chosenDayId, setChosenDayId] = useState<string | null>(null);
   const [filter, setFilter] = useState<BusFilter>(BUS_FILTERS.ALL);
-  const { page: requestedPage, setPage, reset } = usePagination();
+  const [isGoingBack, setIsGoingBack] = useState(false);
+  const { page: requestedPage, setPage: requestPage, reset } = usePagination();
 
   const initialDayId = pickInitialOccupancyDayId(days);
   const selectedDay = days.find((day) => day.id === chosenDayId) ?? days.find((day) => day.id === initialDayId);
@@ -45,15 +48,25 @@ export function useBusOccupancyState(days: EventDayOccupancy[]): BusOccupancySta
   const page = Math.min(requestedPage, totalPages);
   const firstIndex = (page - 1) * BUS_OCCUPANCY_PAGE_SIZE;
 
+  function setPage(nextPage: number) {
+    setIsGoingBack(nextPage < page);
+    requestPage(nextPage);
+  }
+
+  function returnToFirstPage() {
+    setIsGoingBack(false);
+    reset();
+  }
+
   function selectDay(dayId: string) {
     setChosenDayId(dayId);
     setFilter(BUS_FILTERS.ALL);
-    reset();
+    returnToFirstPage();
   }
 
   function selectFilter(nextFilter: BusFilter) {
     setFilter(nextFilter);
-    reset();
+    returnToFirstPage();
   }
 
   return {
@@ -63,6 +76,7 @@ export function useBusOccupancyState(days: EventDayOccupancy[]): BusOccupancySta
     pageBuses: filteredBuses.slice(firstIndex, firstIndex + BUS_OCCUPANCY_PAGE_SIZE),
     page,
     totalPages,
+    isGoingBack,
     selectDay,
     selectFilter,
     setPage,

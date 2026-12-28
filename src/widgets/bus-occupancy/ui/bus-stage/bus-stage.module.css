@@ -1,7 +1,35 @@
+@keyframes bus-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes bus-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
 .stage,
 .carousel {
   margin: 0;
   list-style: none;
+}
+
+/* Os ônibus entram um depois do outro, do lado para onde a página andou. */
+.bay,
+.slide {
+  animation-name: bus-from-right;
+  animation-duration: var(--suoac-motion-duration-slow);
+  animation-timing-function: var(--suoac-motion-ease-standard);
+  animation-delay: min(calc(var(--bus-index) * 2 * var(--suoac-motion-stagger-step)), var(--suoac-motion-stagger-max));
+  animation-fill-mode: both;
+}
+
+.stage[data-back] .bay {
+  animation-name: bus-from-left;
 }
 
 .name {
