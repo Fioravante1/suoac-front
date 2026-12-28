@@ -9,6 +9,11 @@ import { EVENT_TAB_IDS, type EventTabId } from "../event-tabs";
 
 export type EventTabCounts = Partial<Record<EventTabId, number>>;
 
+interface EventTabCountsOptions {
+  /** Com a congregação fora do evento, a API recusa a lista de inscritos: o contador nem consulta. */
+  isParticipating?: boolean;
+}
+
 function selectTotal<T>(response: PaginatedResponse<T>): number {
   return response.meta.total;
 }
@@ -26,12 +31,16 @@ function selectTotal<T>(response: PaginatedResponse<T>): number {
  * desenho faz com contador vazio: um número que falhou não é motivo para derrubar a tela, então a
  * falha não sobe para o error boundary.
  */
-export function useEventTabCounts(eventId: string, circuitId: string): EventTabCounts {
+export function useEventTabCounts(
+  eventId: string,
+  circuitId: string,
+  { isParticipating = true }: EventTabCountsOptions = {},
+): EventTabCounts {
   const { isCircuitUser } = useAuthPermissions();
   const isPanelDesktop = useIsPanelDesktop();
   const passengers = useQuery({
     ...eventPassengerListOptions(eventId, 1),
-    enabled: isPanelDesktop && Boolean(eventId),
+    enabled: isPanelDesktop && isParticipating && Boolean(eventId),
     select: selectTotal,
     throwOnError: false,
   });

@@ -141,6 +141,14 @@ describe("useEventTabCounts", () => {
     expect(mocks.fetchEventOccupancy).not.toHaveBeenCalled();
   });
 
+  it("não busca os inscritos com a congregação fora do evento", () => {
+    mocks.isCircuitUser = false;
+    const { result } = renderHook(() => useEventTabCounts("e1", "c1", { isParticipating: false }), { wrapper });
+
+    expect(mocks.fetchEventPassengers).not.toHaveBeenCalled();
+    expect(result.current.passengers).toBeUndefined();
+  });
+
   it("não dispara contadores desktop no celular ou tablet e busca ao entrar no desktop", async () => {
     mocks.isPanelDesktop = false;
     mocks.fetchEventPassengers.mockResolvedValue(page(912));

@@ -46,12 +46,14 @@ export function EventHomeHero() {
 
   const { event, overview, registrationAction } = state;
   const { summary, timeline } = overview;
+  // Fora do evento, o assistente não cadastra nem recebe: a explicação do papel não se aplica.
+  const showAssistantNote = state.isCongregationAssistant && state.isParticipating;
   const heading = summary.countdown ?? summary.months;
 
   return (
     <section
       className={styles.hero}
-      data-assistant={state.isCongregationAssistant || undefined}
+      data-assistant={showAssistantNote || undefined}
       aria-label={`Resumo de ${event.title}`}
     >
       <div className={styles.when}>
@@ -66,7 +68,7 @@ export function EventHomeHero() {
         <EventStepper timeline={timeline} />
       </div>
 
-      {state.isCongregationAssistant && (
+      {showAssistantNote && (
         <p className={styles.assistantNote}>
           Você é assistente: cadastra passageiros e registra pagamentos. Finalizar a lista fica com o coordenador do
           arranjo de ônibus na congregação.
