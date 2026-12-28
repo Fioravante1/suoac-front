@@ -1,0 +1,4 @@
+/* Respiro próprio: a tela nova fica sem o do shell, e o carregamento encostaria nas bordas. */
+.loading {
+  padding: var(--suoac-space-4);
+}
