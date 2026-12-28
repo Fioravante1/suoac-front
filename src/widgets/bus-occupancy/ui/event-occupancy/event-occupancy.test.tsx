@@ -1,5 +1,5 @@
 import { createRef, type ComponentProps } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { FRIDAY, SATURDAY, SUNDAY } from "../../occupancy-testing";
@@ -107,6 +107,25 @@ describe("EventOccupancyDetails", () => {
     fireEvent.click(screen.getByRole("button", { name: "Adicionar ônibus" }));
 
     expect(onAddBus).toHaveBeenCalledWith("saturday", sectionRef);
+  });
+
+  it("com lugares de sobra, ainda deixa adicionar pelo título, no dia escolhido", () => {
+    const onAddBus = vi.fn();
+    renderDetails({ onAddBus });
+    const button = screen.getByRole("button", { name: /^Adicionar ônibus, Sexta/ });
+
+    fireEvent.click(button);
+
+    expect(onAddBus).toHaveBeenCalledExactlyOnceWith("friday", { current: button });
+  });
+
+  it("não oferece o botão do título no dia sem ônibus, nem quando o evento não aceita mais", () => {
+    renderDetails({ onAddBus: vi.fn(), occupancy: { days: [SUNDAY] } });
+    expect(screen.getAllByRole("button", { name: /Adicionar ônibus/ })).toHaveLength(1);
+
+    cleanup();
+    renderDetails({ onAddBus: vi.fn(), canAddBus: false });
+    expect(screen.queryByRole("button", { name: /Adicionar ônibus/ })).not.toBeInTheDocument();
   });
 
   it("ao abrir um ônibus, informa para onde o foco volta se ele sair do filtro", () => {
