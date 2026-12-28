@@ -48,9 +48,11 @@
 
   padding: 32px 9px 12px;
   border-radius: 22px 22px 12px 12px;
+  /* Quem mostra a planta como ação troca o contorno e a sombra no hover. */
   box-shadow:
-    inset 0 0 0 2px var(--suoac-color-border-strong),
-    var(--suoac-shadow-bus);
+    inset 0 0 0 2px var(--bus-outline, var(--suoac-color-border-strong)),
+    var(--bus-shadow, var(--suoac-shadow-bus));
+  transition: box-shadow var(--suoac-motion-duration-medium) var(--suoac-motion-ease-standard);
 }
 
 .bus[data-orientation="vertical"] .windshield {

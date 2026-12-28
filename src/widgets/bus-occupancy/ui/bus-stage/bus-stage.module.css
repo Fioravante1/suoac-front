@@ -49,6 +49,7 @@
 }
 
 .bay {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -58,6 +59,20 @@
 
 .bay + .bay {
   border-left: 1.5px dashed var(--suoac-color-border-strong);
+}
+
+.plan {
+  display: block;
+  transition: transform var(--suoac-motion-duration-medium) var(--suoac-motion-ease-standard);
+}
+
+/* O botão cobre a vaga inteira: passar o mouse na planta é passar o mouse nele. */
+.bay:has(.passengers:hover) .plan,
+.bay:has(.passengers:focus-visible) .plan {
+  --bus-outline: var(--suoac-color-primary);
+  --bus-shadow: 0 16px 28px color-mix(in srgb, var(--suoac-color-primary) 18%, transparent);
+
+  transform: translateY(-5px);
 }
 
 .caption {
@@ -88,6 +103,12 @@
   font-size: var(--suoac-font-size-caption);
   font-weight: var(--suoac-font-weight-medium);
   cursor: pointer;
+}
+
+.passengers::after {
+  position: absolute;
+  inset: 0;
+  content: "";
 }
 
 .passengers:hover {

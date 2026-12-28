@@ -14,7 +14,8 @@ type BusStageProps = Readonly<{
 
 /**
  * Os ônibus do dia: no desktop, as plantas em pé, lado a lado; no celular e no tablet, um
- * carrossel de cartões com a planta deitada.
+ * carrossel de cartões com a planta deitada. A vaga inteira abre o ônibus: o botão "Passageiros" se
+ * estende sobre a planta, para o teclado ter uma parada só por ônibus.
  */
 export function BusStage({ buses, isDesktop, onSelectBus, onClearFilter }: BusStageProps) {
   function getFreeText(bus: BusOccupancy): string {
@@ -39,7 +40,9 @@ export function BusStage({ buses, isDesktop, onSelectBus, onClearFilter }: BusSt
   function renderBay(bus: BusOccupancy) {
     return (
       <li key={bus.id} className={styles.bay} data-full={countFreeSeats(bus) === 0 || undefined}>
-        <BusSeatMap bus={bus} orientation="vertical" />
+        <span className={styles.plan}>
+          <BusSeatMap bus={bus} orientation="vertical" />
+        </span>
         <div className={styles.caption}>
           <span className={styles.name}>Ônibus {bus.number}</span>
           {renderCompany(bus)}
