@@ -35,7 +35,7 @@ describe("AppShellNext", () => {
 
   it("monta toda a casca dentro do provider da seleção", () => {
     render(
-      <AppShellNext>
+      <AppShellNext isOverviewRedesigned={false}>
         <p>Conteúdo v1</p>
       </AppShellNext>,
     );
@@ -58,7 +58,7 @@ describe("AppShellNext", () => {
   it.each(["/dashboard", "/financial", "/passengers"])("contém só o conteúdo v1 de %s", (pathname) => {
     mocks.pathname = pathname;
     render(
-      <AppShellNext>
+      <AppShellNext isOverviewRedesigned={false}>
         <p>Conteúdo v1</p>
       </AppShellNext>,
     );
@@ -70,7 +70,7 @@ describe("AppShellNext", () => {
   it("deixa Mais no tema escolhido", () => {
     mocks.pathname = "/more";
     render(
-      <AppShellNext>
+      <AppShellNext isOverviewRedesigned={false}>
         <p>Mais</p>
       </AppShellNext>,
     );
@@ -79,10 +79,28 @@ describe("AppShellNext", () => {
     expect(screen.queryByTestId("legacy")).not.toBeInTheDocument();
   });
 
+  it("tira só o Início da contenção com a Visão geral nova", () => {
+    const { rerender } = render(
+      <AppShellNext isOverviewRedesigned>
+        <p>Conteúdo</p>
+      </AppShellNext>,
+    );
+    expect(screen.queryByTestId("legacy")).not.toBeInTheDocument();
+    expect(screen.getByTestId("panel-state")).toContainElement(screen.getByText("Conteúdo"));
+
+    mocks.pathname = "/financial";
+    rerender(
+      <AppShellNext isOverviewRedesigned>
+        <p>Conteúdo</p>
+      </AppShellNext>,
+    );
+    expect(screen.getByTestId("legacy")).toContainElement(screen.getByText("Conteúdo"));
+  });
+
   it("deixa estados alternativos fora da contenção e substitui o conteúdo v1", () => {
     mocks.alternative = true;
     render(
-      <AppShellNext>
+      <AppShellNext isOverviewRedesigned={false}>
         <p>Conteúdo v1</p>
       </AppShellNext>,
     );
@@ -94,7 +112,7 @@ describe("AppShellNext", () => {
 
   it("dá aos estados alternativos o mesmo respiro do conteúdo v1", () => {
     const { unmount } = render(
-      <AppShellNext>
+      <AppShellNext isOverviewRedesigned={false}>
         <p>Conteúdo v1</p>
       </AppShellNext>,
     );
@@ -103,7 +121,7 @@ describe("AppShellNext", () => {
 
     mocks.alternative = true;
     render(
-      <AppShellNext>
+      <AppShellNext isOverviewRedesigned={false}>
         <p>Conteúdo v1</p>
       </AppShellNext>,
     );

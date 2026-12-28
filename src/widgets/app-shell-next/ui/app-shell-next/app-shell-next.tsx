@@ -18,15 +18,21 @@ import { EventFormHost } from "../event-form-host";
 
 import styles from "./app-shell-next.module.css";
 
+type AppShellNextProps = Readonly<{
+  children: ReactNode;
+  /** `/dashboard` serve a Visão geral nova. Vem do layout, porque a flag só é avaliada no servidor. */
+  isOverviewRedesigned: boolean;
+}>;
+
 /**
  * Fronteira cliente da fachada privada: mantém o provider do evento no grafo cliente e
  * deixa o shell e os estados novos fora da contenção clara das telas ainda v1.
  *
  * O respiro do conteúdo é o do `main` do handoff, e vale para as telas v1 e para os estados
- * alternativos do Início. A tela Mais traz o próprio.
+ * alternativos do Início. As telas redesenhadas trazem o próprio.
  */
-export function AppShellNext({ children }: Readonly<{ children: ReactNode }>) {
-  const isRedesigned = isRedesignedRoute(usePathname());
+export function AppShellNext({ children, isOverviewRedesigned }: AppShellNextProps) {
+  const isRedesigned = isRedesignedRoute(usePathname(), { isOverviewRedesigned });
 
   return (
     <SelectedEventProvider>
