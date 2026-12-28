@@ -1,1 +1,1 @@
-export { formatDeadlineDate } from "./deadline-date";
+export { formatDeadlineDate, formatDeadlineWeekday } from "./deadline-date";

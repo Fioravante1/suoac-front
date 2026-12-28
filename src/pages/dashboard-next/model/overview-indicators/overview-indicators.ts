@@ -6,7 +6,7 @@ import { formatDeadlineDate } from "../deadline-date";
 import type { OverviewCongregation } from "../event-overview";
 
 /** Dias até o prazo em que ele vira pendência. Repetida na API (`REGISTRATION_DEADLINE_ALERT_DAYS`). */
-const DEADLINE_ALERT_DAYS = 7;
+export const DEADLINE_ALERT_DAYS = 7;
 
 export interface DashboardStats {
   totalPassengers: number;
@@ -19,7 +19,7 @@ export interface OverviewIndicator {
   label: string;
   value: string;
   detail: string;
-  tone: "default" | "primary" | "attention";
+  tone: "default" | "primary" | "attention" | "critical";
 }
 
 /** `congregations` pode faltar: a contagem vem de outra consulta, e a falha dela não esconde o total. */
@@ -75,7 +75,7 @@ export function getReceivedIndicator({ totalExpected, totalReceived }: Dashboard
 }
 
 /** Como a API arredonda no ranking: 100% só com tudo pago, e nunca 0% depois do primeiro pagamento. */
-function getPaidPercentage(received: number, expected: number): number {
+export function getPaidPercentage(received: number, expected: number): number {
   if (received <= 0) return 0;
   if (received >= expected) return 100;
 

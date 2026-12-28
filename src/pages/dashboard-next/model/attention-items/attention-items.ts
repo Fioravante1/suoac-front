@@ -3,6 +3,7 @@ import type { EventDayInEvent } from "@/entities/event";
 import { routes } from "@/shared/config";
 import { formatCurrencyCompact, formatInteger, formatWeekday, pluralize } from "@/shared/lib";
 
+import { describeDaysRemaining, describeOnWeekday } from "../day-text";
 import { formatDeadlineDate } from "../deadline-date";
 import {
   OVERVIEW_ALERT_SEVERITIES,
@@ -227,13 +228,6 @@ function buildDeadlineItem({
   };
 }
 
-function describeDaysRemaining(days: number): string {
-  if (days === 0) return "hoje";
-  if (days === 1) return "amanhã";
-
-  return `em ${days} dias`;
-}
-
 /** "sexta-feira", pela data do dia no evento selecionado. */
 function getDayName(eventDayId: string, eventDays: readonly EventDayInEvent[]): string | null {
   const day = eventDays.find(({ id }) => id === eventDayId);
@@ -243,11 +237,9 @@ function getDayName(eventDayId: string, eventDays: readonly EventDayInEvent[]): 
 
 /** "no domingo", "na sexta-feira" ou, sem a data, o nome que o dia tem na API. */
 function describeOnDay(eventDayId: string, dayLabel: string, eventDays: readonly EventDayInEvent[]): string {
-  const name = getDayName(eventDayId, eventDays);
+  const day = eventDays.find(({ id }) => id === eventDayId);
 
-  if (!name) return `em ${dayLabel}`;
-
-  return `${name.endsWith("-feira") ? "na" : "no"} ${name}`;
+  return day ? describeOnWeekday(day.date) : `em ${dayLabel}`;
 }
 
 function capitalize(text: string): string {

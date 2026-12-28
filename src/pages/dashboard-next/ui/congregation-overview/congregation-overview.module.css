@@ -1,0 +1,29 @@
+.blocks,
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: start;
+}
+
+@media (min-width: 47.5rem) {
+  .blocks {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+
+  .blocks,
+  .side {
+    gap: 1.125rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  .blocks {
+    grid-template-columns: minmax(0, 1fr) 23.75rem;
+  }
+
+  .blocks,
+  .side {
+    gap: var(--suoac-space-5);
+  }
+}

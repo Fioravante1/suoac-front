@@ -72,6 +72,14 @@ vi.mock("@/widgets/bus-occupancy", () => ({
   ),
 }));
 
+vi.mock("../congregation-overview", () => ({
+  CongregationOverview: ({ congregationId, isAssistant }: { congregationId: string; isAssistant: boolean }) => (
+    <p>
+      Congregação {congregationId}, {isAssistant ? "assistente" : "coordenador"}
+    </p>
+  ),
+}));
+
 const ALERT = {
   type: "PASSENGERS_WITHOUT_SEAT",
   severity: "critical",
@@ -108,18 +116,39 @@ describe("DashboardNextPage", () => {
     expect(mocks.overview).toHaveBeenLastCalledWith("event-2");
   });
 
-  it("não consulta nada sem evento nem para a congregação, que a API recusaria", () => {
+  it("não mostra nada sem evento, nem ao papel da congregação sem congregação", () => {
     mocks.useSelectedEvent.mockReturnValue(null);
     const { container, rerender } = renderWithQuery(<DashboardNextPage />);
     expect(container).toBeEmptyDOMElement();
 
     mocks.useSelectedEvent.mockReturnValue({ event: EVENT });
-    mocks.useAuthPermissions.mockReturnValue({ isCircuitUser: false, userRole: "CONGREGATION_COORDINATOR" });
+    mocks.useAuthPermissions.mockReturnValue({
+      isCircuitUser: false,
+      userRole: "CONGREGATION_COORDINATOR",
+      userCongregationId: null,
+    });
     rerender(<DashboardNextPage />);
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it.each([
+    ["CONGREGATION_COORDINATOR", "Congregação g1, coordenador"],
+    ["CONGREGATION_ASSISTANT", "Congregação g1, assistente"],
+  ])("mostra a da própria congregação para %s, sem as consultas do circuito", (userRole, expected) => {
+    mocks.useAuthPermissions.mockReturnValue({
+      isCircuitUser: false,
+      isCongregationAssistant: userRole === "CONGREGATION_ASSISTANT",
+      userRole,
+      userCongregationId: "g1",
+    });
+    renderWithQuery(<DashboardNextPage />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Visão geral" })).toBeInTheDocument();
+    expect(screen.getByText(expected)).toBeInTheDocument();
     expect(mocks.overview).not.toHaveBeenCalled();
     expect(mocks.stats).not.toHaveBeenCalled();
+    expect(mocks.occupancy).not.toHaveBeenCalled();
   });
 
   it("a falha da visão geral não derruba os outros blocos", async () => {

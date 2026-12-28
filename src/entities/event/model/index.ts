@@ -22,6 +22,7 @@ export {
   canUpdateEventDayTimes,
   canUpdateEventStatus,
   daysUntilEventDeadline,
+  isCongregationParticipating,
   isWithinReopenWindow,
   formatEventCityState,
   formatEventDeadline,

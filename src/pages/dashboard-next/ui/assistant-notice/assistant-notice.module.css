@@ -1,0 +1,24 @@
+.notice {
+  display: none;
+}
+
+@media (min-width: 80rem) {
+  .notice {
+    display: flex;
+    align-items: center;
+    gap: var(--suoac-space-3);
+    margin: 0;
+    padding: 0.875rem 1.125rem;
+    border-radius: var(--suoac-radius-control);
+    background: var(--suoac-color-info-soft);
+    /* O azul puro sobre o fundo claro dá 4,0:1. */
+    color: color-mix(in srgb, var(--suoac-color-info) 80%, var(--suoac-color-text-primary));
+    font-size: var(--suoac-font-size-small);
+    font-weight: var(--suoac-font-weight-medium);
+    line-height: 1.45;
+  }
+
+  .icon {
+    flex-shrink: 0;
+  }
+}
