@@ -560,7 +560,10 @@ No SUOAC:
 - `dashboard-next` — Visão geral do circuito no shell novo (SUC-151): indicadores, ocupação, pendências
   e ranking de pagamento do evento selecionado, cada bloco com carregamento e falha próprios. As
   consultas ficam na página, sob o prefixo `queryKeys.dashboard.all`: toda escrita que muda inscritos,
-  pagamentos, ônibus, congregações ou o evento invalida esse prefixo. Sem rota até o SUC-153.
+  pagamentos, ônibus, congregações ou o evento invalida esse prefixo. Os papéis da congregação veem
+  a da própria (SUC-152): indicadores, passageiros, prazos e equipe, sempre com a congregação que o
+  topo do shell mostra. A equipe vem de `teamMembersOptions` (`features/manage-congregation-team`), só
+  com nome e papel. Sem rota até o SUC-153.
 - `events`
 - `event-detail`
 - `passengers`
