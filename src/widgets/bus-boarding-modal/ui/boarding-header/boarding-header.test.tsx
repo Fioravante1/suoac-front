@@ -19,6 +19,12 @@ describe("BoardingHeader", () => {
     expect(onOpenBus.mock.calls).toEqual([["bus-3"], ["bus-7"]]);
   });
 
+  it("diz que o Esc fecha a tela", () => {
+    render(<BoardingHeader day={day} bus={buses[2]} openPayments={1} onClose={vi.fn()} onOpenBus={vi.fn()} />);
+
+    expect(screen.getByText("Esc para fechar")).toBeInTheDocument();
+  });
+
   it("mostra a empresa ao lado do título, quando informada", () => {
     const bus = { ...buses[2], label: "Viação Cometa" };
     render(<BoardingHeader day={day} bus={bus} openPayments={1} onClose={vi.fn()} onOpenBus={vi.fn()} />);

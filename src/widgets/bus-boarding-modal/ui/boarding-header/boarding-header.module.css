@@ -105,7 +105,8 @@
 }
 
 .stats,
-.wideOnly {
+.wideOnly,
+.escHint {
   display: none;
 }
 
@@ -223,6 +224,18 @@
 }
 
 @media (min-width: 80rem) {
+  .neighbors {
+    align-items: center;
+  }
+
+  .escHint {
+    display: inline;
+    margin-right: var(--suoac-space-1);
+    color: var(--suoac-color-text-secondary);
+    font-size: var(--suoac-font-size-label);
+    white-space: nowrap;
+  }
+
   .title {
     font-size: 2.75rem;
   }

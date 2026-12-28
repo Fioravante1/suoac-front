@@ -53,6 +53,7 @@ export function BoardingHeader({ day, bus, openPayments, onClose, onOpenBus }: B
       </div>
 
       <nav className={styles.neighbors} aria-label="Ônibus do dia">
+        <span className={styles.escHint}>Esc para fechar</span>
         <button
           type="button"
           className={styles.neighbor}
