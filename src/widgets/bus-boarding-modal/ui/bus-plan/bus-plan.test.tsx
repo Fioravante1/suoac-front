@@ -52,6 +52,22 @@ describe("BusPlan", () => {
     expect(screen.queryByText("Banheiro")).not.toBeInTheDocument();
   });
 
+  // O fim da entrada (`onAnimationEnd`) não é testável aqui: o jsdom não expõe `animation` no estilo.
+  it("chega dirigindo ao abrir", () => {
+    render(<BusPlan label="Planta" seats={seats} onSelect={vi.fn()} />);
+
+    expect(screen.getByRole("group", { name: "Planta" }).parentElement).toHaveAttribute("data-arriving");
+  });
+
+  it("com alguém já escolhido, aparece parado", () => {
+    const boarding = buildBoarding(3, [LUCIA]);
+    render(
+      <BusPlan label="Planta" seats={buildBoardingSeats(boarding, LUCIA.eventPassengerId, null)} onSelect={vi.fn()} />,
+    );
+
+    expect(screen.getByRole("group", { name: "Planta" }).parentElement).not.toHaveAttribute("data-arriving");
+  });
+
   it("travada, não escolhe", () => {
     const onSelect = vi.fn();
     const { rerender } = render(<BusPlan label="Planta" seats={seats} isLocked onSelect={onSelect} />);

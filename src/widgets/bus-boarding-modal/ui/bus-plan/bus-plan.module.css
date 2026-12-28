@@ -4,6 +4,47 @@
  * O volante fica do lado esquerdo do ônibus, e a porta, na frente, do direito: deitada, o lado
  * direito é o de cima.
  */
+@keyframes bus-drive-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* A frente fica à esquerda: vindo da direita, o ônibus chega sempre de frente. */
+@keyframes bus-drive-left {
+  from {
+    transform: translateX(110vw);
+  }
+}
+
+/* Dez traços e dez vãos: a estrada para no mesmo desenho em que começou. */
+@keyframes road-drive-left {
+  from {
+    background-position-x: 680px;
+  }
+}
+
+/* O caminho do ônibus até a vaga não cria rolagem. */
+.stage {
+  overflow-y: clip;
+}
+
+/* Os 900ms do v3: a distância é a tela inteira, e as durações dos tokens fariam o ônibus saltar. */
+.bus[data-arriving],
+.bus[data-arriving] + .road {
+  animation-name: bus-drive-up;
+  animation-duration: 900ms;
+  animation-timing-function: var(--suoac-motion-ease-standard);
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bus[data-arriving],
+  .bus[data-arriving] + .road {
+    animation-duration: 1ms;
+  }
+}
+
 .bus {
   position: relative;
   box-sizing: border-box;
@@ -53,7 +94,8 @@
 }
 
 .frontWheels,
-.backWheels {
+.backWheels,
+.road {
   display: none;
 }
 
@@ -219,10 +261,30 @@
 }
 
 @media (min-width: 47.5rem) {
+  /* Aqui quem corta é a tela inteira de embarque: o ônibus vem da borda da janela. */
   .stage {
+    overflow-y: visible;
     display: flex;
-    justify-content: center;
-    padding: 24px 0 26px;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 0 6px;
+  }
+
+  /* A estrada corre junto com o ônibus e para com ele. */
+  .road {
+    display: block;
+    width: 100%;
+    height: 3px;
+    margin-top: 30px;
+    background: linear-gradient(90deg, var(--suoac-color-border-strong) 50%, transparent 50%) 0 0 / 68px 100% repeat-x;
+  }
+
+  .bus[data-arriving] + .road {
+    animation-name: road-drive-left;
+  }
+
+  .bus[data-arriving] {
+    animation-name: bus-drive-left;
   }
 
   .bus {
