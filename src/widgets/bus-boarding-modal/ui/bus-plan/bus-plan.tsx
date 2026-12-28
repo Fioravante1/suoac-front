@@ -1,12 +1,11 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 
+import { hasRestroom } from "@/entities/bus";
+
 import { findNextSeat, getSeatStep, type BoardingSeat } from "../../model";
 import { PAYMENT_TONE_CLASS, PaymentMarker } from "../payment-marker";
 
 import styles from "./bus-plan.module.css";
-
-/** A fileira da porta do meio, a oitava. Ônibus menor que isso não a tem. */
-const DOOR_ROW = 7;
 
 type BusPlanProps = Readonly<{
   label: string;
@@ -56,16 +55,13 @@ export function BusPlan({ label, seats, isLocked = false, onSelect }: BusPlanPro
         <span className={styles.front} aria-hidden="true">
           Frente
         </span>
+        <span className={styles.door} aria-hidden="true">
+          Porta
+        </span>
         <span className={styles.frontWheels} aria-hidden="true" />
         <span className={styles.backWheels} aria-hidden="true" />
 
         <div ref={planRef} className={styles.seats} role="group" aria-label={label}>
-          {rowCount > DOOR_ROW && (
-            <span className={styles.door} aria-hidden="true">
-              Porta
-            </span>
-          )}
-
           {seats.map((seat) => (
             <button
               key={seat.number}
@@ -91,6 +87,12 @@ export function BusPlan({ label, seats, isLocked = false, onSelect }: BusPlanPro
               <span className={styles.name}>{seat.label}</span>
             </button>
           ))}
+
+          {hasRestroom(seats) && (
+            <span className={styles.restroom} aria-hidden="true">
+              Banheiro
+            </span>
+          )}
         </div>
       </div>
     </div>

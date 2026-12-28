@@ -14,10 +14,10 @@ const VERTICAL_STEPS: Record<string, SeatStep> = {
   ArrowRight: { row: 0, column: 1 },
 };
 
-/** E na planta deitada, com a frente à esquerda: as fileiras correm na horizontal. */
+/** E na planta deitada, com a frente à esquerda: o lado direito do ônibus fica em cima. */
 const HORIZONTAL_STEPS: Record<string, SeatStep> = {
-  ArrowUp: { row: 0, column: -1 },
-  ArrowDown: { row: 0, column: 1 },
+  ArrowUp: { row: 0, column: 1 },
+  ArrowDown: { row: 0, column: -1 },
   ArrowLeft: { row: -1, column: 0 },
   ArrowRight: { row: 1, column: 0 },
 };

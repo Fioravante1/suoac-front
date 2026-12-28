@@ -16,6 +16,7 @@ export {
   filterDayBuses,
   formatEventBusesHint,
   getOccupancySeverity,
+  hasRestroom,
   isCancelledDay,
   pickInitialOccupancyDayId,
 } from "./model";

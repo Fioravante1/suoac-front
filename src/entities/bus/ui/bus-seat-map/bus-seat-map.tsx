@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 import { pluralize } from "@/shared/lib";
 
-import { buildBusSeats, countFreeSeats, type BusOccupancy, type BusSeat } from "../../model";
+import { buildBusSeats, countFreeSeats, hasRestroom, type BusOccupancy, type BusSeat } from "../../model";
 
 import styles from "./bus-seat-map.module.css";
 
@@ -18,6 +18,7 @@ type BusSeatMapProps = Readonly<{
  */
 export function BusSeatMap({ bus, orientation }: BusSeatMapProps) {
   const seats = buildBusSeats(bus.capacity, bus.occupiedSeats);
+  const rowCount = Math.max(0, ...seats.map((seat) => seat.row + 1));
   const free = countFreeSeats(bus);
   const description = `Ônibus ${bus.number}: ${bus.occupiedSeats.length} de ${bus.capacity} poltronas ocupadas, ${free} ${pluralize(free, "livre", "livres")}`;
 
@@ -32,12 +33,13 @@ export function BusSeatMap({ bus, orientation }: BusSeatMapProps) {
       {orientation === "vertical" && (
         <>
           <span className={styles.steeringWheel} />
+          <span className={styles.door} />
           <span className={styles.mirrors} />
           <span className={styles.frontWheels} />
           <span className={styles.backWheels} />
         </>
       )}
-      <span className={styles.seats}>
+      <span className={styles.seats} style={{ "--row-count": rowCount } as CSSProperties}>
         {seats.map((seat) => (
           <span
             key={seat.number}
@@ -46,6 +48,7 @@ export function BusSeatMap({ bus, orientation }: BusSeatMapProps) {
             style={getSeatStyle(seat)}
           />
         ))}
+        {hasRestroom(seats) && <span className={styles.restroom} />}
       </span>
     </span>
   );

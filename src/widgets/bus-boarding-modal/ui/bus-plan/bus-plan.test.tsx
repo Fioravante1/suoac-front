@@ -44,6 +44,14 @@ describe("BusPlan", () => {
     expect(getSeat(6)).toBeDisabled();
   });
 
+  it("mostra o banheiro só quando sobra o lugar dele no fundo", () => {
+    const { rerender } = render(<BusPlan label="Planta" seats={seats} onSelect={vi.fn()} />);
+    expect(screen.getByText("Banheiro")).toBeInTheDocument();
+
+    rerender(<BusPlan label="Planta" seats={seats.slice(0, 44)} onSelect={vi.fn()} />);
+    expect(screen.queryByText("Banheiro")).not.toBeInTheDocument();
+  });
+
   it("travada, não escolhe", () => {
     const onSelect = vi.fn();
     const { rerender } = render(<BusPlan label="Planta" seats={seats} isLocked onSelect={onSelect} />);

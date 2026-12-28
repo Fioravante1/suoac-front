@@ -1,11 +1,13 @@
 /*
  * As medidas da carroceria e das poltronas são as do desenho (`Embarque-*.dc.html`), só desta
  * planta. Base: em pé, com a frente para cima. Do tablet em diante, deitada, com a frente à esquerda.
+ * O volante fica do lado esquerdo do ônibus, e a porta, na frente, do direito: deitada, o lado
+ * direito é o de cima.
  */
 .bus {
   position: relative;
   box-sizing: border-box;
-  padding: 44px 14px 18px;
+  padding: 88px 14px 18px;
   border-radius: 44px 44px 20px 20px;
   background: var(--suoac-color-surface);
   box-shadow: inset 0 0 0 2.5px var(--suoac-color-border-strong);
@@ -23,7 +25,8 @@
 }
 
 .front,
-.door {
+.door,
+.restroom {
   color: var(--suoac-color-text-secondary);
   font-size: var(--suoac-font-size-overline-sm);
   font-weight: var(--suoac-font-weight-semibold);
@@ -38,7 +41,17 @@
   transform: translateX(-50%);
 }
 
-.steeringWheel,
+.steeringWheel {
+  position: absolute;
+  top: 48px;
+  left: 24px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--suoac-color-text-secondary);
+  opacity: 0.6;
+}
+
 .frontWheels,
 .backWheels {
   display: none;
@@ -51,23 +64,35 @@
   gap: 6px;
 }
 
-/* No vão de duas poltronas; o recorte apaga o contorno da carroceria. */
+/* Entre o para-brisa e a primeira fileira; o recorte apaga o contorno da carroceria. */
 .door {
-  position: relative;
+  position: absolute;
+  top: 46px;
+  right: 0;
   display: grid;
-  grid-row: 8;
-  grid-column: 4 / 6;
+  height: 36px;
+  padding-right: 14px;
   place-items: center;
 }
 
 .door::after {
   position: absolute;
   top: 0;
-  right: -14px;
+  right: 0;
   width: 4px;
   height: 100%;
   background: var(--suoac-color-background);
   content: "";
+}
+
+/* No fundo, à direita, no lugar das duas poltronas que a última fileira não tem. */
+.restroom {
+  display: grid;
+  grid-row: var(--row-count);
+  grid-column: 4 / 6;
+  border-radius: 9px;
+  background: var(--suoac-color-surface-muted);
+  place-items: center;
 }
 
 .seat {
@@ -197,14 +222,14 @@
   .stage {
     display: flex;
     justify-content: center;
-    padding: 14px 0 26px;
+    padding: 24px 0 26px;
   }
 
   .bus {
     --bus-padding-block: 20px;
 
     width: 100%;
-    padding: var(--bus-padding-block) 16px var(--bus-padding-block) 64px;
+    padding: var(--bus-padding-block) 16px var(--bus-padding-block) 88px;
     border-radius: 44px 20px 20px 44px;
     box-shadow:
       inset 0 0 0 3px var(--suoac-color-border-strong),
@@ -223,21 +248,14 @@
   }
 
   .steeringWheel {
-    position: absolute;
-    top: 28px;
-    left: 35px;
-    display: block;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 3px var(--suoac-color-text-secondary);
-    opacity: 0.6;
+    top: auto;
+    bottom: 28px;
+    left: 40px;
   }
 
   .front {
-    top: auto;
-    bottom: 28px;
-    left: 41px;
+    top: 28px;
+    left: 46px;
     transform: rotate(180deg);
     writing-mode: vertical-rl;
   }
@@ -276,10 +294,17 @@
   }
 
   .seat {
-    grid-row: var(--seat-column);
+    grid-row: calc(6 - var(--seat-column));
     grid-column: var(--seat-row);
     padding: 5px 3px;
     scroll-margin-block: var(--suoac-space-6);
+  }
+
+  .restroom {
+    grid-row: 1 / 3;
+    grid-column: var(--row-count);
+    transform: rotate(180deg);
+    writing-mode: vertical-rl;
   }
 
   /* Sem o marcador na frente, o número encostaria no contorno. */
@@ -292,17 +317,18 @@
   }
 
   .door {
-    grid-row: 4 / 6;
-    grid-column: 8;
-    align-items: end;
-    margin-bottom: calc(-1 * var(--bus-padding-block) - 20px);
+    top: -20px;
+    right: auto;
+    left: 44px;
+    width: 42px;
+    height: 24px;
+    padding: 0;
+    align-items: start;
     line-height: 16px;
   }
 
   .door::after {
-    top: auto;
-    right: 0;
-    bottom: 20px;
+    top: 20px;
     width: 100%;
     height: 4px;
     background: var(--suoac-color-surface);
@@ -326,6 +352,11 @@
 
   .front {
     left: 58px;
+  }
+
+  .door {
+    left: 58px;
+    width: 58px;
   }
 
   .seats {

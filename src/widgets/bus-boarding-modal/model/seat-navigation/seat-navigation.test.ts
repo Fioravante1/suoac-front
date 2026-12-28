@@ -15,15 +15,16 @@ function move(from: number, key: string, isHorizontal: boolean, among = seats): 
 
 describe("setas na planta", () => {
   it("em pé, cruza o corredor para o lado e muda de fileira para baixo", () => {
-    expect(move(2, "ArrowRight", false)).toBe(3);
+    expect(move(2, "ArrowRight", false)).toBe(4);
     expect(move(2, "ArrowDown", false)).toBe(6);
     expect(move(1, "ArrowUp", false)).toBeUndefined();
   });
 
-  it("deitada, a fileira seguinte fica à direita", () => {
+  it("deitada, a fileira seguinte fica à direita, e o lado direito do ônibus, em cima", () => {
     expect(move(1, "ArrowRight", true)).toBe(5);
-    expect(move(1, "ArrowDown", true)).toBe(2);
-    expect(move(27, "ArrowRight", true)).toBe(33);
+    expect(move(1, "ArrowUp", true)).toBe(2);
+    expect(move(4, "ArrowDown", true)).toBe(2);
+    expect(move(27, "ArrowRight", true)).toBe(31);
   });
 
   it("vai à mais próxima quando não há outra na mesma linha", () => {
