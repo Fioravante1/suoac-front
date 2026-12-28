@@ -38,7 +38,7 @@ type AddBusesDialogProps = Readonly<{
   returnFocusRef?: RefObject<HTMLElement | null>;
 }>;
 
-/** Conteúdo do modal "Adicionar ônibus": dias, quantidade, empresa ou placa e a prévia da ocupação. */
+/** Conteúdo do modal "Adicionar ônibus": dias, quantidade, empresa e a prévia da ocupação. */
 export function AddBusesDialog({ eventId, onClose, initialDayId, returnFocusRef }: AddBusesDialogProps) {
   const formId = useId();
   const problemRef = useRef<HTMLDivElement>(null);
@@ -217,8 +217,8 @@ export function AddBusesDialog({ eventId, onClose, initialDayId, returnFocusRef 
           <BusQuantityField quantity={quantity} isDisabled={isSubmitting} onChange={changeQuantity} />
 
           <TextFieldNext
-            label="Empresa ou placa · opcional"
-            placeholder="Ex.: Viação Campinas · ABC-1D23"
+            label="Empresa · opcional"
+            placeholder="Ex.: Viação Cometa"
             autoComplete="off"
             maxLength={BUS_LABEL_MAX_LENGTH}
             error={errors.label?.message}

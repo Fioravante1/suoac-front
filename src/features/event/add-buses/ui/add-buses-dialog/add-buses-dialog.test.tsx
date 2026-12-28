@@ -225,11 +225,11 @@ describe("AddBusesDialog", () => {
     const onClose = vi.fn();
     render(<AddBusesDialog eventId="event-1" onClose={onClose} initialDayId="fri" />);
 
-    fireEvent.change(screen.getByLabelText(/Empresa ou placa/), { target: { value: " ABC-1D23 " } });
+    fireEvent.change(screen.getByLabelText(/Empresa/), { target: { value: " Viação Cometa " } });
     fireEvent.submit(getForm());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(mocks.mutateAsync).toHaveBeenCalledWith({ eventDayIds: ["fri"], quantity: 1, label: "ABC-1D23" });
+    expect(mocks.mutateAsync).toHaveBeenCalledWith({ eventDayIds: ["fri"], quantity: 1, label: "Viação Cometa" });
   });
 
   it("mostra o erro da API sem fechar nem perder o preenchimento", async () => {
@@ -237,14 +237,14 @@ describe("AddBusesDialog", () => {
     mocks.mutateAsync.mockResolvedValue({ success: false, error: "Evento finalizado" });
     render(<AddBusesDialog eventId="event-1" onClose={onClose} initialDayId="fri" />);
 
-    fireEvent.change(screen.getByLabelText(/Empresa ou placa/), { target: { value: "ABC-1D23" } });
+    fireEvent.change(screen.getByLabelText(/Empresa/), { target: { value: "Viação Cometa" } });
     fireEvent.submit(getForm());
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Evento finalizado");
     expect(screen.getByRole("alert")).toHaveFocus();
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByLabelText(/Empresa ou placa/)).toHaveValue("ABC-1D23");
+    expect(screen.getByLabelText(/Empresa/)).toHaveValue("Viação Cometa");
     expect(screen.getByRole("checkbox", { name: /Sexta/ })).toBeChecked();
   });
 

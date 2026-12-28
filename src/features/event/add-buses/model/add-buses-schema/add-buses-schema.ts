@@ -6,7 +6,7 @@ export const BUSES_PER_DAY = {
   MAX: 50,
 } as const;
 
-/** Tamanho da empresa ou placa. Repetido na API (`BUS_LABEL_MAX_LENGTH`). */
+/** Tamanho do nome da empresa. Repetido na API (`BUS_LABEL_MAX_LENGTH`). */
 export const BUS_LABEL_MAX_LENGTH = 100;
 
 export const ADD_BUSES_ERRORS = {
