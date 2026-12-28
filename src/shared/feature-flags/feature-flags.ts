@@ -103,3 +103,19 @@ export const redesignAppShellFlag = redesignFlag({
   slice: "Fatia 2 — Shell",
   removalCard: "SUC-114",
 });
+
+/**
+ * Liga a Visão geral nova em `/dashboard`, do circuito e da congregação, no lugar do dashboard atual.
+ *
+ * Só tem efeito com `REDESIGN_APP_SHELL` ligada: não a avalie sozinha, use `isOverviewRedesignEnabled`.
+ *
+ * Criada em: 28/12/2026 (Fatia 3 — Visão geral e ocupação dos ônibus).
+ * Critério de remoção: ligada em produção, junto com o shell, por um evento com inscrições abertas sem
+ * rollback e com paridade conferida; removida no SUC-155.
+ */
+export const redesignOverviewFlag = redesignFlag({
+  key: "REDESIGN_OVERVIEW",
+  description: "Serve a Visão geral nova em /dashboard. Só tem efeito com REDESIGN_APP_SHELL ligada.",
+  slice: "Fatia 3 — Visão geral e ocupação dos ônibus",
+  removalCard: "SUC-155",
+});

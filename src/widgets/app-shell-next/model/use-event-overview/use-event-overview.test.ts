@@ -197,4 +197,46 @@ describe("useEventOverview", () => {
 
     expect(state.status === "ready" && state.enrollDisabledReason).toBe(reason);
   });
+
+  describe("com a congregação fora do evento", () => {
+    beforeEach(() => {
+      mocks.useAuthPermissions.mockReturnValue({
+        isCircuitUser: false,
+        userCongregationId: "c1",
+        isCongregationCoordinator: true,
+      });
+      select({ ...buildEvent(EVENT_STATUSES.OPEN), allCongregations: false, congregationIds: ["c2"] });
+    });
+
+    it("não consulta a lista nem oferece cadastro e finalização, e diz o motivo", () => {
+      const state = renderHook(() => useEventOverview()).result.current;
+
+      expect(mocks.useQuery).toHaveBeenCalledWith(expect.objectContaining({ enabled: false }));
+      expect(state).toMatchObject({
+        status: "ready",
+        isParticipating: false,
+        canEnroll: false,
+        canToggleListStatus: false,
+        enrollDisabledReason: "Esta congregação não participa deste evento.",
+      });
+    });
+
+    it("não muda nada para o circuito, que não tem lista própria", () => {
+      mocks.useAuthPermissions.mockReturnValue({ isCircuitUser: true, userRole: USER_ROLES.CIRCUIT_COORDINATOR });
+
+      const state = renderHook(() => useEventOverview()).result.current;
+
+      expect(state).toMatchObject({ isParticipating: true, canEnroll: true, enrollDisabledReason: null });
+    });
+  });
+
+  it("consulta a lista da congregação escolhida para o evento", () => {
+    mocks.useAuthPermissions.mockReturnValue({ isCircuitUser: false, userCongregationId: "c1" });
+    select({ ...buildEvent(EVENT_STATUSES.OPEN), allCongregations: false, congregationIds: ["c1"] });
+
+    const state = renderHook(() => useEventOverview()).result.current;
+
+    expect(mocks.useQuery).toHaveBeenCalledWith(expect.objectContaining({ enabled: true }));
+    expect(state).toMatchObject({ isParticipating: true, canToggleListStatus: true });
+  });
 });

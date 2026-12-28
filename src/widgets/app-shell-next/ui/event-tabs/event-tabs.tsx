@@ -14,6 +14,8 @@ import styles from "./event-tabs.module.css";
 type EventTabsProps = Readonly<{
   eventId: string;
   circuitId: string;
+  /** A congregação do usuário participa do evento. Fora dele, não há inscritos a contar. */
+  isParticipating: boolean;
 }>;
 
 /**
@@ -22,10 +24,10 @@ type EventTabsProps = Readonly<{
  * elas como por qualquer link. Passageiros e Congregações mostram o total das suas listas;
  * Passageiros leva aos inscritos do evento.
  */
-export function EventTabs({ eventId, circuitId }: EventTabsProps) {
+export function EventTabs({ eventId, circuitId, isParticipating }: EventTabsProps) {
   const { userRole } = useAuthPermissions();
   const pathname = usePathname();
-  const counts = useEventTabCounts(eventId, circuitId);
+  const counts = useEventTabCounts(eventId, circuitId, { isParticipating });
 
   return (
     <nav className={styles.tabs} aria-label="Seções do evento">

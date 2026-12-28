@@ -116,7 +116,26 @@ describe("DashboardNextPage", () => {
     expect(mocks.overview).toHaveBeenLastCalledWith("event-2");
   });
 
-  it("não mostra nada sem evento, nem ao papel da congregação sem congregação", () => {
+  it("avisa a congregação de que não há evento, e deixa o carregando e o do circuito para o shell", () => {
+    const congregation = { isCircuitUser: false, userRole: "CONGREGATION_ASSISTANT", userCongregationId: "c1" };
+    mocks.useAuthPermissions.mockReturnValue(congregation);
+    mocks.useSelectedEvent.mockReturnValue({ event: null });
+    const { container, rerender } = renderWithQuery(<DashboardNextPage />);
+
+    expect(screen.getByRole("main")).toContainElement(screen.getByRole("heading", { name: "Nenhum evento ativo" }));
+    expect(screen.getByRole("heading", { level: 1, name: "Visão geral" })).toBeInTheDocument();
+
+    mocks.useSelectedEvent.mockReturnValue({ event: undefined });
+    rerender(<DashboardNextPage />);
+    expect(container).toBeEmptyDOMElement();
+
+    mocks.useSelectedEvent.mockReturnValue({ event: null });
+    mocks.useAuthPermissions.mockReturnValue({ isCircuitUser: true, userRole: "CIRCUIT_COORDINATOR" });
+    rerender(<DashboardNextPage />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("não mostra nada fora do shell, nem ao papel da congregação sem congregação", () => {
     mocks.useSelectedEvent.mockReturnValue(null);
     const { container, rerender } = renderWithQuery(<DashboardNextPage />);
     expect(container).toBeEmptyDOMElement();

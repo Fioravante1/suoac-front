@@ -1,2 +1,2 @@
-// Visão geral nova do circuito. Quem a liga à rota `/dashboard` é o SUC-153.
+// Visão geral nova, do circuito e da congregação. A fachada de `/dashboard` a escolhe pela flag `REDESIGN_OVERVIEW`.
 export { DashboardNextPage } from "./ui";

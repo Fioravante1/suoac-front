@@ -563,7 +563,11 @@ No SUOAC:
   pagamentos, ônibus, congregações ou o evento invalida esse prefixo. Os papéis da congregação veem
   a da própria (SUC-152): indicadores, passageiros, prazos e equipe, sempre com a congregação que o
   topo do shell mostra. A equipe vem de `teamMembersOptions` (`features/manage-congregation-team`), só
-  com nome e papel. Sem rota até o SUC-153.
+  com nome e papel. A fachada de `/dashboard` a escolhe com `REDESIGN_APP_SHELL` e `REDESIGN_OVERVIEW`
+  ligadas (`isOverviewRedesignEnabled`); o layout privado avalia a mesma função e passa o resultado ao
+  `AppShellNext`, que só então tira a rota da contenção clara (SUC-153). Se a flag
+  muda com a aba aberta, o Next reaproveita o layout na navegação por link: `OverviewRedesignSync`
+  (`shared/feature-flags`) nota que layout e página discordam e atualiza os dois.
 - `events`
 - `event-detail`
 - `passengers`

@@ -115,7 +115,7 @@ export function EventSummary() {
 
       {isLive && <EventTimeline summary={summary} timeline={timeline} />}
 
-      {isLive && <EventTabs eventId={event.id} circuitId={event.circuitId} />}
+      {isLive && <EventTabs eventId={event.id} circuitId={event.circuitId} isParticipating={state.isParticipating} />}
     </section>
   );
 }

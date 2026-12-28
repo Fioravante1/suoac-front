@@ -118,6 +118,7 @@ Por dependerem de APIs server-only (`async_hooks`), são mantidas fora de `@/sha
 | Flag                      | Tipo    | Descrição                                                                                                                   |
 | ------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `REDESIGN_APP_SHELL`      | boolean | Shell novo da área autenticada. Desligada por padrão; validação em staging e SUC-116 antes de produção, remoção no SUC-114. |
+| `REDESIGN_OVERVIEW`       | boolean | Visão geral nova em `/dashboard`. Desligada por padrão; só tem efeito com `REDESIGN_APP_SHELL` ligada, remoção no SUC-155.  |
 | `SHOW_PENDING_MENU_ITEMS` | boolean | Exibe itens de menu cujas páginas ainda não foram implementadas (Financeiro, Configurações).                                |
 
 Os valores das flags são gerenciados no painel do Vercel Flags (ou via `vercel flags`),

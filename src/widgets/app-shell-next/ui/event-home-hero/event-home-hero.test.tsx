@@ -237,4 +237,18 @@ describe("EventHomeHero", () => {
     expect(screen.getByText(/Você é assistente: cadastra passageiros/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Finalizar lista" })).toBeInTheDocument();
   });
+
+  it("com a congregação fora do evento, só oferece Ver inscritos, sem a explicação do assistente", () => {
+    mocks.useAuthPermissions.mockReturnValue({
+      isCircuitUser: false,
+      isCongregationAssistant: true,
+      userCongregationId: "c1",
+    });
+    selectEvent({ ...buildEvent(EVENT_STATUSES.OPEN), allCongregations: false, congregationIds: ["c2"] });
+    render(<EventHomeHero />);
+
+    expect(screen.queryByText(/Você é assistente/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver inscritos" })).toBeInTheDocument();
+  });
 });
