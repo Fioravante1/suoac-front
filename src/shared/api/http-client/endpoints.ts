@@ -32,6 +32,7 @@ export const endpoints = {
     delete: (id: string) => `/congregations/${id}` as const,
   },
   congregationTeam: {
+    members: (congregationId: string) => `/congregations/${congregationId}/team/members` as const,
     detail: (congregationId: string) => `/congregations/${congregationId}/team` as const,
     promoteAssistant: (congregationId: string) => `/congregations/${congregationId}/team/assistant` as const,
     resendInvitation: (congregationId: string) =>

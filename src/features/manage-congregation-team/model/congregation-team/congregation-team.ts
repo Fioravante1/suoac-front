@@ -1,9 +1,18 @@
+import type { USER_ROLES } from "@/shared/auth";
+
 export interface TeamMember {
   id: string;
   name: string;
   email: string;
   phone: string | null;
   createdAt: string;
+}
+
+/** Quem cuida da congregação, sem contato: o assistente também lê esta lista. */
+export interface TeamMemberSummary {
+  id: string;
+  name: string;
+  role: typeof USER_ROLES.CONGREGATION_COORDINATOR | typeof USER_ROLES.CONGREGATION_ASSISTANT;
 }
 
 export interface PendingAssistantInvitation {

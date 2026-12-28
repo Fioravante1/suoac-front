@@ -5,6 +5,7 @@ export {
   removeAssistantAction,
   resendAssistantInvitationAction,
   revokeAssistantInvitationAction,
+  teamMembersOptions,
 } from "./api";
 export {
   TEAM_PERMISSIONS,
@@ -15,5 +16,6 @@ export {
   type PromoteAssistantFormValues,
   type PromoteAssistantPayload,
   type TeamMember,
+  type TeamMemberSummary,
   type TeamPermissionRow,
 } from "./model";
