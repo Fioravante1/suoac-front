@@ -92,73 +92,6 @@
   color: var(--suoac-color-text-primary);
 }
 
-.quantity {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--suoac-space-3);
-}
-
-.quantityText {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.quantityLabel {
-  font-size: var(--suoac-font-size-small);
-  font-weight: var(--suoac-font-weight-medium);
-}
-
-.quantityHint {
-  color: var(--suoac-color-text-secondary);
-  font-size: var(--suoac-font-size-label);
-}
-
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: var(--suoac-space-1);
-  padding: var(--suoac-space-1);
-  border-radius: var(--suoac-radius-md);
-  background: var(--suoac-color-surface-muted);
-}
-
-.stepper button {
-  display: grid;
-  place-items: center;
-  width: var(--suoac-button-height-sm);
-  height: var(--suoac-button-height-sm);
-  padding: 0;
-  border: 0;
-  border-radius: var(--suoac-radius-sm);
-  background: var(--suoac-color-surface);
-  color: var(--suoac-color-text-primary);
-  cursor: pointer;
-}
-
-.stepper button:hover:not(:disabled) {
-  color: var(--suoac-color-primary);
-}
-
-.stepper button:focus-visible {
-  outline: 2px solid var(--suoac-color-primary);
-  outline-offset: 2px;
-}
-
-.stepper button:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.quantityValue {
-  min-width: 2.5rem;
-  font-size: var(--suoac-font-size-lead);
-  font-variant-numeric: tabular-nums;
-  font-weight: var(--suoac-font-weight-semibold);
-  text-align: center;
-}
-
 .preview {
   display: flex;
   flex-direction: column;
@@ -283,13 +216,6 @@
 
 .footer > button[type="submit"] {
   flex: 2;
-}
-
-@media (pointer: coarse) {
-  .stepper button {
-    width: var(--suoac-button-height);
-    height: var(--suoac-button-height);
-  }
 }
 
 @media (min-width: 47.5rem) {

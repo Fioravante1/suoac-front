@@ -1,8 +1,7 @@
 "use client";
 
-import { type FormEvent, type RefObject, useEffect, useEffectEvent, useId, useRef } from "react";
+import { type FormEvent, type RefObject, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Minus, Plus } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { BUS_DEFAULT_CAPACITY, eventOccupancyOptions } from "@/entities/bus";
@@ -23,10 +22,12 @@ import {
   buildDayOptions,
   buildPreview,
   findActiveDayIds,
+  isValidQuantity,
   keepActiveDayIds,
   toAddBusesPayload,
   type AddBusesFormValues,
 } from "../../model";
+import { BusQuantityField } from "../bus-quantity-field";
 
 import styles from "./add-buses-dialog.module.css";
 
@@ -40,7 +41,6 @@ type AddBusesDialogProps = Readonly<{
 /** Conteúdo do modal "Adicionar ônibus": dias, quantidade, empresa ou placa e a prévia da ocupação. */
 export function AddBusesDialog({ eventId, onClose, initialDayId, returnFocusRef }: AddBusesDialogProps) {
   const formId = useId();
-  const quantityLabelId = useId();
   const problemRef = useRef<HTMLDivElement>(null);
   const isSendingRef = useRef(false);
   // Sempre recarrega ao abrir: os números em cache podem não ter o que outra pessoa mudou, nem os
@@ -60,13 +60,15 @@ export function AddBusesDialog({ eventId, onClose, initialDayId, returnFocusRef 
     defaultValues: { eventDayIds: initialDayId ? [initialDayId] : [], quantity: BUSES_PER_DAY.MIN, label: "" },
   });
   const chosenDayIds = useWatch({ control, name: "eventDayIds" });
-  const quantity = useWatch({ control, name: "quantity" });
+  // O que está no campo, mesmo vazio ou fora do limite; o formulário só recebe número válido.
+  const [quantity, setQuantity] = useState<number | null>(BUSES_PER_DAY.MIN);
 
   const days = occupancy.data?.days ?? [];
   const activeDayIds = findActiveDayIds(days);
   const selectedDayIds = keepActiveDayIds(chosenDayIds, days);
-  const totalBuses = quantity * selectedDayIds.length;
-  const hasSelection = selectedDayIds.length > 0;
+  const validQuantity = quantity !== null && isValidQuantity(quantity) ? quantity : 0;
+  const totalBuses = validQuantity * selectedDayIds.length;
+  const hasBusesToAdd = totalBuses > 0;
   const isReady = Boolean(occupancy.data);
   const isLoadError = !isReady && occupancy.isError;
   const isLoading = !isReady && !isLoadError;
@@ -75,7 +77,7 @@ export function AddBusesDialog({ eventId, onClose, initialDayId, returnFocusRef 
   const isOutdated = isReady && !isUpdating && (occupancy.isError || occupancy.isPaused);
   // Repetir o envio cria ônibus a mais: só se envia olhando números que acabaram de chegar da API.
   const hasFreshNumbers = isReady && occupancy.isFetchedAfterMount && !isUpdating && !isOutdated;
-  const canSubmit = hasSelection && hasFreshNumbers && !isSubmitting;
+  const canSubmit = hasBusesToAdd && hasFreshNumbers && !isSubmitting;
   const isIdle = !isSubmitting && !isUpdating;
   const hasProblem = Boolean(serverError) || isOutdated;
 
@@ -114,9 +116,10 @@ export function AddBusesDialog({ eventId, onClose, initialDayId, returnFocusRef 
     setValue("eventDayIds", nextIds);
   }
 
-  function changeQuantity(nextQuantity: number) {
+  function changeQuantity(nextQuantity: number | null) {
     clearServerError();
-    setValue("quantity", nextQuantity);
+    setQuantity(nextQuantity);
+    if (nextQuantity !== null && isValidQuantity(nextQuantity)) setValue("quantity", nextQuantity);
   }
 
   const submit = handleSubmit(async (values) => {
@@ -162,7 +165,7 @@ export function AddBusesDialog({ eventId, onClose, initialDayId, returnFocusRef 
             {isSubmitting && <Spinner size="small" />}
             {isSubmitting && "Adicionando…"}
             {isUpdating && !isSubmitting && "Atualizando…"}
-            {isIdle && (hasSelection ? `Adicionar ${totalBuses} ônibus` : "Adicionar")}
+            {isIdle && (hasBusesToAdd ? `Adicionar ${totalBuses} ônibus` : "Adicionar")}
           </Button>
         </div>
       }
@@ -211,36 +214,7 @@ export function AddBusesDialog({ eventId, onClose, initialDayId, returnFocusRef 
             </div>
           </fieldset>
 
-          <div className={styles.quantity}>
-            <span className={styles.quantityText}>
-              <span id={quantityLabelId} className={styles.quantityLabel}>
-                Quantidade
-              </span>
-              <span className={styles.quantityHint}>+{quantity * BUS_DEFAULT_CAPACITY} lugares por dia</span>
-            </span>
-            <div className={styles.stepper} role="group" aria-labelledby={quantityLabelId}>
-              <button
-                type="button"
-                aria-label="Diminuir a quantidade"
-                onClick={() => changeQuantity(quantity - 1)}
-                disabled={isSubmitting || quantity <= BUSES_PER_DAY.MIN}
-              >
-                <Minus size={16} strokeWidth={2.2} aria-hidden="true" />
-              </button>
-              <output className={styles.quantityValue}>
-                {quantity}
-                <VisuallyHidden> ônibus por dia</VisuallyHidden>
-              </output>
-              <button
-                type="button"
-                aria-label="Aumentar a quantidade"
-                onClick={() => changeQuantity(quantity + 1)}
-                disabled={isSubmitting || quantity >= BUSES_PER_DAY.MAX}
-              >
-                <Plus size={16} strokeWidth={2.2} aria-hidden="true" />
-              </button>
-            </div>
-          </div>
+          <BusQuantityField quantity={quantity} isDisabled={isSubmitting} onChange={changeQuantity} />
 
           <TextFieldNext
             label="Empresa ou placa · opcional"
@@ -258,7 +232,7 @@ export function AddBusesDialog({ eventId, onClose, initialDayId, returnFocusRef 
 
           {activeDayIds.length > 0 && (
             <ul className={styles.preview} aria-label="Como fica cada dia">
-              {buildPreview(days, selectedDayIds, quantity).map((row) => (
+              {buildPreview(days, selectedDayIds, validQuantity).map((row) => (
                 <li key={row.id} data-selected={row.isSelected || undefined}>
                   <span className={styles.previewName}>{row.name}</span>
                   <span className={styles.previewBuses}>
