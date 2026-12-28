@@ -1,8 +1,9 @@
 import { BUS_DEFAULT_CAPACITY, OCCUPANCY_DAY_STATUSES, type EventDayOccupancy } from "@/entities/bus";
 import { CONGREGATION_LIST_STATUSES } from "@/entities/congregation";
 import { EVENT_STATUSES, EVENT_TYPES, type Event } from "@/entities/event";
+import { PAYMENT_STATUSES } from "@/entities/event-passenger";
 
-import type { OverviewCongregation } from "../model";
+import type { CongregationDashboard, CongregationPassengers, OverviewCongregation } from "../model";
 
 const CREATED_AT = "2026-08-01T12:00:00.000Z";
 
@@ -91,3 +92,38 @@ export function buildCongregations(percentages: readonly (number | null)[]): Ove
     listStatus: index === 0 ? CONGREGATION_LIST_STATUSES.FINALIZED : CONGREGATION_LIST_STATUSES.PENDING,
   }));
 }
+
+/** Os números do desenho: 64 inscritos, 78% pago e o sábado como o dia mais cheio. */
+export const CONGREGATION_DASHBOARD: CongregationDashboard = {
+  totalPassengers: 64,
+  totalExpected: "6400.00",
+  totalOutstanding: "1410.00",
+  pendingPassengers: 14,
+  days: [
+    { id: "friday", date: "2026-10-23T00:00:00.000Z", passengers: 62, freeSeats: 40 },
+    { id: "saturday", date: "2026-10-24T00:00:00.000Z", passengers: 64, freeSeats: 24 },
+    { id: "sunday", date: "2026-10-25T00:00:00.000Z", passengers: 51, freeSeats: null },
+  ],
+};
+
+export const CONGREGATION_PASSENGERS: CongregationPassengers = {
+  total: 64,
+  passengers: [
+    {
+      id: "bruno",
+      name: "Bruno Carvalho",
+      days: [
+        { id: "friday", date: "2026-10-23T00:00:00.000Z" },
+        { id: "saturday", date: "2026-10-24T00:00:00.000Z" },
+      ],
+      totalAmount: "80.00",
+      paidAmount: "40.00",
+      paymentStatus: PAYMENT_STATUSES.PARTIAL,
+    },
+  ],
+};
+
+export const TEAM_MEMBERS = [
+  { id: "ana", name: "Ana Souza", role: "CONGREGATION_COORDINATOR" },
+  { id: "paulo", name: "Paulo Lima", role: "CONGREGATION_ASSISTANT" },
+] as const;

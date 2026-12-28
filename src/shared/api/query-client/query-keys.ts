@@ -80,6 +80,11 @@ export const queryKeys = {
     // Os totais do painel novo, em chave própria: `byEvent` guarda a resposta inteira da tela v1.
     stats: (eventId: string) => ["suoac", "dashboard", "stats", eventId] as const,
     overview: (eventId: string) => ["suoac", "dashboard", "overview", eventId] as const,
+    congregation: (eventId: string, congregationId: string) =>
+      ["suoac", "dashboard", "congregation", eventId, congregationId] as const,
+    // Sob o painel, e não sob os inscritos: toda escrita que muda a lista já invalida o painel.
+    congregationPassengers: (eventId: string, congregationId: string) =>
+      ["suoac", "dashboard", "congregation-passengers", eventId, congregationId] as const,
   },
   financialSummary: {
     all: ["suoac", "financial-summary"] as const,
