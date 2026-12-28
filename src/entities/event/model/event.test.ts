@@ -9,6 +9,7 @@ import {
   canEnrollPassengers,
   canUpdateEventDayTimes,
   daysUntilEventDeadline,
+  isCongregationParticipating,
   formatEventCityState,
   isWithinReopenWindow,
   formatEventDeadline,
@@ -397,5 +398,18 @@ describe("formatEventCityState", () => {
     ["nada, com texto em branco", { city: " ", state: "" }, ", ", ""],
   ])("escreve %s", (_case, place, separator, expected) => {
     expect(formatEventCityState(place, separator)).toBe(expected);
+  });
+});
+
+describe("isCongregationParticipating", () => {
+  it("vale para qualquer congregação quando todas participam", () => {
+    expect(isCongregationParticipating({}, "g1")).toBe(true);
+    expect(isCongregationParticipating({ allCongregations: true, congregationIds: [] }, "g1")).toBe(true);
+  });
+
+  it("vale só para as escolhidas quando nem todas participam", () => {
+    expect(isCongregationParticipating({ allCongregations: false, congregationIds: ["g1"] }, "g1")).toBe(true);
+    expect(isCongregationParticipating({ allCongregations: false, congregationIds: ["g1"] }, "g2")).toBe(false);
+    expect(isCongregationParticipating({ allCongregations: false }, "g1")).toBe(false);
   });
 });
