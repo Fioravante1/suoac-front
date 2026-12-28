@@ -70,6 +70,10 @@ a.card:focus-visible {
   color: var(--suoac-color-attention-text);
 }
 
+.value[data-tone="critical"] {
+  color: var(--suoac-color-critical);
+}
+
 .loading,
 .failure {
   display: flex;

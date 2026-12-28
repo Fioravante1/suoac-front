@@ -13,6 +13,7 @@ import { BusOccupancyCard, WithoutSeatDialog } from "@/widgets/bus-occupancy";
 
 import { AttentionCard } from "../attention-card";
 import { BusTrackingCard } from "../bus-tracking-card";
+import { CongregationOverview } from "../congregation-overview";
 import { OverviewKpis } from "../overview-kpis";
 import { PaymentRankingCard } from "../payment-ranking-card";
 
@@ -37,19 +38,30 @@ interface BoardingRequest {
 }
 
 /**
- * Visão geral do circuito, para o evento selecionado no shell novo. O resumo do evento, as etapas,
- * as abas e os estados sem evento, rascunho e cancelado são do shell. A dos papéis da congregação é
- * o SUC-152: a API nega estas consultas a eles.
+ * Visão geral do evento selecionado no shell novo: a do circuito ou a da congregação, pelo papel. O
+ * resumo do evento, as etapas, as abas, Finalizar lista e os estados sem evento, rascunho e
+ * cancelado do circuito são do shell.
  */
 export function DashboardNextPage() {
   const selection = useSelectedEvent();
-  const { isCircuitUser, userRole } = useAuthPermissions();
+  const { isCircuitUser, isCongregationAssistant, userCongregationId, userRole } = useAuthPermissions();
   const event = selection?.event;
 
-  if (!event || !userRole || !isCircuitUser) return null;
+  if (!event || !userRole) return null;
+  if (!isCircuitUser && !userCongregationId) return null;
 
-  // A chave fecha o que estiver aberto quando o evento muda: dia e ônibus são do evento anterior.
-  return <CircuitOverview key={event.id} event={event} userRole={userRole} />;
+  return (
+    <main className={styles.page}>
+      <h1 className={styles.title}>
+        <VisuallyHidden>Visão geral</VisuallyHidden>
+      </h1>
+      {/* A chave fecha o que estiver aberto quando o evento muda: dia e ônibus são do anterior. */}
+      {isCircuitUser && <CircuitOverview key={event.id} event={event} userRole={userRole} />}
+      {!isCircuitUser && userCongregationId && (
+        <CongregationOverview event={event} congregationId={userCongregationId} isAssistant={isCongregationAssistant} />
+      )}
+    </main>
+  );
 }
 
 type CircuitOverviewProps = Readonly<{ event: Event; userRole: UserRole }>;
@@ -81,10 +93,7 @@ function CircuitOverview({ event, userRole }: CircuitOverviewProps) {
   }
 
   return (
-    <main className={styles.page}>
-      <h1 className={styles.title}>
-        <VisuallyHidden>Visão geral</VisuallyHidden>
-      </h1>
+    <>
       <OverviewKpis event={event} />
 
       <div className={styles.blocks}>
@@ -136,6 +145,6 @@ function CircuitOverview({ event, userRole }: CircuitOverviewProps) {
         returnFocusRef={addBusesRequest?.returnFocusRef}
         onClose={() => setAddBusesRequest(null)}
       />
-    </main>
+    </>
   );
 }
