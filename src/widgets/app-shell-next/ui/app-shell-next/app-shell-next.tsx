@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { SelectedEventProvider } from "@/features/select-event";
 import { LegacyThemeScope } from "@/shared/theme";
 
-import { isRedesignedRoute } from "../../model";
+import { isRedesignedRoute, useOpenAtPageTop } from "../../model";
 import { EventStrip } from "../event-strip";
 import { EventSummary } from "../event-summary";
 import { PanelTopBar } from "../panel-top-bar";
@@ -33,6 +33,8 @@ type AppShellNextProps = Readonly<{
  */
 export function AppShellNext({ children, isOverviewRedesigned }: AppShellNextProps) {
   const isRedesigned = isRedesignedRoute(usePathname(), { isOverviewRedesigned });
+
+  useOpenAtPageTop();
 
   return (
     <SelectedEventProvider>

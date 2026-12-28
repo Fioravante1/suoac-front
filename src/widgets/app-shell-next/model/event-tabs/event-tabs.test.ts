@@ -8,7 +8,7 @@ describe("getEventTabs", () => {
   it("segue a ordem e os nomes do v3, cada aba com a sua rota", () => {
     expect(getEventTabs("event-1", USER_ROLES.CIRCUIT_COORDINATOR).map(({ label, href }) => [label, href])).toEqual([
       ["Visão geral", "/dashboard"],
-      ["Passageiros", "/events/event-1#inscricoes"],
+      ["Passageiros", "/events/event-1"],
       ["Financeiro", "/financial"],
       ["Congregações", "/congregations"],
       ["Ônibus", "/buses"],
@@ -21,14 +21,14 @@ describe("getEventTabs", () => {
       (tab) => tab.label === "Passageiros",
     );
 
-    expect(passengers?.path).toBe("/events/event-1");
+    expect(passengers?.href).toBe("/events/event-1");
     expect(passengers && isEventTabActive(passengers, "/events/event-1")).toBe(true);
     expect(passengers && isEventTabActive(passengers, "/events/event-2")).toBe(false);
   });
 });
 
 describe("isEventTabActive", () => {
-  const congregations = { path: "/congregations" };
+  const congregations = { href: "/congregations" };
 
   it("ativa a aba na própria rota", () => {
     expect(isEventTabActive(congregations, "/congregations")).toBe(true);

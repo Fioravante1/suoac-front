@@ -7,7 +7,7 @@ import { ChevronLeft } from "lucide-react";
 import { useAuthPermissions } from "@/shared/auth";
 import { routes } from "@/shared/config";
 
-import { isStackedScreen } from "../../model";
+import { isStackedScreen, requestPageTop } from "../../model";
 
 import styles from "./stacked-screen-bar.module.css";
 
@@ -26,7 +26,12 @@ export function StackedScreenBar() {
 
   return (
     <div className={styles.bar}>
-      <Link href={routes.more} className={styles.back} aria-label="Voltar para Mais">
+      <Link
+        href={routes.more}
+        onNavigate={() => requestPageTop(routes.more)}
+        className={styles.back}
+        aria-label="Voltar para Mais"
+      >
         <ChevronLeft size={20} strokeWidth={2.2} aria-hidden="true" />
         Mais
       </Link>

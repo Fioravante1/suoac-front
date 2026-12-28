@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 
+import { requestPageTop } from "../../model";
+
 import styles from "./more-row.module.css";
 
 export type MoreRowTone = "primary" | "info" | "attention" | "neutral" | "critical";
@@ -56,7 +58,7 @@ export function MoreRow(props: MoreRowProps) {
 
   if (isLink(props)) {
     return (
-      <Link href={props.href} className={styles.row} data-tone={tone}>
+      <Link href={props.href} onNavigate={() => requestPageTop(props.href)} className={styles.row} data-tone={tone}>
         {content}
         <ChevronRight className={styles.chevron} size={16} strokeWidth={2} aria-hidden="true" />
       </Link>

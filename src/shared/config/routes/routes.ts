@@ -12,8 +12,8 @@ export const routes = {
   dashboard: "/dashboard",
   events: "/events",
   eventDetail: (id: string) => `/events/${id}`,
-  // Os inscritos do evento, na seção do detalhe. É o destino da aba Passageiros do painel novo até
-  // a Fatia 4 (SUC-8) trazer a tela nova.
+  // Os inscritos do evento, na seção do detalhe. É o destino dos atalhos "ver inscritos" do painel
+  // novo até a Fatia 4 (SUC-8) trazer a tela nova. A aba Passageiros abre o detalhe pelo topo.
   eventEnrollments: (id: string) => `/events/${id}#inscricoes`,
   congregations: "/congregations",
   passengers: "/passengers",

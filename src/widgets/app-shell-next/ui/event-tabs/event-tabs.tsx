@@ -7,7 +7,7 @@ import { useAuthPermissions } from "@/shared/auth";
 
 import { formatInteger } from "@/shared/lib";
 
-import { getEventTabs, isEventTabActive, useEventTabCounts } from "../../model";
+import { getEventTabs, isEventTabActive, requestPageTop, useEventTabCounts } from "../../model";
 
 import styles from "./event-tabs.module.css";
 
@@ -22,7 +22,7 @@ type EventTabsProps = Readonly<{
  * Abas do painel do circuito no desktop (`SUOAC Dashboard v3.dc.html`), sob o resumo do evento.
  * São links: a aba ativa vem da rota, inclusive nas subrotas, e o Tab do teclado passa por
  * elas como por qualquer link. Passageiros e Congregações mostram o total das suas listas;
- * Passageiros leva aos inscritos do evento.
+ * Passageiros leva ao detalhe do evento.
  */
 export function EventTabs({ eventId, circuitId, isParticipating }: EventTabsProps) {
   const { userRole } = useAuthPermissions();
@@ -36,7 +36,13 @@ export function EventTabs({ eventId, circuitId, isParticipating }: EventTabsProp
         const count = counts[tab.id];
 
         return (
-          <Link key={tab.id} href={tab.href} className={styles.tab} aria-current={isActive ? "page" : undefined}>
+          <Link
+            key={tab.id}
+            href={tab.href}
+            onNavigate={() => requestPageTop(tab.href)}
+            className={styles.tab}
+            aria-current={isActive ? "page" : undefined}
+          >
             {tab.label}
             {/* O espaço some no flex, mas separa o número do nome para o leitor de tela. */}
             {count !== undefined && " "}

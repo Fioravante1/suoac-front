@@ -34,7 +34,7 @@ describe("EventTabs", () => {
 
     expect(tabs().map((tab) => [tab.textContent, tab.getAttribute("href")])).toEqual([
       ["Visão geral", "/dashboard"],
-      ["Passageiros", "/events/event-1#inscricoes"],
+      ["Passageiros", "/events/event-1"],
       ["Financeiro", "/financial"],
       ["Congregações", "/congregations"],
       ["Ônibus", "/buses"],
