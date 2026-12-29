@@ -4,10 +4,12 @@ import {
   EVENT_DAY_STATUSES,
   EVENT_STATUSES,
   canCancelEventDay,
+  canAddEventBuses,
   canCancelEventStatus,
   canEnrollPassengers,
   canUpdateEventDayTimes,
   daysUntilEventDeadline,
+  isCongregationParticipating,
   formatEventCityState,
   isWithinReopenWindow,
   formatEventDeadline,
@@ -114,6 +116,19 @@ describe("canEnrollPassengers", () => {
 
   it("retorna false para CANCELLED", () => {
     expect(canEnrollPassengers(EVENT_STATUSES.CANCELLED)).toBe(false);
+  });
+});
+
+describe("canAddEventBuses", () => {
+  it("aceita ônibus até o evento terminar, inclusive com as inscrições encerradas", () => {
+    expect(canAddEventBuses(EVENT_STATUSES.DRAFT)).toBe(true);
+    expect(canAddEventBuses(EVENT_STATUSES.OPEN)).toBe(true);
+    expect(canAddEventBuses(EVENT_STATUSES.CLOSED)).toBe(true);
+  });
+
+  it("recusa no evento finalizado ou cancelado, como a API", () => {
+    expect(canAddEventBuses(EVENT_STATUSES.FINISHED)).toBe(false);
+    expect(canAddEventBuses(EVENT_STATUSES.CANCELLED)).toBe(false);
   });
 });
 
@@ -383,5 +398,18 @@ describe("formatEventCityState", () => {
     ["nada, com texto em branco", { city: " ", state: "" }, ", ", ""],
   ])("escreve %s", (_case, place, separator, expected) => {
     expect(formatEventCityState(place, separator)).toBe(expected);
+  });
+});
+
+describe("isCongregationParticipating", () => {
+  it("vale para qualquer congregação quando todas participam", () => {
+    expect(isCongregationParticipating({}, "g1")).toBe(true);
+    expect(isCongregationParticipating({ allCongregations: true, congregationIds: [] }, "g1")).toBe(true);
+  });
+
+  it("vale só para as escolhidas quando nem todas participam", () => {
+    expect(isCongregationParticipating({ allCongregations: false, congregationIds: ["g1"] }, "g1")).toBe(true);
+    expect(isCongregationParticipating({ allCongregations: false, congregationIds: ["g1"] }, "g2")).toBe(false);
+    expect(isCongregationParticipating({ allCongregations: false }, "g1")).toBe(false);
   });
 });

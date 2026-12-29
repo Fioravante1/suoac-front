@@ -13,11 +13,11 @@ describe("rota sob um caminho", () => {
 });
 
 describe("contenção do conteúdo legado", () => {
-  it.each(["/more", "/more/profile"])("deixa %s no tema escolhido", (route) => {
+  it.each(["/dashboard", "/more", "/more/profile"])("deixa %s no tema escolhido", (route) => {
     expect(isRedesignedRoute(route)).toBe(true);
   });
 
-  it.each([null, "/dashboard", "/financial", "/passengers", "/moreish", "/team"])(
+  it.each([null, "/financial", "/passengers", "/congregations", "/moreish", "/team"])(
     "mantém %s contido em claro",
     (route) => {
       expect(isRedesignedRoute(route)).toBe(false);

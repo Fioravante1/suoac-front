@@ -208,6 +208,11 @@ export function canEnrollPassengers(status: EventStatus): boolean {
   return status === EVENT_STATUSES.OPEN;
 }
 
+/** O evento ainda recebe ônibus. A API recusa os finalizados e os cancelados. */
+export function canAddEventBuses(status: EventStatus): boolean {
+  return status !== EVENT_STATUSES.FINISHED && status !== EVENT_STATUSES.CANCELLED;
+}
+
 export function canCancelEventStatus(status: EventStatus): boolean {
   return status === EVENT_STATUSES.OPEN;
 }
@@ -353,4 +358,14 @@ export interface Event {
   createdAt: string;
   updatedAt: string;
   days?: EventDayInEvent[];
+}
+
+/** Se a congregação participa do evento, pela mesma regra da API. */
+export function isCongregationParticipating(
+  { allCongregations, congregationIds }: Pick<Event, "allCongregations" | "congregationIds">,
+  congregationId: string,
+): boolean {
+  if (allCongregations !== false) return true;
+
+  return congregationIds?.includes(congregationId) ?? false;
 }

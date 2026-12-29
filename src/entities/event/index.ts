@@ -14,6 +14,7 @@ export {
   EVENT_TYPES,
   MAX_EVENT_DAYS,
   MAX_OTHER_EVENT_DAYS,
+  canAddEventBuses,
   canCancelEventDay,
   canCancelEventStatus,
   canDeleteEventStatus,
@@ -21,6 +22,7 @@ export {
   canUpdateEventDayTimes,
   canUpdateEventStatus,
   daysUntilEventDeadline,
+  isCongregationParticipating,
   formatEventCityState,
   formatEventDeadline,
   getActiveEventDays,
@@ -36,6 +38,7 @@ export {
   sortEventsByPeriod,
   toEventCalendarDate,
   toEventViewer,
+  useEventToday,
 } from "./model";
 export {
   eventDetailOptions,

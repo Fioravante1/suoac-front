@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { SelectedEventProvider } from "@/features/select-event";
 import { LegacyThemeScope } from "@/shared/theme";
 
-import { isRedesignedRoute } from "../../model";
+import { isRedesignedRoute, useOpenAtPageTop } from "../../model";
 import { EventStrip } from "../event-strip";
 import { EventSummary } from "../event-summary";
 import { PanelTopBar } from "../panel-top-bar";
@@ -18,15 +18,21 @@ import { EventFormHost } from "../event-form-host";
 
 import styles from "./app-shell-next.module.css";
 
+type AppShellNextProps = Readonly<{
+  children: ReactNode;
+}>;
+
 /**
  * Fronteira cliente da fachada privada: mantém o provider do evento no grafo cliente e
  * deixa o shell e os estados novos fora da contenção clara das telas ainda v1.
  *
  * O respiro do conteúdo é o do `main` do handoff, e vale para as telas v1 e para os estados
- * alternativos do Início. A tela Mais traz o próprio.
+ * alternativos do Início. As telas redesenhadas trazem o próprio.
  */
-export function AppShellNext({ children }: Readonly<{ children: ReactNode }>) {
+export function AppShellNext({ children }: AppShellNextProps) {
   const isRedesigned = isRedesignedRoute(usePathname());
+
+  useOpenAtPageTop();
 
   return (
     <SelectedEventProvider>

@@ -1,2 +1,10 @@
-export { useIsMutating, useQuery, useMutation, useQueryClient, queryKeys, createQueryClient } from "./query-client";
+export {
+  keepPreviousData,
+  useIsMutating,
+  useQuery,
+  useMutation,
+  useQueryClient,
+  queryKeys,
+  createQueryClient,
+} from "./query-client";
 export type { PaginatedMeta, PaginatedResponse, ActionResult } from "./http-client";

@@ -26,6 +26,7 @@ export const queryKeys = {
   congregationTeam: {
     all: ["suoac", "congregation-team"] as const,
     detail: (congregationId: string) => ["suoac", "congregation-team", "detail", congregationId] as const,
+    members: (congregationId: string) => ["suoac", "congregation-team", "members", congregationId] as const,
   },
   events: {
     all: ["suoac", "events"] as const,
@@ -55,6 +56,13 @@ export const queryKeys = {
       ["suoac", "event-passengers", "financial-list", eventId, page, paymentStatus] as const,
     detail: (id: string) => ["suoac", "event-passengers", "detail", id] as const,
   },
+  buses: {
+    all: ["suoac", "buses"] as const,
+    occupancy: (eventId: string) => ["suoac", "buses", "occupancy", eventId] as const,
+    withoutSeat: (eventId: string, eventDayId: string, page: number) =>
+      ["suoac", "buses", "without-seat", eventId, eventDayId, page] as const,
+    passengers: (busId: string) => ["suoac", "buses", "passengers", busId] as const,
+  },
   payments: {
     all: ["suoac", "payments"] as const,
     list: (eventPassengerId: string) => ["suoac", "payments", "list", eventPassengerId] as const,
@@ -69,6 +77,14 @@ export const queryKeys = {
     all: ["suoac", "dashboard"] as const,
     byEvent: (eventId: string, congregationId?: string) =>
       ["suoac", "dashboard", "byEvent", eventId, congregationId] as const,
+    // Os totais do painel novo, em chave própria: `byEvent` guarda a resposta inteira da tela v1.
+    stats: (eventId: string) => ["suoac", "dashboard", "stats", eventId] as const,
+    overview: (eventId: string) => ["suoac", "dashboard", "overview", eventId] as const,
+    congregation: (eventId: string, congregationId: string) =>
+      ["suoac", "dashboard", "congregation", eventId, congregationId] as const,
+    // Sob o painel, e não sob os inscritos: toda escrita que muda a lista já invalida o painel.
+    congregationPassengers: (eventId: string, congregationId: string) =>
+      ["suoac", "dashboard", "congregation-passengers", eventId, congregationId] as const,
   },
   financialSummary: {
     all: ["suoac", "financial-summary"] as const,

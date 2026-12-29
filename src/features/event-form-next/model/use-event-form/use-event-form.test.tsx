@@ -4,7 +4,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EVENT_DAY_STATUSES, EVENT_STATUSES, EVENT_TYPES, type Event } from "@/entities/event";
-import { createQueryClient } from "@/shared/api";
+import { createQueryClient, queryKeys } from "@/shared/api";
 
 import { FIELD_LOCK_HINTS } from "../event-form-rules";
 
@@ -97,6 +97,7 @@ function setup(event: Event | null, isCoordinator = true) {
   const onSaved = vi.fn();
   const onFinished = vi.fn();
   const client = createQueryClient();
+  const invalidateQueries = vi.spyOn(client, "invalidateQueries");
   function wrapper({ children }: { children: ReactNode }) {
     return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
   }
@@ -104,7 +105,7 @@ function setup(event: Event | null, isCoordinator = true) {
     wrapper,
   });
 
-  return { ...hook, onSaved, onFinished };
+  return { ...hook, onSaved, onFinished, invalidateQueries };
 }
 
 function fillCreateForm(form: ReturnType<typeof setup>["result"]["current"]["form"]) {
@@ -577,12 +578,13 @@ describe("useEventForm", () => {
           },
         ],
       });
-      const { result, onFinished } = setup(event);
+      const { result, onFinished, invalidateQueries } = setup(event);
 
       await act(async () => {
         await result.current.cancelDay(0);
       });
 
+      expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all });
       expect(mocks.cancelEventDayAction).toHaveBeenCalledWith("day-1");
       expect(result.current.form.getValues("days.0.status")).toBe("CANCELLED");
       expect(onFinished).not.toHaveBeenCalled();

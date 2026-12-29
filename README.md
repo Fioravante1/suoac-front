@@ -115,10 +115,10 @@ expostas via `@/shared/feature-flags` e avaliadas server-side (`await flag()`).
 Por dependerem de APIs server-only (`async_hooks`), são mantidas fora de `@/shared/config`
 (consumido por Client Components) e só devem ser importadas em Server Components.
 
-| Flag                      | Tipo    | Descrição                                                                                                                   |
-| ------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `REDESIGN_APP_SHELL`      | boolean | Shell novo da área autenticada. Desligada por padrão; validação em staging e SUC-116 antes de produção, remoção no SUC-114. |
-| `SHOW_PENDING_MENU_ITEMS` | boolean | Exibe itens de menu cujas páginas ainda não foram implementadas (Financeiro, Configurações).                                |
+| Flag                      | Tipo    | Descrição                                                                                                                                                                         |
+| ------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `REDESIGN_APP_SHELL`      | boolean | Shell novo da área autenticada e, com ele, a Visão geral nova em `/dashboard`. Desligada por padrão; ligada em staging e, em produção, só no fim do redesign. Remoção no SUC-114. |
+| `SHOW_PENDING_MENU_ITEMS` | boolean | Exibe itens de menu cujas páginas ainda não foram implementadas (Financeiro, Configurações).                                                                                      |
 
 Os valores das flags são gerenciados no painel do Vercel Flags (ou via `vercel flags`),
 por ambiente (production/preview/development).
@@ -232,7 +232,7 @@ src/pages/home/ui/home-page.test.tsx
 
 ### Regressão visual
 
-`yarn test:visual` compara capturas da tela de entrada (`tests/e2e/login.visual.spec.ts`) com as
+`yarn test:visual` compara capturas das telas redesenhadas (`tests/e2e/*.visual.spec.ts`) com as
 baselines de `tests/e2e/__screenshots__/`, nos temas claro e escuro e em três larguras: celular
 (390px), tablet (820px) e desktop (1280px). Não entra em `yarn run check`.
 
@@ -251,6 +251,12 @@ baselines de `tests/e2e/__screenshots__/`, nos temas claro e escuro e em três l
   PR do upgrade.
 - Telas novas do redesign entram aqui junto com a fatia; telas ainda não redesenhadas não têm
   baseline, porque vão morrer no corte.
+
+### Acessibilidade
+
+`yarn test:e2e` também varre a Visão geral nova com o axe (`@axe-core/playwright`), nos mesmos temas e
+larguras. Violação séria ou crítica falha, e regra que o axe não conseguiu avaliar também. Tela nova
+do redesign usa `expectNoBlockingViolations`, de `tests/e2e/support/accessibility.ts`.
 
 ---
 

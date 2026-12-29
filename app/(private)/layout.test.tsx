@@ -5,7 +5,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import PrivateLayout from "./layout";
 
 const mocks = vi.hoisted(() => ({ flag: vi.fn() }));
-vi.mock("@/shared/feature-flags", () => ({ redesignAppShellFlag: mocks.flag }));
+vi.mock("@/shared/feature-flags", () => ({
+  redesignAppShellFlag: mocks.flag,
+  ShellRedesignProvider: ({ children, isRedesigned }: { children: ReactNode; isRedesigned: boolean }) => (
+    <div data-testid="layout-decision" data-redesigned={isRedesigned}>
+      {children}
+    </div>
+  ),
+}));
 vi.mock("@/shared/auth", () => ({ SessionGuard: () => <span>Guarda de sessão</span> }));
 vi.mock("@/shared/theme", () => ({
   LegacyThemeScope: ({ children }: { children: ReactNode }) => <div data-testid="legacy">{children}</div>,
@@ -39,6 +46,15 @@ describe("fachada do layout privado", () => {
     expect(shell).toContainElement(screen.getByText("Tela privada"));
     expect(screen.queryByTestId("old-shell")).not.toBeInTheDocument();
     expect(screen.queryByTestId("legacy")).not.toBeInTheDocument();
+  });
+
+  it.each([true, false])("informa à página a decisão com que foi montado: %s", async (isEnabled) => {
+    mocks.flag.mockResolvedValue(isEnabled);
+    render(await PrivateLayout({ children: <p>Tela privada</p> }));
+
+    const decision = screen.getByTestId("layout-decision");
+    expect(decision).toHaveAttribute("data-redesigned", String(isEnabled));
+    expect(decision).toContainElement(screen.getByText("Tela privada"));
   });
 
   it("mantém a guarda de sessão fora do shell novo, que troca o conteúdo nos estados do Início", async () => {

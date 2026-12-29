@@ -26,6 +26,8 @@ export function useEnrollPassengerMutation(eventId: string) {
       // O painel e o financeiro agregam contagens e valores das inscrições.
       queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.financialSummary.all });
+      // A inscrição ocupa poltrona nos dias escolhidos.
+      queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
       toast.success("Passageiro inscrito com sucesso.");
     },
   });

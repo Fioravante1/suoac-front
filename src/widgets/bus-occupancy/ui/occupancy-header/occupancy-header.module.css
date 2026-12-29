@@ -1,0 +1,141 @@
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--suoac-space-4);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title,
+.hint {
+  margin: 0;
+}
+
+.title {
+  font-size: var(--suoac-font-size-body);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.hint {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+}
+
+.tools {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--suoac-space-2);
+}
+
+/* No celular só o "+", ao lado de "Ver todos". O alvo de 44px invade a folga do card, como o do link. */
+.add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--suoac-space-2);
+  min-width: var(--suoac-button-height);
+  min-height: var(--suoac-button-height);
+  margin: calc(var(--suoac-space-3) * -1) 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--suoac-radius-md);
+  background: transparent;
+  color: var(--suoac-color-primary);
+  font-family: inherit;
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
+}
+
+.add:hover {
+  background: var(--suoac-color-surface-muted);
+}
+
+.add:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+}
+
+.addLabel {
+  display: none;
+}
+
+@media (min-width: 47.5rem) {
+  .add {
+    padding: 0 var(--suoac-space-3);
+  }
+
+  .addLabel {
+    display: inline;
+  }
+}
+
+@media (min-width: 80rem) {
+  .tools {
+    gap: var(--suoac-space-4);
+  }
+
+  .add {
+    min-height: var(--suoac-strip-control-height);
+    margin: 0;
+    border-color: var(--suoac-color-border-strong);
+    background: var(--suoac-color-surface);
+    color: var(--suoac-color-text-primary);
+  }
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1.5px var(--suoac-color-border-strong);
+}
+
+.swatch[data-occupied] {
+  background: var(--suoac-color-primary);
+  box-shadow: none;
+}
+
+/* O alvo de 44px invade a folga do card, para não afastar o título dos dias. */
+.link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  min-height: var(--suoac-button-height);
+  margin: calc(var(--suoac-space-3) * -1) 0;
+  padding: 0 var(--suoac-space-1);
+  border-radius: var(--suoac-radius-sm);
+  color: var(--suoac-color-primary);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+  text-decoration: none;
+}
+
+.link:hover {
+  color: var(--suoac-color-primary-dark);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+}

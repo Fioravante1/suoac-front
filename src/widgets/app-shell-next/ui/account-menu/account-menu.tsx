@@ -93,7 +93,8 @@ export function AccountMenu() {
         ref={triggerRef}
         type="button"
         className={styles.trigger}
-        aria-label={`Conta de ${user.name}`}
+        // As iniciais estão na tela, e o controle por voz chama o botão pelo que se vê (WCAG 2.5.3).
+        aria-label={`Conta de ${user.name}, ${initials}`}
         aria-expanded={isOpen}
         aria-controls={isOpen ? panelId : undefined}
         onClick={() => setIsOpen((open) => !open)}

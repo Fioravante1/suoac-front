@@ -1,0 +1,71 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-3);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: var(--suoac-avatar-size-lg);
+  height: var(--suoac-avatar-size-lg);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-surface-muted);
+  line-height: 1;
+}
+
+.day {
+  font-size: var(--suoac-font-size-body);
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.month {
+  font-size: var(--suoac-font-size-overline-sm);
+  font-weight: var(--suoac-font-weight-semibold);
+  text-transform: uppercase;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.detail {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+}
+
+/* O par do design system dá 4,47:1 no tema claro; um toque do texto principal passa dos 4,5:1. */
+.row[data-tone="attention"] .tile {
+  background: var(--suoac-color-attention-soft);
+  color: color-mix(in srgb, var(--suoac-color-attention-text) 92%, var(--suoac-color-text-primary));
+}
+
+.row[data-tone="attention"] .detail {
+  color: var(--suoac-color-attention-text);
+}
+
+.row[data-tone="primary"] .tile {
+  background: var(--suoac-color-primary-light);
+  color: var(--suoac-color-primary);
+}

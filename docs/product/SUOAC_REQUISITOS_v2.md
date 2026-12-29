@@ -4,6 +4,10 @@
 **Versão:** 2.0
 **Data:** 14/05/2026
 
+> **Cópia antiga.** A versão vigente dos requisitos é a do backend
+> (`suoac-back/docs/SUOAC_REQUISITOS_v2.md`). Para ônibus e poltronas, valem a seção 2.7 e as regras
+> 14 a 22 de lá, que não existem aqui.
+
 ---
 
 ## Sumário
@@ -280,7 +284,7 @@ Campos por passageiro:
 - Cadastrar quantidade de ônibus disponíveis para o evento
 - Definir capacidade por ônibus
 - Visualizar ocupação por ônibus e por dia
-- Opcional: alocação de passageiros por ônibus (mapa de assentos simplificado ou apenas lista por ônibus)
+- Alocação de cada passageiro numa poltrona por dia: ver a seção 2.7 da versão vigente, no backend
 
 ### 4.5 Ponto de Encontro
 

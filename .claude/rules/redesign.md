@@ -46,7 +46,10 @@ qualquer coisa do redesign. O que segue e o resumo operacional.
 - Uma flag por fatia, prefixo `REDESIGN_`, declarada com o helper `booleanFlag` e `defaultValue: false`.
 - O PR que cria a flag cria tambem o card de remocao dela.
 - Teto de **2 flags `REDESIGN_*` ligadas em producao** sem corte pendente. Na terceira, a prioridade
-  passa a ser cortar, nao construir.
+  passa a ser cortar, nao construir. Excecao unica: a ativacao final, em que o shell e as abas ligam
+  juntos (estrategia, §4.6).
+- Flag de aba so tem efeito com `REDESIGN_APP_SHELL` ligada. Nenhuma das duas liga em producao antes
+  de todas as abas estarem prontas.
 
 ## O que nao fazer
 

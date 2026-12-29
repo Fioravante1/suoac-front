@@ -1,0 +1,83 @@
+.confirmation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.seats {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.arrow {
+  color: var(--suoac-color-text-secondary);
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.title,
+.route {
+  margin: 0;
+}
+
+.title {
+  font-size: var(--suoac-font-size-item);
+  font-weight: var(--suoac-font-weight-semibold);
+  line-height: 1.3;
+}
+
+.route {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+  line-height: 1.4;
+}
+
+/* As peças ao lado já mostram a poltrona de antes; no celular não sobra largura para repetir. */
+.from {
+  display: none;
+}
+
+.actions {
+  display: grid;
+  flex-basis: 100%;
+  grid-template-columns: 1fr 1.3fr;
+  gap: var(--suoac-space-2);
+}
+
+@media (min-width: 47.5rem) {
+  .confirmation {
+    flex-wrap: nowrap;
+  }
+
+  .seats {
+    gap: 14px;
+  }
+
+  .title {
+    font-size: var(--suoac-font-size-body);
+  }
+
+  .route {
+    font-size: var(--suoac-font-size-label);
+  }
+
+  .from {
+    display: inline;
+  }
+
+  .actions {
+    display: flex;
+    flex-basis: auto;
+    flex-shrink: 0;
+    gap: 14px;
+  }
+}

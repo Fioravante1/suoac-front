@@ -51,7 +51,7 @@ export const MORE_SCREENS: readonly MoreScreen[] = [
 /**
  * Os itens da barra de navegação do celular e do tablet: Início, Passageiros, Financeiro e Mais, na
  * ordem do desenho (o "+" fica entre Passageiros e Financeiro). Seguem as abas do desktop
- * (`getEventTabs`): Passageiros leva aos inscritos do evento selecionado, e ao cadastro do circuito
+ * (`getEventTabs`): Passageiros leva ao detalhe do evento selecionado, e ao cadastro do circuito
  * enquanto não há evento, para o item não apontar para um evento que não existe.
  */
 export function getPanelNavItems(eventId: string | null, role: UserRole | null): PanelNavItem[] {
@@ -59,7 +59,7 @@ export function getPanelNavItems(eventId: string | null, role: UserRole | null):
     ? {
         id: PANEL_NAV_IDS.PASSENGERS,
         label: "Passageiros",
-        href: routes.eventEnrollments(eventId),
+        href: routes.eventDetail(eventId),
         paths: [routes.eventDetail(eventId), routes.passengers],
       }
     : { id: PANEL_NAV_IDS.PASSENGERS, label: "Passageiros", href: routes.passengers, paths: [routes.passengers] };

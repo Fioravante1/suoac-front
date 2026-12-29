@@ -98,7 +98,11 @@ export function PanelTopBar() {
       <ComingSoonButton icon={Search} label="Buscar" />
       <ComingSoonButton icon={Bell} label="Notificações" />
 
-      <Link href={routes.more} className={styles.account} aria-label={`Conta de ${user.name}`}>
+      <Link
+        href={routes.more}
+        className={styles.account}
+        aria-label={`Conta de ${user.name}, ${getInitials(user.name)}`}
+      >
         <span className={styles.avatar} aria-hidden="true">
           {getInitials(user.name)}
         </span>

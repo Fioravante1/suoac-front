@@ -55,7 +55,7 @@ describe("AppShellNext", () => {
     expect(provider).toContainElement(screen.getByTestId("panel-state"));
   });
 
-  it.each(["/dashboard", "/financial", "/passengers"])("contém só o conteúdo v1 de %s", (pathname) => {
+  it.each(["/congregations", "/financial", "/passengers"])("contém só o conteúdo v1 de %s", (pathname) => {
     mocks.pathname = pathname;
     render(
       <AppShellNext>
@@ -79,6 +79,24 @@ describe("AppShellNext", () => {
     expect(screen.queryByTestId("legacy")).not.toBeInTheDocument();
   });
 
+  it("tira o Início da contenção, e não as telas v1", () => {
+    const { rerender } = render(
+      <AppShellNext>
+        <p>Conteúdo</p>
+      </AppShellNext>,
+    );
+    expect(screen.queryByTestId("legacy")).not.toBeInTheDocument();
+    expect(screen.getByTestId("panel-state")).toContainElement(screen.getByText("Conteúdo"));
+
+    mocks.pathname = "/financial";
+    rerender(
+      <AppShellNext>
+        <p>Conteúdo</p>
+      </AppShellNext>,
+    );
+    expect(screen.getByTestId("legacy")).toContainElement(screen.getByText("Conteúdo"));
+  });
+
   it("deixa estados alternativos fora da contenção e substitui o conteúdo v1", () => {
     mocks.alternative = true;
     render(
@@ -93,6 +111,7 @@ describe("AppShellNext", () => {
   });
 
   it("dá aos estados alternativos o mesmo respiro do conteúdo v1", () => {
+    mocks.pathname = "/passengers";
     const { unmount } = render(
       <AppShellNext>
         <p>Conteúdo v1</p>

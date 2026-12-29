@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 import { EVENT_DAY_STATUSES, EVENT_STATUSES, EVENT_TYPES, type Event } from "@/entities/event";
 import { PAYMENT_STATUSES, type EventPassenger } from "@/entities/event-passenger";
@@ -34,6 +34,12 @@ vi.mock("@/shared/api", () => ({
     dashboard: {
       all: ["dashboard"],
     },
+    financialSummary: {
+      all: ["financial-summary"],
+    },
+    buses: {
+      all: ["buses"],
+    },
     congregations: {
       select: () => ["congregations", "select"],
     },
@@ -64,7 +70,7 @@ vi.mock("@/features/update-event-passenger-days", () => ({
 }));
 
 vi.mock("@/features/remove-event-passenger", () => ({
-  removeEventPassengerAction: vi.fn(),
+  removeEventPassengerAction: vi.fn().mockResolvedValue({ success: true }),
 }));
 
 vi.mock("@/features/register-payment", () => ({
@@ -303,6 +309,32 @@ describe("EventEnrollmentsSection", () => {
     expect(within(menu).getByRole("menuitem", { name: "Pagamentos" })).toBeInTheDocument();
     expect(within(menu).getByRole("menuitem", { name: "Editar dias" })).toBeInTheDocument();
     expect(within(menu).getByRole("menuitem", { name: "Remover inscrição" })).toBeInTheDocument();
+  });
+
+  it("ao remover a inscrição, atualiza a ocupação dos ônibus", async () => {
+    const { useQuery: useQueryMock, useMutation: useMutationMock } = await import("@/shared/api");
+    vi.mocked(useQueryMock).mockReturnValue({
+      data: { data: [basePassenger], meta: { total: 1, page: 1, limit: 20, totalPages: 1 } },
+      isLoading: false,
+      isError: false,
+    } as ReturnType<typeof useQueryMock>);
+    // Executa a mutação de verdade, para o `onSuccess` da seção rodar.
+    vi.mocked(useMutationMock).mockImplementation(((options: {
+      mutationFn: (variables: unknown) => Promise<unknown>;
+      onSuccess: (result: unknown, variables: unknown) => void;
+    }) => ({
+      mutate: async (variables: unknown) => options.onSuccess(await options.mutationFn(variables), variables),
+      isPending: false,
+    })) as unknown as typeof useMutationMock);
+
+    render(
+      <EventEnrollmentsSection event={baseEvent} userRole={USER_ROLES.CIRCUIT_COORDINATOR} userCongregationId={null} />,
+    );
+    fireEvent.click(screen.getAllByRole("button", { name: "Ações" })[0]);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Remover inscrição" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remover" }));
+
+    await waitFor(() => expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["buses"] }));
   });
 
   it("atualiza os dados do modal de pagamento quando a lista de inscrições refaz a busca", async () => {

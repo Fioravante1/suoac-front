@@ -97,6 +97,10 @@ export function PassengersPage() {
       if (!result.success) return;
 
       queryClient.invalidateQueries({ queryKey: queryKeys.passengers.all });
+      // A lista de quem está sem poltrona mostra o nome do cadastro.
+      queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
+      // A Visão geral lista os inscritos pelo nome.
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
       formModal.close();
       toast.success("Passageiro atualizado com sucesso.");
     },

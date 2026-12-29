@@ -5,13 +5,12 @@ import {
 } from "@/entities/congregation";
 import { useQuery } from "@/shared/api";
 
-import type { Event } from "@/entities/event";
+import { isCongregationParticipating, useEventToday, type Event } from "@/entities/event";
 import { useSelectedEvent } from "@/features/select-event";
 import { useAuthPermissions } from "@/shared/auth";
 
 import { REGISTRATION_ACTIONS, getEventOverview, type EventOverview, type RegistrationAction } from "../event-overview";
 import { hasEventTimeline } from "../event-summary";
-import { useEventToday } from "../use-event-today";
 
 export type EventOverviewState =
   | { status: "loading" }
@@ -26,6 +25,8 @@ export type EventOverviewState =
       canEnroll: boolean;
       /** Motivo acessível do cadastro bloqueado, específico ao estado e ao papel. */
       enrollDisabledReason: string | null;
+      /** A congregação do usuário participa do evento; sempre `true` para o circuito. */
+      isParticipating: boolean;
       /** Exibe a ação da própria lista enquanto as inscrições estão abertas. */
       canToggleListStatus: boolean;
       /** Pode finalizar e reabrir a própria lista. */
@@ -54,9 +55,11 @@ export function useEventOverview({ includeInactive = false }: { includeInactive?
   const { isCircuitUser, userCongregationId, isCongregationCoordinator, isCongregationAssistant } =
     useAuthPermissions();
   const today = useEventToday();
+  const isParticipating = isUserParticipating(selection?.event, isCircuitUser, userCongregationId);
+  // Fora do evento não há lista: a API recusaria a consulta, e o topo anunciaria uma falha que não houve.
   const list = useQuery({
     ...congregationEventStatusOptions(selection?.event?.id ?? "", userCongregationId ?? ""),
-    enabled: !isCircuitUser && Boolean(selection?.event?.id && userCongregationId),
+    enabled: !isCircuitUser && isParticipating && Boolean(selection?.event?.id && userCongregationId),
     throwOnError: false,
   });
 
@@ -73,10 +76,15 @@ export function useEventOverview({ includeInactive = false }: { includeInactive?
     event,
     overview,
     isCircuitUser,
+    isParticipating,
     canEnroll:
-      overview.isRegistrationOpen && (isCircuitUser || list.data?.status === CONGREGATION_LIST_STATUSES.PENDING),
-    enrollDisabledReason: resolveEnrollDisabledReason(isCircuitUser, overview, list.data?.status ?? null, list.isError),
-    canToggleListStatus: !isCircuitUser && overview.isRegistrationOpen,
+      overview.isRegistrationOpen &&
+      isParticipating &&
+      (isCircuitUser || list.data?.status === CONGREGATION_LIST_STATUSES.PENDING),
+    enrollDisabledReason: isParticipating
+      ? resolveEnrollDisabledReason(isCircuitUser, overview, list.data?.status ?? null, list.isError)
+      : "Esta congregação não participa deste evento.",
+    canToggleListStatus: !isCircuitUser && isParticipating && overview.isRegistrationOpen,
     isCongregationCoordinator,
     isCongregationAssistant,
     isCongregationListError: list.isError,
@@ -86,6 +94,16 @@ export function useEventOverview({ includeInactive = false }: { includeInactive?
     congregationListStatus: isCircuitUser ? null : (list.data?.status ?? null),
     registrationAction: resolveRegistrationAction(isCircuitUser, overview),
   };
+}
+
+function isUserParticipating(
+  event: Event | null | undefined,
+  isCircuitUser: boolean,
+  congregationId: string | null | undefined,
+): boolean {
+  if (isCircuitUser || !event || !congregationId) return true;
+
+  return isCongregationParticipating(event, congregationId);
 }
 
 function resolveRegistrationAction(isCircuitUser: boolean, overview: EventOverview): RegistrationAction | null {

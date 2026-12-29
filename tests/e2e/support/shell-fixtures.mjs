@@ -14,6 +14,8 @@
 export const CIRCUIT_ID = "10000000-0000-4000-8000-000000000001";
 /** Circuito sem evento atual: so tem um evento ja finalizado. */
 export const CIRCUIT_EMPTY_ID = "10000000-0000-4000-8000-000000000002";
+/** Circuito grande, com doze congregacoes: a Visao geral nova (`overview-fixtures.mjs`). */
+export const CIRCUIT_OVERVIEW_ID = "10000000-0000-4000-8000-000000000003";
 
 export const CONG_JARDIM_ID = "20000000-0000-4000-8000-000000000001";
 export const CONG_VILA_ID = "20000000-0000-4000-8000-000000000002";
@@ -37,6 +39,7 @@ export const E2E_NOW = "2026-10-07T15:00:00Z";
 export const TOKENS = {
   circuitCoordinator: "e2e-circuit-coord",
   circuitEmptyCoordinator: "e2e-circuit-empty",
+  overviewCoordinator: "e2e-circuit-overview",
   congregationCoordinator: "e2e-cong-coord",
   congregationAssistant: "e2e-cong-assist",
 };
@@ -58,6 +61,15 @@ export const USERS = {
     role: "CIRCUIT_COORDINATOR",
     isActive: true,
     circuitId: CIRCUIT_EMPTY_ID,
+    congregationId: null,
+  },
+  overviewCoordinator: {
+    id: "30000000-0000-4000-8000-000000000005",
+    name: "Marcos Oliveira",
+    email: "marcos.oliveira@suoac.test",
+    role: "CIRCUIT_COORDINATOR",
+    isActive: true,
+    circuitId: CIRCUIT_OVERVIEW_ID,
     congregationId: null,
   },
   congregationCoordinator: {
@@ -99,12 +111,40 @@ export const CIRCUITS = {
     congregationCount: 1,
     assistants: [],
   },
+  [CIRCUIT_OVERVIEW_ID]: {
+    id: CIRCUIT_OVERVIEW_ID,
+    name: "SP-19",
+    city: "Campinas",
+    state: "SP",
+    congregationCount: 12,
+    assistants: [],
+  },
 };
 
 export const CIRCUIT_SUMMARIES = {
   [CIRCUIT_ID]: { activeCongregationCount: 2, activeCoordinatorCount: 2, pendingInvitationCount: 1 },
   [CIRCUIT_EMPTY_ID]: { activeCongregationCount: 1, activeCoordinatorCount: 1, pendingInvitationCount: 0 },
+  [CIRCUIT_OVERVIEW_ID]: { activeCongregationCount: 12, activeCoordinatorCount: 12, pendingInvitationCount: 0 },
 };
+
+const OVERVIEW_CONGREGATION_NAMES = [
+  "Taquaral",
+  "Barão Geraldo",
+  "Ponte Preta",
+  "Guanabara",
+  "Sousas",
+  "Proença",
+  "Vila Nova",
+  "Bosque",
+  "São Bernardo",
+  "Centro",
+  "Cidade Alta",
+  "Joaquim Egídio",
+];
+
+export const OVERVIEW_CONGREGATION_IDS = OVERVIEW_CONGREGATION_NAMES.map(
+  (_, index) => `20000000-0000-4000-8000-${String(index + 101).padStart(12, "0")}`,
+);
 
 export const CONGREGATIONS = {
   [CONG_JARDIM_ID]: {
@@ -134,6 +174,20 @@ export const CONGREGATIONS = {
     circuitId: CIRCUIT_EMPTY_ID,
     ...AUDIT_DATES,
   },
+  ...Object.fromEntries(
+    OVERVIEW_CONGREGATION_NAMES.map((name, index) => [
+      OVERVIEW_CONGREGATION_IDS[index],
+      {
+        id: OVERVIEW_CONGREGATION_IDS[index],
+        code: String(52001 + index),
+        name,
+        email: `congregacao-${index + 1}@suoac.test`,
+        city: "Campinas",
+        circuitId: CIRCUIT_OVERVIEW_ID,
+        ...AUDIT_DATES,
+      },
+    ]),
+  ),
 };
 
 /** As congregacoes de um circuito, na ordem em que a API as devolve. */
@@ -155,7 +209,7 @@ function buildDay(eventId, dayNumber, date, status = "ACTIVE") {
   };
 }
 
-function buildEvent(overrides) {
+export function buildEvent(overrides) {
   const { id, days, ...rest } = overrides;
 
   return {
@@ -394,9 +448,16 @@ function buildAllPassengers(event) {
 /**
  * A pagina de inscritos, com nomes previsiveis para a captura nao depender de sorteio. Quem e da
  * congregacao so ve os da propria (`scopeCongregationId`), e o total da pagina e o dela, como a API.
+ * `enrolled` troca os inscritos padrao pelos do evento, na Visao geral nova.
  */
-export function buildPassengerPage(event, page, limit, scopeCongregationId = null) {
-  const passengers = buildAllPassengers(event).filter(
+export function buildPassengerPage(
+  event,
+  page,
+  limit,
+  scopeCongregationId = null,
+  enrolled = buildAllPassengers(event),
+) {
+  const passengers = enrolled.filter(
     (passenger) => !scopeCongregationId || passenger.congregationId === scopeCongregationId,
   );
   const first = (page - 1) * limit;

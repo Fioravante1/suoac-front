@@ -1,0 +1,255 @@
+@keyframes bus-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes bus-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+.stage,
+.carousel {
+  margin: 0;
+  list-style: none;
+}
+
+/* Os ônibus entram um depois do outro, do lado para onde a página andou. */
+.bay,
+.slide {
+  animation-name: bus-from-right;
+  animation-duration: var(--suoac-motion-duration-slow);
+  animation-timing-function: var(--suoac-motion-ease-standard);
+  animation-delay: min(calc(var(--bus-index) * 2 * var(--suoac-motion-stagger-step)), var(--suoac-motion-stagger-max));
+  animation-fill-mode: both;
+}
+
+.stage[data-back] .bay {
+  animation-name: bus-from-left;
+}
+
+.name {
+  color: var(--suoac-color-text-primary);
+  font-weight: var(--suoac-font-weight-semibold);
+  white-space: nowrap;
+}
+
+/* Nome longo termina em reticências e não alarga a vaga: a largura vem do ônibus. */
+.company {
+  width: 0;
+  min-width: 100%;
+  min-height: 1lh;
+  overflow: hidden;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.free,
+.ratio {
+  color: var(--suoac-color-primary);
+  font-size: var(--suoac-font-size-caption);
+  font-weight: var(--suoac-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+[data-full] .free,
+[data-full] .ratio {
+  color: var(--suoac-color-text-secondary);
+}
+
+/* Desktop: quatro vagas lado a lado, separadas por faixas de pátio. */
+.stage {
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 300px;
+  padding: 22px 6px 16px;
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-lg);
+  background: var(--suoac-color-background);
+}
+
+.bay {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--suoac-space-3);
+  padding: 0 var(--suoac-space-3);
+}
+
+.bay + .bay {
+  border-left: 1.5px dashed var(--suoac-color-border-strong);
+}
+
+.plan {
+  display: block;
+  transition: transform var(--suoac-motion-duration-medium) var(--suoac-motion-ease-standard);
+}
+
+/* O botão cobre a vaga inteira: passar o mouse na planta é passar o mouse nele. */
+.bay:has(.passengers:hover) .plan,
+.bay:has(.passengers:focus-visible) .plan {
+  --bus-outline: var(--suoac-color-primary);
+  --bus-shadow: 0 16px 28px color-mix(in srgb, var(--suoac-color-primary) 18%, transparent);
+
+  transform: translateY(-5px);
+}
+
+.caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  text-align: center;
+}
+
+/* Avança sobre o respiro da vaga, para caber um nome como "Viação Cometa". */
+.caption .company {
+  min-width: calc(100% + 2 * (var(--suoac-space-3) - 2px));
+}
+
+.caption .name {
+  font-size: var(--suoac-font-size-label);
+}
+
+.passengers {
+  margin-top: var(--suoac-space-1);
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--suoac-radius-xs);
+  background: transparent;
+  color: var(--suoac-color-primary);
+  font-family: inherit;
+  font-size: var(--suoac-font-size-caption);
+  font-weight: var(--suoac-font-weight-medium);
+  cursor: pointer;
+}
+
+.passengers::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.passengers:hover {
+  color: var(--suoac-color-primary-dark);
+  text-decoration: underline;
+}
+
+.passengers:focus-visible,
+.card:focus-visible,
+.carousel:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: -2px;
+}
+
+.soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: var(--suoac-space-1);
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+}
+
+.soonTag {
+  padding: 2px var(--suoac-space-2);
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-surface-muted);
+  font-size: var(--suoac-font-size-overline);
+}
+
+/* Celular e tablet: carrossel de ponta a ponta do card. */
+.carousel {
+  display: flex;
+  gap: 10px;
+  margin: 0 calc(var(--suoac-space-4) * -1);
+  padding: 2px var(--suoac-space-4) var(--suoac-space-1);
+  overflow-x: auto;
+  scroll-padding: var(--suoac-space-4);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.slide {
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 168px;
+  padding: var(--suoac-space-3);
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-lg);
+  background: var(--suoac-color-background);
+  color: var(--suoac-color-text-primary);
+  font-family: inherit;
+  text-align: left;
+}
+
+.card .company {
+  margin-top: -8px;
+}
+
+button.card {
+  cursor: pointer;
+}
+
+.cardHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.card .name {
+  font-size: var(--suoac-font-size-small);
+}
+
+.ratio {
+  font-weight: var(--suoac-font-weight-semibold);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-8) var(--suoac-space-4);
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-lg);
+  background: var(--suoac-color-background);
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-small);
+}
+
+@media (min-width: 80rem) {
+  .empty {
+    box-sizing: border-box;
+    min-height: 300px;
+  }
+}
+
+@media (pointer: coarse) {
+  .passengers {
+    min-width: var(--suoac-button-height);
+    min-height: var(--suoac-button-height);
+  }
+}

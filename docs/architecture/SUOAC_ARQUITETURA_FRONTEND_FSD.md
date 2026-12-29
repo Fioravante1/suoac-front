@@ -503,12 +503,12 @@ No SUOAC:
   pelos estados alternativos. `LegacyThemeScope` envolve apenas o conteúdo v1; `/more` e os estados
   alternativos do painel permanecem fora da contenção, assim como o shell. O conteúdo v1 e os
   estados alternativos dividem o mesmo contêiner, com o respiro do `main` do handoff. Os contadores
-  das abas só consultam no desktop (`min-width: 80rem`), sem alternar a árvore renderizada por
-  largura. Tem a faixa do evento e o menu da conta (SUC-106) e o resumo do evento (SUC-108): no
-  desktop, `EventSummary`, com a linha de etapas e as abas; no celular e no tablet,
-  `EventHomeHero`, o hero da tela Inicio. A regra das etapas e da contagem
-  regressiva fica no `model` do widget, como funcao pura sobre o evento e o "hoje" de Sao Paulo.
-  A navegacao do celular e do tablet (SUC-110) e do circuito: `PanelTopBar` (circuito e evento, que
+  das abas (Passageiros, Ônibus e Congregações) só consultam no desktop (`min-width: 80rem`), sem
+  alternar a árvore renderizada por largura. Tem a faixa do evento e o menu da conta (SUC-106) e o
+  resumo do evento (SUC-108): no desktop, `EventSummary`, com a linha de etapas e as abas; no
+  celular e no tablet, `EventHomeHero`, o hero da tela Inicio. A regra das etapas e da contagem
+  regressiva fica no `model` do widget, como funcao pura sobre o evento e o "hoje" de Sao Paulo. A
+  navegacao do celular e do tablet (SUC-110) e do circuito: `PanelTopBar` (circuito e evento, que
   abre a sheet de eventos, busca e notificacoes "Em breve" e o avatar), `PanelBottomNav` (Inicio,
   Passageiros, o "+" de Cadastrar passageiro, Financeiro e Mais; barra no celular, pilula no
   tablet), `StackedScreenBar` (o "‹ Mais" de Onibus, Congregacoes e Listas) e `MoreScreen`, a tela
@@ -526,6 +526,19 @@ No SUOAC:
   do checklist) e seleciona o evento criado. O seletor recebe as acoes por props
   (`onCreateEvent`, `onEditEvent`) e repassa o gatilho para onde o foco volta ao fechar.
 
+- `bus-occupancy` — ocupação dos ônibus por dia, poltrona a poltrona (SUC-148), para os papéis do
+  circuito. Expõe `BusOccupancyCard`, que recebe `eventId`, `canAddBus` e os callbacks `onAddBus`
+  (SUC-149) e `onSelectBus` (SUC-150); sem o callback, a ação aparece com "Em breve". A largura
+  decide qual versão é montada (`useIsPanelDesktop`, de `shared/lib`): plantas em pé, de quatro em
+  quatro, no desktop, e carrossel no celular e no tablet. A falha da consulta fica dentro do bloco.
+  Quem o monta é `pages/dashboard-next` (SUC-151), que também usa o `WithoutSeatDialog`, a lista de
+  quem está sem poltrona num dia, a partir das pendências.
+- `bus-boarding-modal` — embarque de um ônibus (SUC-150), para os papéis do circuito: a planta com o
+  nome e o status do pagamento em cada poltrona, a lista de passageiros, o registro de pagamento e a
+  troca de poltrona. Expõe `BusBoardingModal` (`event`, `initialBusId`, `userRole`, `onClose`),
+  montado só enquanto aberto; quem o abre é o `onSelectBus` do `BusOccupancyCard`, em
+  `pages/dashboard-next`. A árvore é uma só nas três larguras: o CSS deita a planta e, no celular, transforma planta
+  e lista em abas e o painel de ações em sheet.
 - `event-overview`
 - `financial-summary`
 - `congregation-status-list`
@@ -544,6 +557,17 @@ No SUOAC:
 - `login`
 - `change-password`
 - `dashboard`
+- `dashboard-next` — Visão geral do circuito no shell novo (SUC-151): indicadores, ocupação, pendências
+  e ranking de pagamento do evento selecionado, cada bloco com carregamento e falha próprios. As
+  consultas ficam na página, sob o prefixo `queryKeys.dashboard.all`: toda escrita que muda inscritos,
+  pagamentos, ônibus, congregações ou o evento invalida esse prefixo. Os papéis da congregação veem
+  a da própria (SUC-152): indicadores, passageiros, prazos e equipe, sempre com a congregação que o
+  topo do shell mostra. A equipe vem de `teamMembersOptions` (`features/manage-congregation-team`), só
+  com nome e papel. A fachada de `/dashboard` a escolhe com `REDESIGN_APP_SHELL`,
+  a mesma flag com que o layout privado escolhe o shell: a tela depende do evento selecionado, que só o
+  shell novo fornece (SUC-155). O `dashboard` atual fica para o shell antigo e sai com ele, no SUC-114.
+  Se a flag muda com a aba aberta, o Next reaproveita o layout na navegação por link:
+  `ShellRedesignSync` (`shared/feature-flags`) nota que layout e página discordam e atualiza os dois.
 - `events`
 - `event-detail`
 - `passengers`
@@ -859,6 +883,10 @@ Import correto:
 ```ts
 import { Button } from "@/shared/ui/button";
 ```
+
+`panel-action` (botao ou link das acoes dos blocos do painel, "Em breve" quando ainda nao ha destino)
+e `panel-error-state` (falha contida num bloco) servem ao painel novo e sao usados por `bus-occupancy`
+e `dashboard-next`.
 
 Evitar um unico barrel `shared/ui/index.ts` exportando tudo, para preservar tree-shaking e reduzir
 custo de build em escala.
@@ -1203,12 +1231,16 @@ Status atual da fatia de eventos:
 - A exclusao de eventos em rascunho foi implementada em `features/event/delete-event`.
 - Encerrar e reabrir as inscricoes (`OPEN` <-> `CLOSED`, reabrir so antes do prazo) foi implementado em
   `features/event/close-registrations`, com a confirmacao de encerrar (SUC-109).
+- O cadastro de onibus por dia do evento fica em `features/event/add-buses` (SUC-149): modal com a previa da
+  ocupacao, aberto pelo checklist do rascunho e reutilizavel pela Visao geral e pela aba Onibus.
 
 Status atual da fatia de passageiros e inscricoes:
 
+- `entities/bus` contem model (ocupação do evento, por dia e por ônibus, limiares de 80% e 95%, filtros e planta das poltronas), queries e options (`eventOccupancyOptions`, `passengersWithoutSeatOptions`, `busPassengersOptions`) e o `BusSeatMap`. Toda mutação que ocupa ou libera poltrona invalida `queryKeys.buses.all`.
 - `entities/passenger` contem model, queries e options para listagem e busca por congregacao.
 - `entities/event-passenger` contem model com tipos (`EventPassenger`, `PaymentStatus`), constantes de status de pagamento (`PAYMENT_STATUSES`, `PAYMENT_STATUS_LABELS`, `PAYMENT_STATUS_BADGE_VARIANTS`), helper `canManageEventPassengers`, queries e options para listagem e detalhe.
 - `features/enroll-passenger` contem schema Zod com modos existente/inline, busca de passageiros, Server Action (POST) e modal de inscricao.
+- `features/move-passenger-seat` contém a Server Action (PATCH) e a mutation que troca a poltrona de um passageiro num dia. O resultado carrega o `code` da API, para a tela separar `SEAT_TAKEN` das outras recusas.
 - `features/update-event-passenger-days` contem Server Action (PATCH) e modal para alterar dias selecionados.
 - `features/remove-event-passenger` contem Server Action (DELETE) para remover inscricao.
 - `widgets/event-enrollments` exibe tabela de inscricoes com cards mobile e tabela desktop, botoes de inscricao, edicao de dias, remocao e pagamentos.

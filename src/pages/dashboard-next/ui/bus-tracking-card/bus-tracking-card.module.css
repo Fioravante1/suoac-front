@@ -1,0 +1,48 @@
+.tracking {
+  display: none;
+}
+
+.soon {
+  padding: 2px 7px;
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-surface-muted);
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-overline);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.map {
+  display: grid;
+  place-items: center;
+  height: 7.5rem;
+  border-radius: var(--suoac-radius-md);
+  background-color: var(--suoac-color-surface-muted);
+  background-image:
+    linear-gradient(var(--suoac-color-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--suoac-color-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-secondary);
+}
+
+.description {
+  margin: 0;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+  line-height: 1.5;
+}
+
+@media (min-width: 80rem) {
+  .tracking {
+    display: block;
+  }
+}

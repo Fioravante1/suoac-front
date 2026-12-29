@@ -1,0 +1,106 @@
+.field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--suoac-space-3);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.label {
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+}
+
+.hint {
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-1);
+  padding: var(--suoac-space-1);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-surface-muted);
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: var(--suoac-button-height-sm);
+  height: var(--suoac-button-height-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--suoac-radius-sm);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+  cursor: pointer;
+}
+
+.stepper button:hover:not(:disabled) {
+  color: var(--suoac-color-primary);
+}
+
+.stepper button:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+.stepper button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.hint[data-error] {
+  color: var(--suoac-color-critical-dark);
+}
+
+.input {
+  box-sizing: border-box;
+  width: 3rem;
+  height: var(--suoac-button-height-sm);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--suoac-radius-sm);
+  background: transparent;
+  color: var(--suoac-color-text-primary);
+  font-family: inherit;
+  font-size: var(--suoac-font-size-lead);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--suoac-font-weight-semibold);
+  text-align: center;
+}
+
+/* O fundo no hover e no foco conta que o número também se digita. */
+.input:hover:not(:disabled),
+.input:focus {
+  border-color: var(--suoac-color-border-strong);
+  background: var(--suoac-color-surface);
+}
+
+.input:focus {
+  border-color: var(--suoac-color-primary);
+  outline: none;
+  box-shadow: var(--suoac-shadow-focus-ring);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--suoac-color-critical);
+}
+
+@media (pointer: coarse) {
+  .stepper button,
+  .input {
+    height: var(--suoac-button-height);
+  }
+
+  .stepper button {
+    width: var(--suoac-button-height);
+  }
+}

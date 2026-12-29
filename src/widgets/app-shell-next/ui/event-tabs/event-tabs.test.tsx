@@ -30,11 +30,11 @@ describe("EventTabs", () => {
   });
 
   it("leva cada aba à sua rota, na ordem do v3", () => {
-    render(<EventTabs eventId="event-1" circuitId="circuit-1" />);
+    render(<EventTabs eventId="event-1" circuitId="circuit-1" isParticipating />);
 
     expect(tabs().map((tab) => [tab.textContent, tab.getAttribute("href")])).toEqual([
       ["Visão geral", "/dashboard"],
-      ["Passageiros", "/events/event-1#inscricoes"],
+      ["Passageiros", "/events/event-1"],
       ["Financeiro", "/financial"],
       ["Congregações", "/congregations"],
       ["Ônibus", "/buses"],
@@ -45,7 +45,7 @@ describe("EventTabs", () => {
   it("marca como página atual só a aba da rota", () => {
     mocks.usePathname.mockReturnValue("/financial");
 
-    render(<EventTabs eventId="event-1" circuitId="circuit-1" />);
+    render(<EventTabs eventId="event-1" circuitId="circuit-1" isParticipating />);
 
     const current = tabs().filter((tab) => tab.getAttribute("aria-current") === "page");
 
@@ -55,7 +55,7 @@ describe("EventTabs", () => {
   it("continua marcando a aba numa subrota", () => {
     mocks.usePathname.mockReturnValue("/congregations/123");
 
-    render(<EventTabs eventId="event-1" circuitId="circuit-1" />);
+    render(<EventTabs eventId="event-1" circuitId="circuit-1" isParticipating />);
 
     expect(screen.getByRole("link", { name: "Congregações" })).toHaveAttribute("aria-current", "page");
   });
@@ -63,7 +63,7 @@ describe("EventTabs", () => {
   it("marca Passageiros no detalhe do evento selecionado, onde ficam os inscritos", () => {
     mocks.usePathname.mockReturnValue("/events/event-1");
 
-    render(<EventTabs eventId="event-1" circuitId="circuit-1" />);
+    render(<EventTabs eventId="event-1" circuitId="circuit-1" isParticipating />);
 
     expect(screen.getByRole("link", { name: "Passageiros" })).toHaveAttribute("aria-current", "page");
   });
@@ -71,7 +71,7 @@ describe("EventTabs", () => {
   it("não marca aba nenhuma fora delas", () => {
     mocks.usePathname.mockReturnValue("/events/outro-evento");
 
-    render(<EventTabs eventId="event-1" circuitId="circuit-1" />);
+    render(<EventTabs eventId="event-1" circuitId="circuit-1" isParticipating />);
 
     expect(tabs().some((tab) => tab.hasAttribute("aria-current"))).toBe(false);
   });
@@ -79,7 +79,7 @@ describe("EventTabs", () => {
   it("mostra os contadores de Passageiros e Congregações, com separador de milhar", () => {
     mocks.useEventTabCounts.mockReturnValue({ passengers: 1204, congregations: 20 });
 
-    render(<EventTabs eventId="event-1" circuitId="circuit-1" />);
+    render(<EventTabs eventId="event-1" circuitId="circuit-1" isParticipating />);
 
     expect(screen.getByRole("link", { name: "Passageiros 1.204" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Congregações 20" })).toBeInTheDocument();
@@ -89,14 +89,14 @@ describe("EventTabs", () => {
   it("mostra o contador zerado, que é informação, e não só o que tem inscritos", () => {
     mocks.useEventTabCounts.mockReturnValue({ passengers: 0 });
 
-    render(<EventTabs eventId="event-1" circuitId="circuit-1" />);
+    render(<EventTabs eventId="event-1" circuitId="circuit-1" isParticipating />);
 
     expect(screen.getByRole("link", { name: "Passageiros 0" })).toBeInTheDocument();
   });
 
-  it("conta pelo evento e pelo circuito recebidos", () => {
-    render(<EventTabs eventId="event-1" circuitId="circuit-1" />);
+  it.each([true, false])("conta pelo evento, pelo circuito e pela participação recebidos: %s", (isParticipating) => {
+    render(<EventTabs eventId="event-1" circuitId="circuit-1" isParticipating={isParticipating} />);
 
-    expect(mocks.useEventTabCounts).toHaveBeenCalledWith("event-1", "circuit-1");
+    expect(mocks.useEventTabCounts).toHaveBeenCalledWith("event-1", "circuit-1", { isParticipating });
   });
 });

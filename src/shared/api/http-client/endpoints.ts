@@ -32,6 +32,7 @@ export const endpoints = {
     delete: (id: string) => `/congregations/${id}` as const,
   },
   congregationTeam: {
+    members: (congregationId: string) => `/congregations/${congregationId}/team/members` as const,
     detail: (congregationId: string) => `/congregations/${congregationId}/team` as const,
     promoteAssistant: (congregationId: string) => `/congregations/${congregationId}/team/assistant` as const,
     resendInvitation: (congregationId: string) =>
@@ -49,6 +50,7 @@ export const endpoints = {
     cancel: (id: string) => `/events/${id}/cancel` as const,
     delete: (id: string) => `/events/${id}` as const,
     dashboard: (eventId: string) => `/events/${eventId}/dashboard` as const,
+    overview: (eventId: string) => `/events/${eventId}/overview` as const,
     financialSummary: (eventId: string) => `/events/${eventId}/financial-summary` as const,
     congregationStatus: (eventId: string, congregationId: string) =>
       `/events/${eventId}/congregation-statuses/${congregationId}` as const,
@@ -76,9 +78,17 @@ export const endpoints = {
     create: (eventId: string) => `/events/${eventId}/passengers` as const,
     detail: (id: string) => `/event-passengers/${id}` as const,
     updateDays: (id: string) => `/event-passengers/${id}/days` as const,
+    moveSeat: (id: string, eventDayId: string) => `/event-passengers/${id}/days/${eventDayId}/seat` as const,
     delete: (id: string) => `/event-passengers/${id}` as const,
     export: (circuitId: string, eventId: string, format: "pdf" | "xlsx") =>
       `/circuits/${circuitId}/events/${eventId}/passengers/export.${format}` as const,
+  },
+  buses: {
+    create: (eventId: string) => `/events/${eventId}/buses` as const,
+    occupancy: (eventId: string) => `/events/${eventId}/occupancy` as const,
+    passengersWithoutSeat: (eventId: string, eventDayId: string) =>
+      `/events/${eventId}/days/${eventDayId}/passengers-without-seat` as const,
+    passengers: (busId: string) => `/buses/${busId}/passengers` as const,
   },
   payments: {
     list: (eventPassengerId: string) => `/event-passengers/${eventPassengerId}/payments` as const,

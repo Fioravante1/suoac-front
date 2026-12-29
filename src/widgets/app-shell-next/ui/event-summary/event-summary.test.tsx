@@ -15,6 +15,12 @@ import { USER_ROLES } from "@/shared/auth";
 import { REGISTRATION_ACTIONS, type RegistrationAction } from "../../model";
 import { EventSummary } from "./event-summary";
 
+interface EventTabsProps {
+  eventId: string;
+  circuitId: string;
+  isParticipating: boolean;
+}
+
 vi.mock("../finalize-list-toggle", () => ({ FinalizeListToggle: () => <button>Finalizar lista</button> }));
 
 const mocks = vi.hoisted(() => ({ useSelectedEvent: vi.fn(), useAuthPermissions: vi.fn() }));
@@ -33,8 +39,8 @@ vi.mock("../publish-event-actions", () => ({
   ),
 }));
 vi.mock("../event-tabs", () => ({
-  EventTabs: ({ eventId, circuitId }: { eventId: string; circuitId: string }) => (
-    <nav aria-label="Seções do evento">
+  EventTabs: ({ eventId, circuitId, isParticipating }: EventTabsProps) => (
+    <nav aria-label="Seções do evento" data-participating={isParticipating}>
       Abas de {eventId} em {circuitId}
     </nav>
   ),
@@ -164,6 +170,7 @@ describe("EventSummary", () => {
     expect(screen.getByRole("navigation", { name: "Seções do evento" })).toHaveTextContent(
       "Abas de event-1 em circuit-1",
     );
+    expect(screen.getByRole("navigation", { name: "Seções do evento" })).toHaveAttribute("data-participating", "true");
   });
 
   it("com as inscrições abertas, oferece Encerrar inscrições e Cadastrar passageiro", () => {
@@ -221,6 +228,17 @@ describe("EventSummary", () => {
     expect(screen.queryByRole("button", { name: /Encerrar inscrições/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Cadastrar passageiro/ })).not.toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Seções do evento" })).toBeInTheDocument();
+  });
+
+  it("com a congregação fora do evento, mostra o resumo sem nenhuma ação e avisa as abas", () => {
+    mocks.useAuthPermissions.mockReturnValue({ isCircuitUser: false, userCongregationId: "c1" });
+    selectEvent({ ...buildEvent(EVENT_STATUSES.OPEN), allCongregations: false, congregationIds: ["c2"] });
+
+    render(<EventSummary />);
+
+    expect(screen.getByRole("heading", { level: 2, name: "Congresso Regional 2026" })).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Seções do evento" })).toHaveAttribute("data-participating", "false");
   });
 
   it("com o prazo depois do primeiro dia, mantém as ações e a abertura como etapa atual durante o evento", () => {

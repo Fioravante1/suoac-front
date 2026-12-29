@@ -1,7 +1,7 @@
 import { routes } from "@/shared/config";
 
 // Cada fatia acrescenta suas rotas até o LegacyThemeScope sair no SUC-14.
-const REDESIGNED_ROUTES: readonly string[] = [routes.more];
+const REDESIGNED_ROUTES: readonly string[] = [routes.dashboard, routes.more];
 
 /** A rota é o próprio caminho ou uma subrota dele, como `/congregations/123` em `/congregations`. */
 export function isUnderPath(pathname: string, path: string): boolean {

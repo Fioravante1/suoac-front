@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { EVENT_STATUSES, EVENT_TYPES, type Event } from "@/entities/event";
@@ -44,6 +44,10 @@ vi.mock("@/shared/api", () => ({
   queryKeys: {
     payments: { list: (id: string) => ["payments", "list", id] },
     eventPassengers: { all: ["event-passengers"] },
+    events: { detail: (id: string) => ["events", "detail", id] },
+    dashboard: { all: ["dashboard"] },
+    financialSummary: { all: ["financial-summary"] },
+    buses: { all: ["buses"] },
   },
 }));
 
@@ -91,7 +95,28 @@ const pendingPassenger: EventPassenger = {
   days: [],
 };
 
+vi.mock("../../api/register-payment-action", () => ({
+  registerPaymentAction: vi.fn().mockResolvedValue({ success: true, data: { id: "pay-3" } }),
+}));
+
 describe("PassengerPaymentsModal", () => {
+  it("atualiza as plantas dos ônibus, que mostram o status do pagamento, ao registrar", async () => {
+    render(
+      <PassengerPaymentsModal
+        open
+        onClose={vi.fn()}
+        eventPassenger={pendingPassenger}
+        event={baseEvent}
+        userRole="CIRCUIT_COORDINATOR"
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Valor (R$)"), { target: { value: "10" } });
+    fireEvent.click(screen.getByRole("button", { name: /registrar pagamento/i }));
+
+    await waitFor(() => expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["buses"] }));
+  });
+
   it("renderiza info card com total, pago, restante e status", () => {
     render(
       <PassengerPaymentsModal

@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/link", () => ({
   default: ({ children, href, ...props }: { children: React.ReactNode; href: string }) => (
@@ -17,6 +17,7 @@ import { cancelEventAction } from "@/features/event/cancel-event";
 import { deleteEventAction } from "@/features/event/delete-event";
 import { publishEventAction } from "@/features/event/publish-event";
 import { updateEventAction } from "@/features/event/update-event/api";
+import { queryKeys } from "@/shared/api";
 
 import { EventsPage } from "./events-page";
 
@@ -133,6 +134,8 @@ function openActionMenu() {
 }
 
 describe("EventsPage", () => {
+  afterEach(() => vi.restoreAllMocks());
+
   beforeEach(() => {
     authMock.role = "CIRCUIT_COORDINATOR";
     fetchEventsMock.mockResolvedValue({
@@ -222,6 +225,7 @@ describe("EventsPage", () => {
   });
 
   it("abre modal de edição via ActionMenu e envia alterações", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     fetchEventsMock.mockResolvedValue({
       data: [draftEvent],
       meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
@@ -242,6 +246,7 @@ describe("EventsPage", () => {
         expect.objectContaining({ title: "Novo título" }),
       );
     });
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all }));
   });
 
   it("confirma exclusão de evento via ActionMenu", async () => {
@@ -416,6 +421,7 @@ describe("EventsPage", () => {
   });
 
   it("confirma cancelamento de evento via ActionMenu e chama cancelEventAction", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     fetchEventsMock.mockResolvedValue({
       data: [{ ...draftEvent, status: EVENT_STATUSES.OPEN }],
       meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
@@ -435,5 +441,7 @@ describe("EventsPage", () => {
     await waitFor(() => {
       expect(cancelEventActionMock).toHaveBeenCalledWith("event-1");
     });
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all }));
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all });
   });
 });

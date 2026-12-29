@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { OCCUPANCY_DAY_STATUSES, type EventDayOccupancy } from "@/entities/bus";
 import { EVENT_TYPES, EVENT_STATUSES, EVENT_DAY_STATUSES, type Event } from "@/entities/event";
 
 import { buildDraftChecklist, getDraftEventDescription } from "./draft-checklist";
@@ -44,7 +45,7 @@ describe("buildDraftChecklist", () => {
     expect(result.readyCount).toBe(4);
     expect(result.percent).toBe(80);
     expect(result.items.map((item) => item.id)).toEqual(["identity", "dates", "pricing", "buses", "congregations"]);
-    expect(result.items[3]).toMatchObject({ isDone: false, action: { kind: "coming-soon" } });
+    expect(result.items[3]).toMatchObject({ isDone: false, action: { kind: "add-buses" } });
   });
 
   it("reconhece dados obrigatórios ausentes e nenhum dia ativo", () => {
@@ -107,7 +108,7 @@ describe("buildDraftChecklist com o evento do formulário novo", () => {
       identity: "edit-event",
       dates: "edit-event",
       pricing: "edit-event",
-      buses: "coming-soon",
+      buses: "add-buses",
       congregations: "link",
     });
   });
@@ -115,5 +116,52 @@ describe("buildDraftChecklist com o evento do formulário novo", () => {
   it("descreve o evento no cabeçalho compacto sem cidade", () => {
     expect(getDraftEventDescription(formEvent)).toContain("Salão ·");
     expect(getDraftEventDescription(formEvent)).not.toContain("null");
+  });
+});
+
+describe("buildDraftChecklist com a ocupação dos ônibus", () => {
+  function buildDay(busCount: number, overrides: Partial<EventDayOccupancy> = {}): EventDayOccupancy {
+    return {
+      id: "day-1",
+      date: "2026-11-14T00:00:00Z",
+      status: OCCUPANCY_DAY_STATUSES.ACTIVE,
+      departureTime: "06:30",
+      returnTime: "18:30",
+      passengers: 0,
+      capacity: busCount * 46,
+      occupied: 0,
+      free: busCount * 46,
+      withoutSeat: 0,
+      buses: Array.from({ length: busCount }, (_, index) => ({
+        id: `bus-${index + 1}`,
+        number: index + 1,
+        label: null,
+        capacity: 46,
+        occupiedSeats: [],
+      })),
+      ...overrides,
+    };
+  }
+
+  function findBuses(days: EventDayOccupancy[]) {
+    return buildDraftChecklist(buildEvent(), 1, { days }).items.find((item) => item.id === "buses");
+  }
+
+  it("fica pronto quando todos os dias ativos têm ônibus, sem contar o cancelado", () => {
+    const cancelled = buildDay(0, { id: "day-2", status: OCCUPANCY_DAY_STATUSES.CANCELLED });
+
+    expect(findBuses([buildDay(2), cancelled])).toMatchObject({ isDone: true, subtitle: "2 ônibus · 92 lugares" });
+  });
+
+  it("aponta os dias que ainda não têm ônibus", () => {
+    expect(findBuses([buildDay(2), buildDay(0, { id: "day-2" })])).toMatchObject({
+      isDone: false,
+      subtitle: "1 dia sem ônibus",
+    });
+  });
+
+  it("sem nenhum ônibus ou sem dia ativo, continua pendente", () => {
+    expect(findBuses([buildDay(0)])).toMatchObject({ isDone: false, subtitle: "Nenhum ônibus cadastrado" });
+    expect(findBuses([])).toMatchObject({ isDone: false, subtitle: "Nenhum ônibus cadastrado" });
   });
 });

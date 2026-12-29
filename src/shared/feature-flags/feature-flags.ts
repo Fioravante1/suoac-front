@@ -91,7 +91,8 @@ export const showPendingMenuItemsFlag = booleanFlag({
 });
 
 /**
- * Liga o shell novo da área autenticada no lugar do shell legado com sidebar.
+ * Liga o shell novo da área autenticada no lugar do shell legado com sidebar, e com ele a Visão geral
+ * nova em `/dashboard`, que depende do evento selecionado no shell (SUC-155).
  *
  * Criada em: 27/11/2026 (Fatia 2 — Shell do evento).
  * Critério de remoção: ligada em produção por um evento com inscrições abertas sem
@@ -99,7 +100,8 @@ export const showPendingMenuItemsFlag = booleanFlag({
  */
 export const redesignAppShellFlag = redesignFlag({
   key: "REDESIGN_APP_SHELL",
-  description: "Serve o shell novo da área autenticada (faixa, resumo, abas e navegação mobile/tablet).",
+  description:
+    "Serve o shell novo da área autenticada (faixa, resumo, abas e navegação mobile/tablet) e a Visão geral nova.",
   slice: "Fatia 2 — Shell",
   removalCard: "SUC-114",
 });

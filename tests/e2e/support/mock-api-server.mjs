@@ -6,6 +6,7 @@ import {
   CIRCUIT_EMPTY_ID,
   CIRCUIT_EVENT_IDS,
   CIRCUIT_ID,
+  CIRCUIT_OVERVIEW_ID,
   CIRCUIT_SUMMARIES,
   CONG_JARDIM_ID,
   USERS,
@@ -16,15 +17,40 @@ import {
   EVENT_OPEN_ID,
   TOKENS,
   buildCongregationStatus,
-  buildDashboard,
   buildFinancialSummary,
   buildPassengerPage,
   buildRefundsSummary,
 } from "./shell-fixtures.mjs";
+import {
+  EVENT_OCCUPANCY_DOWN_ID,
+  EVENT_OVERVIEW_ID,
+  EVENT_SEAT_TAKEN_ID,
+  EVENT_WITHOUT_BUSES_ID,
+  OVERVIEW_EVENTS,
+  addBuses,
+  buildBusPassengers,
+  buildFleet,
+  buildOccupancy,
+  buildOverview,
+  buildOverviewDashboard,
+  isListFinalized,
+  listPassengersWithoutSeat,
+  moveSeat,
+  occupySeat,
+  toEventPassengers,
+} from "./overview-fixtures.mjs";
 
 const port = Number(process.env.E2E_API_PORT ?? "3101");
 const passwordResetRequests = [];
 const passwordResets = [];
+/** Inscritos e onibus de cada evento, montados na primeira leitura. Ver `overview-fixtures.mjs`. */
+const fleets = new Map();
+/** Eventos com a ocupacao fora do ar, ate o teste restabelece-la. */
+const eventsWithoutOccupancy = new Set([EVENT_OCCUPANCY_DOWN_ID]);
+/** Eventos em que a proxima troca perde a poltrona para outra pessoa. */
+const eventsWithSeatRace = new Set([EVENT_SEAT_TAKEN_ID]);
+/** O evento em que cada circuito abre. */
+const CURRENT_EVENT_IDS = { [CIRCUIT_ID]: EVENT_OPEN_ID, [CIRCUIT_OVERVIEW_ID]: EVENT_OVERVIEW_ID };
 
 /*
  * O estado do token e decidido pelo proprio valor dele, nao por estado guardado
@@ -104,7 +130,7 @@ function statusForToken(token, endpoint) {
 }
 
 /*
- * Estado mutavel do shell novo, restrito a dois ids exclusivos de teste: cada um
+ * Estado mutavel do shell novo, restrito a ids de evento exclusivos de teste: cada um
  * so e escrito por um teste, entao a suite roda em paralelo sem um derrubar o
  * outro. Todo o resto do shell e leitura de dado imutavel. O teste restaura o
  * estado inicial no comeco (`DELETE /__e2e-state/:id`), nao no fim, para um teste
@@ -130,7 +156,16 @@ function resetMutableState(id) {
     mutableCongregationListStatuses.set(id, "PENDING");
     touchedLists.delete(id);
   }
+  if (id === EVENT_OCCUPANCY_DOWN_ID) eventsWithoutOccupancy.add(id);
+  if (id === EVENT_SEAT_TAKEN_ID) eventsWithSeatRace.add(id);
+  if (OVERVIEW_EVENTS[id]) fleets.delete(id);
 }
+
+/** O circuito de quem coordena os outros dois; os demais tokens sao do SP-17. */
+const CIRCUIT_ID_BY_TOKEN = {
+  [TOKENS.circuitEmptyCoordinator]: CIRCUIT_EMPTY_ID,
+  [TOKENS.overviewCoordinator]: CIRCUIT_OVERVIEW_ID,
+};
 
 function readToken(request) {
   return request.headers.authorization?.replace(/^Bearer /, "") ?? null;
@@ -156,11 +191,29 @@ function endOfDaySaoPauloUtc(dateStr) {
 }
 
 function readEvent(eventId) {
-  const event = EVENTS[eventId] ?? createdEventsById.get(eventId);
+  const event = EVENTS[eventId] ?? OVERVIEW_EVENTS[eventId] ?? createdEventsById.get(eventId);
 
   if (!event) return null;
 
   return { ...event, ...mutableEventStatuses.get(eventId) };
+}
+
+function readFleet(event) {
+  if (!fleets.has(event.id)) fleets.set(event.id, buildFleet(event));
+
+  return fleets.get(event.id);
+}
+
+/** O evento dono do dia: a rota da troca de poltrona nao traz o evento. */
+function findEventByDay(dayId) {
+  return Object.values(OVERVIEW_EVENTS).find(({ days }) => days.some(({ id }) => id === dayId));
+}
+
+/** O onibus e o evento dele, entre os que algum teste ja leu. */
+function findBus(busId) {
+  return [...fleets]
+    .map(([eventId, { buses }]) => ({ event: readEvent(eventId), bus: buses.find(({ id }) => id === busId) }))
+    .find(({ bus }) => bus);
 }
 
 function paginate(items, url) {
@@ -190,7 +243,7 @@ async function handleShellRoute(request, response, url) {
   let params;
 
   if (method === "GET" && path === "/circuits/me") {
-    sendJson(response, 200, CIRCUITS[token === TOKENS.circuitEmptyCoordinator ? CIRCUIT_EMPTY_ID : CIRCUIT_ID]);
+    sendJson(response, 200, CIRCUITS[CIRCUIT_ID_BY_TOKEN[token] ?? CIRCUIT_ID]);
     return true;
   }
 
@@ -200,18 +253,23 @@ async function handleShellRoute(request, response, url) {
   }
 
   if (method === "GET" && (params = match(/^\/circuits\/([^/]+)\/events\/current$/))) {
-    if (params[1] === CIRCUIT_EMPTY_ID) {
+    const currentEventId = CURRENT_EVENT_IDS[params[1]];
+
+    if (!currentEventId) {
       sendEmpty(response, 204);
       return true;
     }
 
-    sendJson(response, 200, readEvent(EVENT_OPEN_ID));
+    sendJson(response, 200, readEvent(currentEventId));
     return true;
   }
 
   if (method === "GET" && (params = match(/^\/circuits\/([^/]+)\/events$/))) {
     const status = url.searchParams.get("status");
-    const events = (CIRCUIT_EVENT_IDS[params[1]] ?? [])
+    const overviewEventIds = Object.values(OVERVIEW_EVENTS)
+      .filter(({ circuitId }) => circuitId === params[1])
+      .map(({ id }) => id);
+    const events = [...(CIRCUIT_EVENT_IDS[params[1]] ?? []), ...overviewEventIds]
       .map(readEvent)
       .filter((event) => !(isCongregationToken(token) && event.status === "DRAFT"))
       .filter((event) => !status || event.status === status);
@@ -336,7 +394,16 @@ async function handleShellRoute(request, response, url) {
       return true;
     }
 
-    sendJson(response, 200, buildDashboard(event, url.searchParams.get("congregationId"), readListStatus(params[1])));
+    sendJson(
+      response,
+      200,
+      buildOverviewDashboard(
+        event,
+        readFleet(event),
+        url.searchParams.get("congregationId"),
+        readListStatus(params[1]),
+      ),
+    );
     return true;
   }
 
@@ -352,7 +419,19 @@ async function handleShellRoute(request, response, url) {
     const limit = Number(url.searchParams.get("limit") ?? "10");
 
     // Como a API: quem e da congregacao so recebe os inscritos da propria.
-    sendJson(response, 200, buildPassengerPage(event, page, limit, readCongregationScope(token)));
+    const { roster } = readFleet(event);
+    const enrolled = roster.length > 0 ? toEventPassengers(event, roster) : undefined;
+
+    sendJson(response, 200, buildPassengerPage(event, page, limit, readCongregationScope(token), enrolled));
+    return true;
+  }
+
+  if (method === "GET" && (params = match(/^\/congregations\/([^/]+)\/team\/members$/))) {
+    const members = [USERS.congregationCoordinator, USERS.congregationAssistant]
+      .filter(({ congregationId }) => congregationId === params[1])
+      .map(({ id, name, role }) => ({ id, name, role }));
+
+    sendJson(response, 200, { members });
     return true;
   }
 
@@ -376,6 +455,112 @@ async function handleShellRoute(request, response, url) {
       assistant: null,
       pendingInvitation: null,
     });
+    return true;
+  }
+
+  if (method === "GET" && (params = match(/^\/events\/([^/]+)\/occupancy$/))) {
+    const event = readEvent(params[1]);
+
+    if (!event) {
+      sendJson(response, 404, { message: "Evento não encontrado." });
+      return true;
+    }
+
+    if (eventsWithoutOccupancy.has(event.id)) {
+      sendJson(response, 500, { message: "Erro interno do servidor." });
+      return true;
+    }
+
+    sendJson(response, 200, buildOccupancy(event, readFleet(event)));
+    return true;
+  }
+
+  // So o teste chama: a ocupacao volta ao ar, para a nova tentativa funcionar.
+  if (method === "POST" && (params = match(/^\/__e2e-occupancy\/([^/]+)$/))) {
+    eventsWithoutOccupancy.delete(params[1]);
+    sendEmpty(response, 204);
+    return true;
+  }
+
+  if (method === "GET" && (params = match(/^\/events\/([^/]+)\/overview$/))) {
+    const event = readEvent(params[1]);
+
+    if (!event) {
+      sendJson(response, 404, { message: "Evento não encontrado." });
+      return true;
+    }
+
+    sendJson(response, 200, buildOverview(event, readFleet(event)));
+    return true;
+  }
+
+  if (method === "GET" && (params = match(/^\/events\/([^/]+)\/days\/([^/]+)\/passengers-without-seat$/))) {
+    const event = readEvent(params[1]);
+
+    if (!event) {
+      sendJson(response, 404, { message: "Evento não encontrado." });
+      return true;
+    }
+
+    sendJson(response, 200, paginate(listPassengersWithoutSeat(readFleet(event), params[2]), url));
+    return true;
+  }
+
+  if (method === "GET" && (params = match(/^\/buses\/([^/]+)\/passengers$/))) {
+    const found = findBus(params[1]);
+
+    if (!found) {
+      sendJson(response, 404, { message: "Ônibus não encontrado." });
+      return true;
+    }
+
+    sendJson(response, 200, buildBusPassengers(found.event, found.bus));
+    return true;
+  }
+
+  if (method === "PATCH" && (params = match(/^\/event-passengers\/([^/]+)\/days\/([^/]+)\/seat$/))) {
+    const [, passengerId, dayId] = params;
+    const event = findEventByDay(dayId);
+    const body = await readJson(request);
+
+    if (!event || !body) {
+      sendJson(response, 400, { message: "Troca inválida." });
+      return true;
+    }
+
+    const fleet = readFleet(event);
+    const target = { dayId, busId: body.busId, seatNumber: body.seatNumber };
+
+    if (eventsWithSeatRace.delete(event.id)) occupySeat(fleet, target);
+
+    const moved = moveSeat(fleet, { passengerId, ...target });
+
+    if (!moved) {
+      sendJson(response, 409, { message: "Esta poltrona já está ocupada", code: "SEAT_TAKEN" });
+      return true;
+    }
+
+    sendJson(response, 200, moved);
+    return true;
+  }
+
+  if (method === "POST" && (params = match(/^\/events\/([^/]+)\/buses$/))) {
+    const event = readEvent(params[1]);
+    const body = await readJson(request);
+
+    if (!event || !body) {
+      sendJson(response, 400, { message: "Cadastro inválido." });
+      return true;
+    }
+
+    if (event.id === EVENT_WITHOUT_BUSES_ID) {
+      sendJson(response, 500, { message: "Erro interno do servidor." });
+      return true;
+    }
+
+    const created = addBuses(readFleet(event), event, body);
+
+    sendJson(response, 201, created);
     return true;
   }
 
@@ -420,6 +605,17 @@ async function handleShellRoute(request, response, url) {
 
     if (!event) {
       sendJson(response, 404, { message: "Evento não encontrado." });
+      return true;
+    }
+
+    if (OVERVIEW_EVENTS[event.id]) {
+      const statuses = listCongregations(event.circuitId).map(({ id }) => {
+        const isFinalized = isListFinalized(event.circuitId, id);
+
+        return buildCongregationStatus(event.id, id, isFinalized ? "FINALIZED" : "PENDING", isFinalized);
+      });
+
+      sendJson(response, 200, statuses);
       return true;
     }
 

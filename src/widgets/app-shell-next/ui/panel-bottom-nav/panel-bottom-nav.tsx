@@ -11,7 +11,14 @@ import { useAuthPermissions } from "@/shared/auth";
 import { useModal } from "@/shared/lib";
 import { VisuallyHidden } from "@/shared/ui/visually-hidden";
 
-import { PANEL_NAV_IDS, getPanelNavItems, isPanelNavItemActive, useEventOverview, type PanelNavId } from "../../model";
+import {
+  PANEL_NAV_IDS,
+  getPanelNavItems,
+  isPanelNavItemActive,
+  requestPageTop,
+  useEventOverview,
+  type PanelNavId,
+} from "../../model";
 import { EnrollPassengerDialog } from "../enroll-passenger-dialog";
 
 import styles from "./panel-bottom-nav.module.css";
@@ -96,7 +103,12 @@ export function PanelBottomNav() {
                 </div>
               )}
               <div className={styles.cell}>
-                <Link href={item.href} className={styles.item} aria-current={isActive ? "page" : undefined}>
+                <Link
+                  href={item.href}
+                  onNavigate={() => requestPageTop(item.href)}
+                  className={styles.item}
+                  aria-current={isActive ? "page" : undefined}
+                >
                   <Icon size={22} strokeWidth={isActive ? 2.2 : 1.8} aria-hidden="true" />
                   {item.label}
                 </Link>

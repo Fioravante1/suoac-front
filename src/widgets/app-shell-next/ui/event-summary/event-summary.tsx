@@ -64,58 +64,61 @@ export function EventSummary() {
   const action = state.registrationAction;
 
   return (
-    <section className={styles.summary} aria-labelledby={titleId}>
-      <div className={styles.hero}>
-        <div className={styles.identity}>
-          <div className={styles.kicker}>
-            <EventStatusPill status={event.status} label={isDraft ? "Rascunho · só você vê" : undefined} />
-            <span className={styles.type}>{summary.typeLabel}</span>
+    <>
+      <section className={styles.summary} aria-labelledby={titleId}>
+        <div className={styles.hero}>
+          <div className={styles.identity}>
+            <div className={styles.kicker}>
+              <EventStatusPill status={event.status} label={isDraft ? "Rascunho · só você vê" : undefined} />
+              <span className={styles.type}>{summary.typeLabel}</span>
+            </div>
+
+            <h2 id={titleId} className={styles.title}>
+              {event.title}
+            </h2>
+
+            <ul className={styles.chips} aria-label="Sobre o evento">
+              <li className={styles.chip}>
+                <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
+                {summary.location}
+              </li>
+              {summary.schedule && (
+                <li className={styles.chip}>
+                  <Clock size={15} strokeWidth={1.8} aria-hidden="true" />
+                  {summary.schedule}
+                </li>
+              )}
+              <li className={styles.chip}>
+                <Banknote size={15} strokeWidth={1.8} aria-hidden="true" />
+                {summary.price}
+              </li>
+            </ul>
           </div>
 
-          <h2 id={titleId} className={styles.title}>
-            {event.title}
-          </h2>
-
-          <ul className={styles.chips} aria-label="Sobre o evento">
-            <li className={styles.chip}>
-              <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
-              {summary.location}
-            </li>
-            {summary.schedule && (
-              <li className={styles.chip}>
-                <Clock size={15} strokeWidth={1.8} aria-hidden="true" />
-                {summary.schedule}
-              </li>
-            )}
-            <li className={styles.chip}>
-              <Banknote size={15} strokeWidth={1.8} aria-hidden="true" />
-              {summary.price}
-            </li>
-          </ul>
-        </div>
-
-        {/* Sempre montado, para a confirmação de encerrar seguir aberta mesmo que o evento
+          {/* Sempre montado, para a confirmação de encerrar seguir aberta mesmo que o evento
             recarregado já não ofereça ação; sem botões, o CSS some com o bloco. Sem Cadastrar
             passageiro, o Reabrir fica sozinho. */}
-        <div className={styles.actions} data-single={!canEnroll || undefined}>
-          {isLive && isCircuitUser && <RegistrationsToggle event={event} action={action} />}
-          {isLive && state.canToggleListStatus && (
-            <FinalizeListToggle
-              eventId={event.id}
-              status={state.congregationListStatus}
-              isStatusError={state.isCongregationListError}
-              onRetry={state.retryCongregationList}
-            />
-          )}
-          {isDraft && isCircuitUser && <PublishEventActions key={event.id} eventId={event.id} />}
-          {isCancelled && isCircuitUser && <ComingSoonButton label="Duplicar como novo" variant="navy-primary" />}
-          {canEnroll && <EnrollPassengerButton event={event} />}
+          <div className={styles.actions} data-single={!canEnroll || undefined}>
+            {isLive && isCircuitUser && <RegistrationsToggle event={event} action={action} />}
+            {isLive && state.canToggleListStatus && (
+              <FinalizeListToggle
+                eventId={event.id}
+                status={state.congregationListStatus}
+                isStatusError={state.isCongregationListError}
+                onRetry={state.retryCongregationList}
+              />
+            )}
+            {isDraft && isCircuitUser && <PublishEventActions key={event.id} eventId={event.id} />}
+            {isCancelled && isCircuitUser && <ComingSoonButton label="Duplicar como novo" variant="navy-primary" />}
+            {canEnroll && <EnrollPassengerButton event={event} />}
+          </div>
         </div>
-      </div>
 
-      {isLive && <EventTimeline summary={summary} timeline={timeline} />}
+        {isLive && <EventTimeline summary={summary} timeline={timeline} />}
+      </section>
 
-      {isLive && <EventTabs eventId={event.id} circuitId={event.circuitId} />}
-    </section>
+      {/* Fora do resumo: grudadas no topo, as abas precisam acompanhar a página inteira, e não só ele. */}
+      {isLive && <EventTabs eventId={event.id} circuitId={event.circuitId} isParticipating={state.isParticipating} />}
+    </>
   );
 }

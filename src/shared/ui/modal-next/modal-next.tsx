@@ -24,14 +24,17 @@ import styles from "./modal-next.module.css";
  * - `wide`: no celular ocupa a tela inteira; no tablet vira modal central de 620px
  *   que acompanha a altura do conteudo ate 90vh. Para formularios e fluxos como
  *   Meu perfil, Alterar senha e Novo evento.
+ * - `full`: ocupa a tela inteira nas tres larguras, com a cor da pagina e sem fundo escurecido,
+ *   como o embarque do onibus. O conteudo e quem rola.
  *
- * No desktop do painel (a partir de 1280px) os dois viram o modal central do
+ * No desktop do painel (a partir de 1280px) `sheet` e `wide` viram o modal central do
  * `SUOAC Dashboard v3.dc.html`: cresce com o conteudo, e quem rola e o fundo.
  *
  * O que muda de modal para modal no desenho vem de quem usa, por variaveis
  * declaradas na classe passada em `className`:
  *
  * - `--modal-next-width`: largura no desktop (480 a 1040px no desenho; padrao 540px);
+ * - `--modal-next-tablet-width`: largura do sheet no tablet (padrao 540px);
  * - `--modal-next-radius`: raio no desktop (padrao `--suoac-radius-modal`);
  * - `--modal-next-sheet-max-height`: altura maxima do sheet no celular (padrao 92dvh);
  * - `--modal-next-enter`: entrada do `wide` no celular (padrao o sheet; a busca
@@ -41,7 +44,7 @@ import styles from "./modal-next.module.css";
  * empata em especificidade com as deste modulo, e vence quem o bundler puser por
  * ultimo.
  */
-export type ModalNextVariant = "sheet" | "wide";
+export type ModalNextVariant = "sheet" | "wide" | "full";
 
 /**
  * Estrutura interna do painel:
@@ -78,6 +81,7 @@ type ModalNextProps = Readonly<{
 const VARIANT_CLASS: Record<ModalNextVariant, string> = {
   sheet: styles.sheet,
   wide: styles.wide,
+  full: styles.full,
 };
 
 export function ModalNext({
