@@ -1,0 +1,374 @@
+/* SUOAC — generated from tokens.json */
+:root, [data-theme="light"] {
+  --suoac-color-primary: #1f6e5a;
+  --suoac-color-primary-dark: #174e40;
+  --suoac-color-primary-light: #e6f4ef;
+  --suoac-color-info: #2f6fed;
+  --suoac-color-success: #2e9e5b;
+  --suoac-color-attention: #f5b700;
+  --suoac-color-critical: #d64545;
+  --suoac-color-critical-dark: #b53232;
+  --suoac-color-background: #f7f9f8;
+  --suoac-color-surface: #ffffff;
+  --suoac-color-surface-muted: #f1f5f3;
+  --suoac-color-border: #e3e8e6;
+  --suoac-color-border-strong: #cfd8d4;
+  --suoac-color-text-primary: #1e1f24;
+  --suoac-color-text-secondary: #667085;
+  --suoac-color-text-inverse: #ffffff;
+  --suoac-color-navy: #0d2b45;
+  --suoac-color-sidebar: var(--suoac-color-navy);
+  --suoac-color-on-primary: #ffffff;
+  --suoac-color-on-success: #ffffff;
+  --suoac-color-attention-text: #8a6d00;
+  --suoac-color-glass: rgb(255 255 255 / 0.78);
+  --suoac-color-brand-panel: #0d2b45;
+  --suoac-color-brand-panel-pattern: rgb(255 255 255 / 0.06);
+  --suoac-color-brand-panel-text-muted: rgb(255 255 255 / 0.68);
+  --suoac-color-brand-panel-text-subtle: rgb(255 255 255 / 0.55);
+  --suoac-color-brand-panel-accent: #7fcfb4;
+  --suoac-color-brand-panel-highlight: #4fb393;
+  --suoac-color-brand-panel-highlight-glow: rgb(79 179 147 / 0.15);
+  --suoac-color-brand-panel-on-highlight: #0a1a29;
+  --suoac-color-brand-panel-tile: rgb(255 255 255 / 0.06);
+  --suoac-color-brand-panel-tile-border: rgb(255 255 255 / 0.12);
+  --suoac-color-brand-panel-ticket: rgb(255 255 255 / 0.05);
+  --suoac-color-brand-panel-ticket-ring: rgb(255 255 255 / 0.1);
+  --suoac-color-brand-panel-ticket-divider: rgb(255 255 255 / 0.16);
+  --suoac-color-brand-panel-ticket-band: rgb(0 0 0 / 0.12);
+  --suoac-color-brand-panel-text-faint: rgb(255 255 255 / 0.5);
+  --suoac-color-brand-panel-attention: #f2c14b;
+  --suoac-color-brand-panel-attention-soft: rgb(242 193 75 / 0.15);
+  --suoac-color-brand-panel-attention-ring: rgb(242 193 75 / 0.35);
+  --suoac-color-brand-panel-attention-pulse: rgb(242 193 75 / 0.55);
+  --suoac-color-brand-panel-critical: #f4a3a3;
+  --suoac-color-brand-panel-critical-soft: rgb(240 114 114 / 0.18);
+  --suoac-color-brand-panel-critical-ring: rgb(240 114 114 / 0.35);
+  --suoac-color-brand-panel-text-secondary: rgb(255 255 255 / 0.6);
+  --suoac-color-on-navy-status-cancelled: #f58a8a;
+  --suoac-color-on-navy-status-cancelled-soft: rgb(240 114 114 / 0.18);
+  --suoac-color-on-navy-status-draft-dot: #9aa8a3;
+  --suoac-color-on-navy-status-draft-text: rgb(255 255 255 / 0.8);
+  --suoac-color-on-navy-control: rgb(255 255 255 / 0.06);
+  --suoac-color-on-navy-control-hover: rgb(255 255 255 / 0.12);
+  --suoac-color-on-navy-control-active: rgb(255 255 255 / 0.14);
+  --suoac-color-on-navy-border: rgb(255 255 255 / 0.14);
+  --suoac-color-on-navy-text-muted: rgb(255 255 255 / 0.6);
+  --suoac-color-on-navy-status-neutral: rgb(255 255 255 / 0.4);
+  --suoac-color-on-navy-text-soft: rgb(255 255 255 / 0.66);
+  --suoac-color-on-navy-divider: rgb(255 255 255 / 0.15);
+  --suoac-color-on-navy-icon-hover: rgb(255 255 255 / 0.1);
+  --suoac-color-on-navy-avatar: #e6f4ef;
+  --suoac-color-on-navy-avatar-text: #174e40;
+  --suoac-color-on-navy-chip: rgb(255 255 255 / 0.07);
+  --suoac-color-on-navy-tile: rgb(255 255 255 / 0.08);
+  --suoac-color-on-navy-tint: rgb(255 255 255 / 0.1);
+  --suoac-color-on-navy-rule: rgb(255 255 255 / 0.1);
+  --suoac-color-on-navy-panel: rgb(255 255 255 / 0.05);
+  --suoac-color-on-navy-panel-border: rgb(255 255 255 / 0.08);
+  --suoac-color-on-navy-track: rgb(255 255 255 / 0.14);
+  --suoac-color-on-navy-marker: rgb(255 255 255 / 0.28);
+  --suoac-color-on-navy-outline: rgb(255 255 255 / 0.22);
+  --suoac-color-on-navy-text-emphasis: rgb(255 255 255 / 0.88);
+  --suoac-color-on-navy-text-quiet: rgb(255 255 255 / 0.75);
+  --suoac-color-on-navy-text-faint: rgb(255 255 255 / 0.55);
+  --suoac-color-on-navy-status-open: #4fb393;
+  --suoac-color-on-navy-status-open-text: #7fcfb4;
+  --suoac-color-on-navy-status-open-soft: rgb(79 179 147 / 0.16);
+  --suoac-color-on-navy-status-open-pulse: rgb(79 179 147 / 0.55);
+  --suoac-color-on-navy-status-closed: #f2c14b;
+  --suoac-color-on-navy-status-closed-soft: rgb(242 193 75 / 0.16);
+  --suoac-color-on-navy-status-finished: #82a9ff;
+  --suoac-color-on-navy-action: #e6f4ef;
+  --suoac-color-on-navy-action-text: #174e40;
+  --suoac-color-on-navy-action-hover: #ffffff;
+  --suoac-color-info-soft: #e8f0ff;
+  --suoac-color-success-soft: #e7f6ee;
+  --suoac-color-attention-soft: #fff4cf;
+  --suoac-color-critical-soft: #fdecec;
+  --suoac-color-neutral-soft: #f1f3f3;
+  --suoac-color-event-open: var(--suoac-color-primary);
+  --suoac-color-event-closed: var(--suoac-color-attention);
+  --suoac-color-event-finished: var(--suoac-color-sidebar);
+  --suoac-color-event-draft: var(--suoac-color-text-secondary);
+  --suoac-color-payment-paid: var(--suoac-color-success);
+  --suoac-color-payment-partial: var(--suoac-color-attention);
+  --suoac-color-payment-pending: var(--suoac-color-critical);
+  --suoac-color-payment-exempt: var(--suoac-color-info);
+  --suoac-color-scrim: rgb(16 24 40 / 0.45);
+  --suoac-color-modal-scrim: rgb(10 26 41 / 0.55);
+  --suoac-color-sheet-scrim: rgb(10 26 41 / 0.45);
+  --suoac-color-overlay: rgb(247 249 248 / 0.72);
+  --background: var(--suoac-color-background);
+  --foreground: var(--suoac-color-text-primary);
+  --suoac-shadow-xs: 0 1px 2px rgb(16 24 40 / 0.06);
+  --suoac-shadow-sm: 0 8px 24px rgb(31 110 90 / 0.08);
+  --suoac-shadow-md: 0 16px 40px rgb(31 110 90 / 0.12);
+  --suoac-shadow-lg: 0 12px 28px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.12);
+  --suoac-shadow-dropdown: 0 24px 60px rgb(13 43 69 / 0.28);
+  --suoac-shadow-menu: 0 18px 40px rgb(13 43 69 / 0.2);
+  --suoac-shadow-modal: 0 40px 100px rgb(10 26 41 / 0.45);
+  --suoac-shadow-sheet: 0 -10px 40px rgb(10 26 41 / 0.25);
+  --suoac-shadow-modal-wide: 0 30px 80px rgb(10 26 41 / 0.35);
+  --suoac-shadow-button-primary: 0 6px 16px rgb(31 110 90 / 0.25);
+  --suoac-shadow-button-primary-strong: 0 10px 24px rgb(31 110 90 / 0.28);
+  --suoac-shadow-floating-nav: 0 12px 32px rgb(13 43 69 / 0.16);
+  --suoac-shadow-fab: 0 10px 24px rgb(31 110 90 / 0.35);
+}
+[data-theme="dark"] {
+  --suoac-color-primary: #4fb393;
+  --suoac-color-primary-dark: #7fcfb4;
+  --suoac-color-primary-light: #183229;
+  --suoac-color-info: #82a9ff;
+  --suoac-color-success: #4cc07c;
+  --suoac-color-attention: #f2c14b;
+  --suoac-color-critical: #f07272;
+  --suoac-color-critical-dark: #f49a9a;
+  --suoac-color-background: #0e1413;
+  --suoac-color-surface: #151d1b;
+  --suoac-color-surface-muted: #1c2623;
+  --suoac-color-border: #25312e;
+  --suoac-color-border-strong: #34433f;
+  --suoac-color-text-primary: #e9efed;
+  --suoac-color-text-secondary: #9aa8a3;
+  --suoac-color-navy: #0a1a29;
+  --suoac-color-sidebar: var(--suoac-color-navy);
+  --suoac-color-on-primary: #0e1413;
+  --suoac-color-on-success: #0e1413;
+  --suoac-color-attention-text: #f2c14b;
+  --suoac-color-glass: rgb(21 29 27 / 0.92);
+  --suoac-color-info-soft: #18233d;
+  --suoac-color-success-soft: #163121;
+  --suoac-color-attention-soft: #342b10;
+  --suoac-color-critical-soft: #3a1d1d;
+  --suoac-color-neutral-soft: #1c2623;
+  --suoac-color-event-open: var(--suoac-color-primary);
+  --suoac-color-event-closed: var(--suoac-color-attention);
+  --suoac-color-event-finished: var(--suoac-color-sidebar);
+  --suoac-color-event-draft: var(--suoac-color-text-secondary);
+  --suoac-color-payment-paid: var(--suoac-color-success);
+  --suoac-color-payment-partial: var(--suoac-color-attention);
+  --suoac-color-payment-pending: var(--suoac-color-critical);
+  --suoac-color-payment-exempt: var(--suoac-color-info);
+  --suoac-color-scrim: rgb(0 0 0 / 0.6);
+  --suoac-color-overlay: rgb(14 20 19 / 0.72);
+  --background: var(--suoac-color-background);
+  --foreground: var(--suoac-color-text-primary);
+  --suoac-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --suoac-shadow-sm: 0 8px 24px rgb(0 0 0 / 0.25);
+  --suoac-shadow-md: 0 16px 40px rgb(0 0 0 / 0.35);
+  --suoac-shadow-lg: 0 12px 28px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
+  --suoac-shadow-dropdown: 0 24px 60px rgb(0 0 0 / 0.5);
+  --suoac-shadow-menu: 0 18px 40px rgb(0 0 0 / 0.45);
+  --suoac-shadow-modal: 0 40px 100px rgb(0 0 0 / 0.6);
+  --suoac-shadow-sheet: 0 -10px 40px rgb(0 0 0 / 0.45);
+  --suoac-shadow-modal-wide: 0 30px 80px rgb(0 0 0 / 0.55);
+  --suoac-shadow-button-primary: 0 6px 16px rgb(0 0 0 / 0.35);
+  --suoac-shadow-button-primary-strong: 0 10px 24px rgb(0 0 0 / 0.4);
+  --suoac-shadow-floating-nav: 0 12px 32px rgb(0 0 0 / 0.45);
+  --suoac-shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
+}
+:root {
+  --suoac-space-1: 0.25rem;
+  --suoac-space-2: 0.5rem;
+  --suoac-space-3: 0.75rem;
+  --suoac-space-4: 1rem;
+  --suoac-space-5: 1.25rem;
+  --suoac-space-6: 1.5rem;
+  --suoac-space-8: 2rem;
+  --suoac-space-10: 2.5rem;
+  --suoac-space-12: 3rem;
+  --suoac-radius-xs: 0.375rem;
+  --suoac-radius-sm: 0.5rem;
+  --suoac-radius-item: 0.625rem;
+  --suoac-radius-md: 0.75rem;
+  --suoac-radius-lg: 1rem;
+  --suoac-radius-xl: 1.25rem;
+  --suoac-radius-pill: 999px;
+  --suoac-radius-control: 0.875rem;
+  --suoac-radius-modal: 1.375rem;
+  --suoac-radius-sheet: 1.5rem;
+  --suoac-radius-brand-mark: 0.5625rem;
+  --suoac-radius-account-menu: 1.125rem;
+  --suoac-line-height-tight: 1.2;
+  --suoac-line-height-heading: 1.25;
+  --suoac-line-height-body: 1.5;
+  --suoac-font-size-caption: 0.75rem;
+  --suoac-font-size-label: 0.8125rem;
+  --suoac-font-size-small: 0.875rem;
+  --suoac-font-size-body: 1rem;
+  --suoac-font-size-item: 0.9375rem;
+  --suoac-font-size-lead: 1.0625rem;
+  --suoac-font-size-h3: 1.25rem;
+  --suoac-font-size-h2: 1.5rem;
+  --suoac-font-size-h1: 2rem;
+  --suoac-font-size-display: 2.5rem;
+  --suoac-font-size-overline-sm: 0.625rem;
+  --suoac-font-size-overline: 0.6875rem;
+  --suoac-font-size-day-tile-sm: 1.1875rem;
+  --suoac-font-size-day-tile: 1.375rem;
+  --suoac-font-size-event-title: 2.25rem;
+  --suoac-font-weight-regular: 400;
+  --suoac-font-weight-medium: 500;
+  --suoac-font-weight-semibold: 600;
+  --suoac-font-weight-bold: 700;
+  --suoac-z-dropdown: 50;
+  --suoac-z-modal: 100;
+  --suoac-z-modal-dropdown: 110;
+  --suoac-z-toast: 120;
+  --suoac-z-overlay: 200;
+  --suoac-breakpoint-tablet: 47.5rem;
+  --suoac-breakpoint-desktop: 64rem;
+  --suoac-breakpoint-desktop-wide: 75rem;
+  --suoac-breakpoint-panel-desktop: 80rem;
+  --suoac-layout-mobile-nav-height: 4.5rem;
+  --suoac-layout-sidebar-width: 17rem;
+  --suoac-layout-content-max-width: 75rem;
+  --suoac-layout-compact-max-width: 27.5rem;
+  --suoac-button-height: 2.75rem;
+  --suoac-button-height-sm: 2.25rem;
+  --suoac-button-height-md: 3rem;
+  --suoac-button-height-lg: 3.375rem;
+  --suoac-input-height: 3rem;
+  --suoac-input-height-lg: 3.125rem;
+  --suoac-strip-control-height: 2.375rem;
+  --suoac-menu-item-height: 2.5rem;
+  --suoac-sheet-item-height: 3.5rem;
+  --suoac-strip-height: 4.25rem;
+  --suoac-strip-icon-button-size: 2.5rem;
+  --suoac-brand-mark-size: 2.125rem;
+  --suoac-event-pill-height: 1.625rem;
+  --suoac-event-chip-height: 1.875rem;
+  --suoac-event-action-height: 2.625rem;
+  --suoac-event-tab-height: 3.25rem;
+  --suoac-stage-marker-size: 1.375rem;
+  --suoac-avatar-size: 2.25rem;
+  --suoac-avatar-size-lg: 2.75rem;
+  --suoac-mobile-header-height: 4rem;
+  --suoac-stacked-bar-height: 3rem;
+  --suoac-bottom-nav-item-height: 3.25rem;
+  --suoac-fab-size: 3.625rem;
+  --suoac-floating-nav-max-width: 35rem;
+  --font-geist-sans: "Geist";
+  --font-geist-mono: "Geist Mono";
+  --text-type-suoac-font-size-caption: 400 0.75rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-label: 400 0.8125rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-small: 400 0.875rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-body: 400 1rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-item: 400 0.9375rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-lead: 400 1.0625rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-h3: 400 1.25rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-h2: 400 1.5rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-h1: 400 2rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-display: 400 2.5rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-overline-sm: 400 0.625rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-overline: 400 0.6875rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-day-tile-sm: 400 1.1875rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-day-tile: 400 1.375rem/1.4 var(--font-geist-sans);
+  --text-type-suoac-font-size-event-title: 400 2.25rem/1.4 var(--font-geist-sans);
+}
+.type-suoac-font-size-caption {
+  font-family: var(--font-geist-sans);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-label {
+  font-family: var(--font-geist-sans);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-small {
+  font-family: var(--font-geist-sans);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-body {
+  font-family: var(--font-geist-sans);
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-item {
+  font-family: var(--font-geist-sans);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-lead {
+  font-family: var(--font-geist-sans);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-h3 {
+  font-family: var(--font-geist-sans);
+  font-size: 1.25rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-h2 {
+  font-family: var(--font-geist-sans);
+  font-size: 1.5rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-h1 {
+  font-family: var(--font-geist-sans);
+  font-size: 2rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-display {
+  font-family: var(--font-geist-sans);
+  font-size: 2.5rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-overline-sm {
+  font-family: var(--font-geist-sans);
+  font-size: 0.625rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-overline {
+  font-family: var(--font-geist-sans);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-day-tile-sm {
+  font-family: var(--font-geist-sans);
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-day-tile {
+  font-family: var(--font-geist-sans);
+  font-size: 1.375rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.type-suoac-font-size-event-title {
+  font-family: var(--font-geist-sans);
+  font-size: 2.25rem;
+  line-height: 1.4;
+  font-weight: 400;
+  letter-spacing: 0;
+}

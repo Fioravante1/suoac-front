@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cadastro de passageiros: celular</title>
+<script src="./support.js"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="ds/suoac/tokens.css">
+<link rel="stylesheet" href="ds/suoac/components/bundle.css">
+<script src="ds/suoac/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+@keyframes grow{from{transform:scaleX(0)}}@keyframes rise{from{opacity:0;transform:translateY(10px)}}@keyframes draw{from{stroke-dashoffset:1}}@keyframes fade{from{opacity:0}}@keyframes sheet{from{transform:translateY(40px);opacity:0}}@keyframes popC2{from{opacity:0;transform:translateY(16px) scale(.97)}}@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(79 179 147/.55)}70%{box-shadow:0 0 0 12px rgb(79 179 147/0)}100%{box-shadow:0 0 0 0 rgb(79 179 147/0)}}@media (prefers-reduced-motion:reduce){*{animation-duration:1ms!important}}@keyframes rowA{from{opacity:0;transform:translateY(6px)}}@keyframes rowB{from{opacity:0;transform:translateY(6px)}}@keyframes pop{from{opacity:0;transform:translate(-50%,10px) scale(.96)}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--suoac-color-background);font-family:var(--suoac-font-family-sans, Geist, sans-serif);color:var(--suoac-color-text-primary)">
+<header style="flex-shrink:0;background:var(--suoac-color-navy);color:var(--suoac-color-text-inverse)">
+<div style="box-sizing:border-box;height:60px;padding:0 8px 0 16px;display:flex;align-items:center;gap:4px"><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-on-navy-text-muted)">{{ place }}</span><span style="display:flex;align-items:center;gap:8px"><span style="width:7px;height:7px;border-radius:50%;flex-shrink:0;background:var(--suoac-color-on-navy-status-open)"></span><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-semibold);line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ eventName }}</span><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;opacity:.7"><path d="m6 9 6 6 6-6"></path></svg></span></span>
+<button type="button" aria-label="Buscar" style="position:relative;width:44px;height:44px;flex-shrink:0;padding:0;border:0;border-radius:var(--suoac-radius-md);background:transparent;color:var(--suoac-color-text-inverse);display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM20 20l-3.5-3.5"></path></svg></button>
+<button type="button" aria-label="Notificações" style="position:relative;width:44px;height:44px;flex-shrink:0;padding:0;border:0;border-radius:var(--suoac-radius-md);background:transparent;color:var(--suoac-color-text-inverse);display:grid;place-items:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span style="position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:#f07272;border:2px solid var(--suoac-color-navy)"></span></button>
+<button type="button" aria-label="Conta" onClick="{{ goMore }}" style="width:44px;height:44px;flex-shrink:0;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer"><span aria-hidden="true" style="width:34px;height:34px;border-radius:50%;background:var(--suoac-color-on-navy-action);color:var(--suoac-color-on-navy-action-text);display:grid;place-items:center;flex-shrink:0;font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ ini }}</span></button></div></header>
+<div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:none">
+<sc-if value="{{ isReadyBase }}" hint-placeholder-val="{{ true }}">
+<main style="display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'hdr' 'srch' 'cnt' 'list';grid-template-rows:auto auto auto 1fr;column-gap:8px;align-items:start;padding:18px 0 120px;animation:fade .25s ease both">
+<div style="grid-area:hdr;min-width:0;display:flex;flex-direction:column;gap:14px;padding:0 16px 8px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:52px">
+<div style="display:flex;flex-direction:column;gap:3px"><h1 style="margin:0;font-family:inherit;font-size:28px;font-weight:var(--suoac-font-weight-semibold);line-height:1.1;letter-spacing:-0.025em">Passageiros</h1><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:1.4;color:var(--suoac-color-text-secondary);text-wrap:pretty">{{ subtitle }}</span></div>
+<sc-if value="{{ isEvent }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Exportar e importar lista" style="width:44px;height:44px;flex-shrink:0;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-md);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);display:grid;place-items:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button></sc-if></div>
+<nav aria-label="Visão da lista de passageiros" style="display:flex;gap:2px;padding:3px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-border);width:100%;box-sizing:border-box">
+<sc-for list="{{ switcher }}" as="v" hint-placeholder-count="2">
+<button type="button" aria-current="{{ v.current }}" onClick="{{ v.onClick }}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 8px;border:0;border-radius:var(--suoac-radius-brand-mark);background:{{ v.bg }};color:{{ v.fg }};box-shadow:{{ v.sh }};white-space:nowrap;cursor:pointer;transition:all .2s;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ v.label }}<span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);font-variant-numeric:tabular-nums">{{ v.n }}</span></button></sc-for></nav></div>
+<div style="grid-area:srch;min-width:0;position:sticky;top:0;z-index:10;display:flex;flex-direction:column;gap:10px;padding:8px 0 10px;background:var(--suoac-color-background)">
+<div style="display:flex;padding:0 16px"><label style="flex:1;min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border:1px solid var(--suoac-color-border-strong);border-radius:var(--suoac-radius-md);background:var(--suoac-color-surface)"><span style="display:grid;color:var(--suoac-color-text-secondary)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM20 20l-3.5-3.5"></path></svg></span><input value="{{ q }}" onChange="{{ onQ }}" aria-label="Buscar no cadastro" placeholder="Buscar por nome ou RG" style="flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-regular);line-height:normal"></label></div>
+<div style="display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none">
+<sc-for list="{{ chips }}" as="h" hint-placeholder-count="4">
+<button type="button" onClick="{{ h.onClick }}" style="flex-shrink:0;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid {{ h.bd }};border-radius:var(--suoac-radius-pill);background:{{ h.bg }};color:{{ h.fg }};white-space:nowrap;cursor:pointer;font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal"><span style="display:{{ h.dotD }};width:7px;height:7px;border-radius:50%;background:{{ h.dot }}"></span>{{ h.label }}<span style="opacity:.7;font-variant-numeric:tabular-nums">{{ h.n }}</span></button></sc-for></div></div>
+<div style="grid-area:cnt;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:0 16px"><span role="status" style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);text-transform:uppercase;letter-spacing:.04em">{{ countLabel }}</span>
+<sc-if value="{{ isCircuit }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ toggleCong }}"  style="display:flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:0;background:transparent;color:var(--suoac-color-primary);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;padding:0 8px;margin-right:-8px" style-hover="background:var(--suoac-color-primary-light)">{{ congLabel }}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="m6 9 6 6 6-6"></path></svg></button></sc-if></div>
+<div style="grid-area:list;min-width:0;display:flex;flex-direction:column;gap:14px">
+<div style="min-width:0;display:flex;flex-direction:column;margin:0 12px;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-account-menu);background:var(--suoac-color-surface);overflow:hidden">
+<sc-for list="{{ rows }}" as="p" hint-placeholder-count="10">
+<button type="button" onClick="{{ p.pick }}" style="display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border:0;border-top:{{ p.bt }};background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="width:40px;height:40px;border-radius:50%;background:var(--suoac-color-primary-light);color:var(--suoac-color-primary);display:grid;place-items:center;flex-shrink:0;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ p.ini }}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-medium);line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.subMobile }}</span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0"><span style="justify-self:start;padding:3px 9px;border-radius:var(--suoac-radius-pill);background:{{ p.bg }};color:{{ p.fg }};white-space:nowrap;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal">{{ p.kind }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary)">{{ p.countLabel }}</span></span></button></sc-for>
+<sc-if value="{{ noRows }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:44px 24px;text-align:center"><span style="width:56px;height:56px;margin-bottom:6px;border-radius:50%;background:var(--suoac-color-surface-muted);color:var(--suoac-color-text-secondary);display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM20 20l-3.5-3.5"></path></svg></span><span style="font-family:inherit;font-size:var(--suoac-font-size-lead);font-weight:var(--suoac-font-weight-semibold);line-height:normal">Ninguém encontrado</span><span style="max-width:400px;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:1.5;color:var(--suoac-color-text-secondary);text-wrap:pretty">{{ emptyText }}</span><span style="padding-top:8px">
+<button type="button" onClick="{{ clear }}"  style="display:flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:1px solid var(--suoac-color-border-strong);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;" style-hover="background:var(--suoac-color-surface-muted)">Limpar filtros</button></span></div></sc-if></div>
+<sc-if value="{{ hasMore }}" hint-placeholder-val="{{ true }}">
+<button type="button" onClick="{{ next }}"  style="display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:1px solid var(--suoac-color-border-strong);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;margin:0 16px" style-hover="background:var(--suoac-color-surface-muted)">Carregar mais</button></sc-if></div></main></sc-if>
+<sc-if value="{{ isEvent }}" hint-placeholder-val="{{ false }}">
+<main style="display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'hdr' 'srch' 'cnt' 'list';grid-template-rows:auto auto auto 1fr;column-gap:8px;align-items:start;padding:18px 0 120px">
+<div style="grid-area:hdr;min-width:0;display:flex;flex-direction:column;gap:14px;padding:0 16px 8px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:52px">
+<div style="display:flex;flex-direction:column;gap:3px"><h1 style="margin:0;font-family:inherit;font-size:28px;font-weight:var(--suoac-font-weight-semibold);line-height:1.1;letter-spacing:-0.025em">Passageiros</h1><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:1.4;color:var(--suoac-color-text-secondary);text-wrap:pretty">{{ subtitle }}</span></div>
+<sc-if value="{{ isEvent }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Exportar e importar lista" style="width:44px;height:44px;flex-shrink:0;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-md);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);display:grid;place-items:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button></sc-if></div>
+<nav aria-label="Visão da lista de passageiros" style="display:flex;gap:2px;padding:3px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-border);width:100%;box-sizing:border-box">
+<sc-for list="{{ switcher }}" as="v" hint-placeholder-count="2">
+<button type="button" aria-current="{{ v.current }}" onClick="{{ v.onClick }}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 8px;border:0;border-radius:var(--suoac-radius-brand-mark);background:{{ v.bg }};color:{{ v.fg }};box-shadow:{{ v.sh }};white-space:nowrap;cursor:pointer;transition:all .2s;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ v.label }}<span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);font-variant-numeric:tabular-nums">{{ v.n }}</span></button></sc-for></nav></div>
+<div style="grid-area:srch;min-width:0;position:sticky;top:0;z-index:10;display:flex;flex-direction:column;gap:10px;padding:8px 0 10px;background:var(--suoac-color-background)">
+<div style="display:flex;padding:0 16px"><label style="flex:1;min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border:1px solid var(--suoac-color-border-strong);border-radius:var(--suoac-radius-md);background:var(--suoac-color-surface)"><span style="display:grid;color:var(--suoac-color-text-secondary)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM20 20l-3.5-3.5"></path></svg></span><input value="{{ eq }}" onChange="{{ onEq }}" aria-label="Buscar neste evento" placeholder="Buscar por nome ou RG" style="flex:1;min-width:0;border:0;outline:none;background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-regular);line-height:normal"></label></div>
+<div style="display:flex;gap:8px;overflow-x:auto;padding:0 16px;scrollbar-width:none">
+<sc-for list="{{ payChips }}" as="h" hint-placeholder-count="4">
+<button type="button"  style="flex-shrink:0;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid {{ h.bd }};border-radius:var(--suoac-radius-pill);background:{{ h.bg }};color:{{ h.fg }};white-space:nowrap;cursor:pointer;font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal"><span style="display:{{ h.dotD }};width:7px;height:7px;border-radius:50%;background:{{ h.dot }}"></span>{{ h.label }}<span style="opacity:.7;font-variant-numeric:tabular-nums">{{ h.n }}</span></button></sc-for></div></div>
+<div style="grid-area:cnt;display:flex;align-items:center;justify-content:space-between;min-height:36px;padding:0 16px"><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);text-transform:uppercase;letter-spacing:.04em">{{ eventCount }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary)">Nome (A–Z)</span></div>
+<div style="grid-area:list;min-width:0;display:flex;flex-direction:column;margin:0 12px;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-account-menu);background:var(--suoac-color-surface);overflow:hidden">
+<sc-for list="{{ eventRows }}" as="p" hint-placeholder-count="10">
+<button type="button" onClick="{{ p.pick }}" style="display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border:0;border-top:{{ p.bt }};background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;text-align:left;cursor:pointer"><span aria-hidden="true" style="width:40px;height:40px;border-radius:50%;background:{{ p.bg }};color:{{ p.fg }};display:grid;place-items:center;flex-shrink:0;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ p.ini }}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-medium);line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.name }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.sub }}</span><span style="display:flex;gap:4px;padding-top:2px">
+<sc-for list="{{ p.legs }}" as="l" hint-placeholder-count="3"><span style="height:18px;padding:0 6px;border-radius:5px;background:{{ l.bg }};color:{{ l.lab }};opacity:{{ l.op }};font-family:inherit;font-size:var(--suoac-font-size-overline-sm);font-weight:var(--suoac-font-weight-semibold);line-height:1.8;text-transform:uppercase;letter-spacing:.04em">{{ l.wd }}</span></sc-for></span></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0"><span style="justify-self:start;padding:3px 9px;border-radius:var(--suoac-radius-pill);background:{{ p.bg }};color:{{ p.fg }};white-space:nowrap;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal">{{ p.status }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary)">{{ p.owe }}</span></span></button></sc-for>
+<sc-if value="{{ eventEmpty }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:44px 24px;text-align:center"><span style="width:56px;height:56px;margin-bottom:6px;border-radius:50%;background:var(--suoac-color-surface-muted);color:var(--suoac-color-text-secondary);display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 11a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM20 20l-3.5-3.5"></path></svg></span><span style="font-family:inherit;font-size:var(--suoac-font-size-lead);font-weight:var(--suoac-font-weight-semibold);line-height:normal">Nenhum passageiro encontrado</span><span style="max-width:400px;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:1.5;color:var(--suoac-color-text-secondary);text-wrap:pretty">Procure a pessoa no Cadastro geral.</span><span style="padding-top:8px">
+<button type="button" onClick="{{ openBase }}"  style="display:flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:1px solid var(--suoac-color-border-strong);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;" style-hover="background:var(--suoac-color-surface-muted)">Buscar no Cadastro geral</button></span></div></sc-if></div></main></sc-if>
+<sc-if value="{{ isMore }}" hint-placeholder-val="{{ false }}">
+<main style="display:grid;gap:18px;padding:18px 14px 120px">
+<div style="display:flex;flex-direction:column;gap:14px;padding:18px 16px;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-xl);background:var(--suoac-color-surface);box-shadow:var(--suoac-shadow-sm)">
+<div style="display:flex;align-items:center;gap:12px"><span aria-hidden="true" style="width:52px;height:52px;border-radius:50%;background:var(--suoac-color-primary-light);color:var(--suoac-color-primary);display:grid;place-items:center;flex-shrink:0;font-family:inherit;font-size:18px;font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ ini }}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-family:inherit;font-size:var(--suoac-font-size-lead);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ userName }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">{{ userMail }}</span></span></div><span style="display:flex;gap:8px;padding:10px 12px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-primary-light);color:var(--suoac-color-primary);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-semibold);line-height:1.4"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>{{ role }}</span></div>
+<section style="display:flex;flex-direction:column;gap:8px"><span style="padding:0 4px;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);text-transform:uppercase;letter-spacing:.04em">Evento</span>
+<div style="display:flex;flex-direction:column;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-account-menu);background:var(--suoac-color-surface);overflow:hidden">
+<button type="button" onClick="{{ hideToast }}" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:0;border-top:0;background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;text-align:left;cursor:pointer"><span style="width:34px;height:34px;border-radius:var(--suoac-radius-item);background:var(--suoac-color-primary-light);color:var(--suoac-color-primary);display:grid;place-items:center;flex-shrink:0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4 6h16v11H4zM4 12h16M7 17v2M17 17v2M7.5 14.5v.01M16.5 14.5v.01"></path></svg></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-medium);line-height:normal">Ônibus</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">19 por dia</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:var(--suoac-color-text-secondary)"><path d="m9 18 6-6-6-6"></path></svg></button>
+<button type="button" onClick="{{ hideToast }}" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:0;border-top:1px solid var(--suoac-color-border);background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;text-align:left;cursor:pointer"><span style="width:34px;height:34px;border-radius:var(--suoac-radius-item);background:var(--suoac-color-info-soft);color:var(--suoac-color-info);display:grid;place-items:center;flex-shrink:0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M3 21h18M5 21V10M19 21V10M9.5 21V10M14.5 21V10M3 10l9-6 9 6Z"></path></svg></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-medium);line-height:normal">Congregações</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">20 no circuito · 3 finalizadas</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:var(--suoac-color-text-secondary)"><path d="m9 18 6-6-6-6"></path></svg></button>
+<button type="button" onClick="{{ hideToast }}" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:0;border-top:1px solid var(--suoac-color-border);background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;text-align:left;cursor:pointer"><span style="width:34px;height:34px;border-radius:var(--suoac-radius-item);background:var(--suoac-color-attention-soft);color:var(--suoac-color-attention-text);display:grid;place-items:center;flex-shrink:0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-medium);line-height:normal">Listas e exportações</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">Embarque, pagamentos, WhatsApp</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:var(--suoac-color-text-secondary)"><path d="m9 18 6-6-6-6"></path></svg></button></div></section>
+<section style="display:flex;flex-direction:column;gap:8px"><span style="padding:0 4px;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);text-transform:uppercase;letter-spacing:.04em">Circuito</span>
+<div style="display:flex;flex-direction:column;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-account-menu);background:var(--suoac-color-surface);overflow:hidden">
+<button type="button" onClick="{{ openBase }}" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:0;border-top:0;background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;text-align:left;cursor:pointer"><span style="width:34px;height:34px;border-radius:var(--suoac-radius-item);background:var(--suoac-color-primary-light);color:var(--suoac-color-primary);display:grid;place-items:center;flex-shrink:0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-medium);line-height:normal">Cadastro de passageiros</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">1.284 pessoas, em qualquer evento</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:var(--suoac-color-text-secondary)"><path d="m9 18 6-6-6-6"></path></svg></button></div></section>
+<section style="display:flex;flex-direction:column;gap:8px"><span style="padding:0 4px;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);text-transform:uppercase;letter-spacing:.04em">Conta</span>
+<div style="display:flex;flex-direction:column;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-account-menu);background:var(--suoac-color-surface);overflow:hidden">
+<button type="button" onClick="{{ hideToast }}" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:0;border-top:0;background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;text-align:left;cursor:pointer"><span style="width:34px;height:34px;border-radius:var(--suoac-radius-item);background:var(--suoac-color-primary-light);color:var(--suoac-color-primary);display:grid;place-items:center;flex-shrink:0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10M20 21a8 8 0 0 0-16 0"></path></svg></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-medium);line-height:normal">Meu perfil</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">Nome e celular</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:var(--suoac-color-text-secondary)"><path d="m9 18 6-6-6-6"></path></svg></button>
+<button type="button" onClick="{{ hideToast }}" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:0;border-top:1px solid var(--suoac-color-border);background:transparent;color:var(--suoac-color-text-primary);font-family:inherit;text-align:left;cursor:pointer"><span style="width:34px;height:34px;border-radius:var(--suoac-radius-item);background:var(--suoac-color-surface-muted);color:var(--suoac-color-text-primary);display:grid;place-items:center;flex-shrink:0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-medium);line-height:normal">Alterar senha</span></span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;color:var(--suoac-color-text-secondary)"><path d="m9 18 6-6-6-6"></path></svg></button>
+<button type="button" onClick="{{ hideToast }}" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:0;border-top:1px solid var(--suoac-color-border);background:transparent;color:var(--suoac-color-critical-dark);font-family:inherit;text-align:left;cursor:pointer"><span style="width:34px;height:34px;border-radius:var(--suoac-radius-item);background:var(--suoac-color-critical-soft);color:var(--suoac-color-critical);display:grid;place-items:center;flex-shrink:0"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"></path></svg></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-medium);line-height:normal">Sair</span></span></button></div></section></main></sc-if>
+<sc-if value="{{ isLoadingBase }}" hint-placeholder-val="{{ false }}">
+<main style="padding:18px 0 120px">
+<div style="grid-area:hdr;min-width:0;display:flex;flex-direction:column;gap:14px;padding:0 16px 8px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:52px">
+<div style="display:flex;flex-direction:column;gap:3px"><h1 style="margin:0;font-family:inherit;font-size:28px;font-weight:var(--suoac-font-weight-semibold);line-height:1.1;letter-spacing:-0.025em">Passageiros</h1><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:1.4;color:var(--suoac-color-text-secondary);text-wrap:pretty">{{ subtitle }}</span></div>
+<sc-if value="{{ isEvent }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Exportar e importar lista" style="width:44px;height:44px;flex-shrink:0;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-md);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);display:grid;place-items:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button></sc-if></div>
+<nav aria-label="Visão da lista de passageiros" style="display:flex;gap:2px;padding:3px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-border);width:100%;box-sizing:border-box">
+<sc-for list="{{ switcher }}" as="v" hint-placeholder-count="2">
+<button type="button" aria-current="{{ v.current }}" onClick="{{ v.onClick }}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 8px;border:0;border-radius:var(--suoac-radius-brand-mark);background:{{ v.bg }};color:{{ v.fg }};box-shadow:{{ v.sh }};white-space:nowrap;cursor:pointer;transition:all .2s;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ v.label }}<span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);font-variant-numeric:tabular-nums">{{ v.n }}</span></button></sc-for></nav></div>
+<div role="status" aria-label="Carregando cadastros" style="display:flex;flex-direction:column;gap:14px">
+<div style="padding:8px 16px 0;display:flex;flex-direction:column;gap:12px"><span style="display:block;width:100%;height:48px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-border)"></span>
+<div style="display:flex;gap:8px"><span style="display:block;width:92px;height:36px;border-radius:999px;background:var(--suoac-color-border)"></span><span style="display:block;width:138px;height:36px;border-radius:999px;background:var(--suoac-color-border)"></span><span style="display:block;width:110px;height:36px;border-radius:999px;background:var(--suoac-color-border)"></span></div></div>
+<div style="min-width:0;display:flex;flex-direction:column;margin:0 12px;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-account-menu);background:var(--suoac-color-surface);overflow:hidden">
+<sc-for list="{{ ghosts }}" as="g" hint-placeholder-count="8">
+<div style="display:flex;align-items:center;gap:12px;padding:14px;border-top:{{ g.bt }}"><span style="display:block;width:40px;height:40px;border-radius:50%;background:var(--suoac-color-border)"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:{{ g.w }}px;height:13px;border-radius:6px;background:var(--suoac-color-border)"></span><span style="display:block;width:120px;height:10px;border-radius:6px;background:var(--suoac-color-border)"></span></span><span style="display:block;width:76px;height:20px;border-radius:999px;background:var(--suoac-color-border)"></span></div></sc-for></div></div></main></sc-if>
+<sc-if value="{{ isErrorBase }}" hint-placeholder-val="{{ false }}">
+<main style="padding:18px 0 120px">
+<div style="grid-area:hdr;min-width:0;display:flex;flex-direction:column;gap:14px;padding:0 16px 8px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:52px">
+<div style="display:flex;flex-direction:column;gap:3px"><h1 style="margin:0;font-family:inherit;font-size:28px;font-weight:var(--suoac-font-weight-semibold);line-height:1.1;letter-spacing:-0.025em">Passageiros</h1><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:1.4;color:var(--suoac-color-text-secondary);text-wrap:pretty">{{ subtitle }}</span></div>
+<sc-if value="{{ isEvent }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Exportar e importar lista" style="width:44px;height:44px;flex-shrink:0;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-md);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);display:grid;place-items:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button></sc-if></div>
+<nav aria-label="Visão da lista de passageiros" style="display:flex;gap:2px;padding:3px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-border);width:100%;box-sizing:border-box">
+<sc-for list="{{ switcher }}" as="v" hint-placeholder-count="2">
+<button type="button" aria-current="{{ v.current }}" onClick="{{ v.onClick }}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 8px;border:0;border-radius:var(--suoac-radius-brand-mark);background:{{ v.bg }};color:{{ v.fg }};box-shadow:{{ v.sh }};white-space:nowrap;cursor:pointer;transition:all .2s;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ v.label }}<span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);font-variant-numeric:tabular-nums">{{ v.n }}</span></button></sc-for></nav></div>
+<div style="min-width:0;display:flex;flex-direction:column;margin:0 12px;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-account-menu);background:var(--suoac-color-surface);overflow:hidden;margin-top:12px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:72px 24px;text-align:center"><span style="width:56px;height:56px;margin-bottom:6px;border-radius:50%;background:var(--suoac-color-critical-soft);color:var(--suoac-color-critical);display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M2 2l20 20M8.5 16.5a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2-1.5M12 20v.01M2 8.8a15 15 0 0 1 4.2-2.6M22 8.8A15 15 0 0 0 10.7 5"></path></svg></span><span style="font-family:inherit;font-size:var(--suoac-font-size-lead);font-weight:var(--suoac-font-weight-semibold);line-height:normal">Não foi possível carregar</span><span style="max-width:400px;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:1.5;color:var(--suoac-color-text-secondary);text-wrap:pretty">Verifique sua conexão e tente novamente. Nada foi perdido.</span><span style="padding-top:8px">
+<button type="button" onClick="{{ retry }}"  style="display:flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:0;background:var(--suoac-color-primary);color:var(--suoac-color-on-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal;" style-hover="background:var(--suoac-color-primary-dark)">Tentar de novo</button></span></div></div></main></sc-if>
+<sc-if value="{{ isBlankBase }}" hint-placeholder-val="{{ false }}">
+<main style="padding:18px 0 120px">
+<div style="grid-area:hdr;min-width:0;display:flex;flex-direction:column;gap:14px;padding:0 16px 8px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:52px">
+<div style="display:flex;flex-direction:column;gap:3px"><h1 style="margin:0;font-family:inherit;font-size:28px;font-weight:var(--suoac-font-weight-semibold);line-height:1.1;letter-spacing:-0.025em">Passageiros</h1><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:1.4;color:var(--suoac-color-text-secondary);text-wrap:pretty">{{ subtitle }}</span></div>
+<sc-if value="{{ isEvent }}" hint-placeholder-val="{{ false }}">
+<button type="button" aria-label="Exportar e importar lista" style="width:44px;height:44px;flex-shrink:0;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-md);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);display:grid;place-items:center;cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button></sc-if></div>
+<nav aria-label="Visão da lista de passageiros" style="display:flex;gap:2px;padding:3px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-border);width:100%;box-sizing:border-box">
+<sc-for list="{{ switcher }}" as="v" hint-placeholder-count="2">
+<button type="button" aria-current="{{ v.current }}" onClick="{{ v.onClick }}" style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 8px;border:0;border-radius:var(--suoac-radius-brand-mark);background:{{ v.bg }};color:{{ v.fg }};box-shadow:{{ v.sh }};white-space:nowrap;cursor:pointer;transition:all .2s;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ v.label }}<span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);font-variant-numeric:tabular-nums">{{ v.n }}</span></button></sc-for></nav></div>
+<div style="min-width:0;display:flex;flex-direction:column;margin:0 12px;border:1px solid var(--suoac-color-border);border-radius:var(--suoac-radius-account-menu);background:var(--suoac-color-surface);overflow:hidden;margin-top:12px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:72px 24px;text-align:center"><span style="width:56px;height:56px;margin-bottom:6px;border-radius:50%;background:var(--suoac-color-primary-light);color:var(--suoac-color-primary);display:grid;place-items:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span style="font-family:inherit;font-size:var(--suoac-font-size-lead);font-weight:var(--suoac-font-weight-semibold);line-height:normal">Ainda não há ninguém aqui</span><span style="max-width:400px;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:1.5;color:var(--suoac-color-text-secondary);text-wrap:pretty">Cada pessoa entra no cadastro na primeira vez que é inscrita em um evento.</span><span style="padding-top:8px"></span></div></div></main></sc-if></div>
+<nav aria-label="Principal" style="position:absolute;left:50%;transform:translateX(-50%);z-index:30;box-sizing:border-box;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;background:var(--suoac-color-glass);backdrop-filter:blur(16px);bottom:0;width:100%;padding:6px 6px 22px;border-top:1px solid var(--suoac-color-border)">
+<button type="button"  style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;border:0;background:transparent;color:var(--suoac-color-text-secondary);cursor:pointer;font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-medium);line-height:normal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"></path></svg>Início</button>
+<button type="button" aria-current=page style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;border:0;background:transparent;color:{{ navPax }};cursor:pointer;font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-semibold);line-height:normal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"></path></svg>Passageiros</button>
+<div style="display:flex;justify-content:center">
+<button type="button" aria-label="Cadastrar passageiro" style="width:58px;height:58px;margin-top:-26px;border:4px solid var(--suoac-color-background);border-radius:50%;background:var(--suoac-color-primary);color:var(--suoac-color-on-primary);display:grid;place-items:center;cursor:pointer;box-shadow:var(--suoac-shadow-fab)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M5 12h14M12 5v14"></path></svg></button></div>
+<button type="button"  style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;border:0;background:transparent;color:var(--suoac-color-text-secondary);cursor:pointer;font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-medium);line-height:normal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M3 6h18v12H3zM3 10h18M16 14h2"></path></svg>{{ money }}</button>
+<sc-if value="{{ isCircuit }}" hint-placeholder-val="{{ true }}">
+<button type="button"  style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;border:0;background:transparent;color:{{ navMore }};cursor:pointer;font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-medium);line-height:normal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"></path></svg>Mais</button></sc-if>
+<sc-if value="{{ isCongregation }}" hint-placeholder-val="{{ false }}">
+<button type="button"  style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:52px;border:0;background:transparent;color:var(--suoac-color-text-secondary);cursor:pointer;font-family:inherit;font-size:var(--suoac-font-size-overline);font-weight:var(--suoac-font-weight-medium);line-height:normal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>Equipe</button></sc-if></nav>
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeSheet }}" style="position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;background:var(--suoac-color-sheet-scrim);animation:fade .2s ease both">
+<div role="dialog" aria-modal="true" aria-label="Dados do cadastro" onClick="{{ stop }}" style="display:flex;flex-direction:column;gap:18px;box-sizing:border-box;max-height:94%;overflow-y:auto;scrollbar-width:none;padding:10px 18px 26px;border-radius:24px 24px 0 0;background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);box-shadow:var(--suoac-shadow-sheet);animation:sheet .3s cubic-bezier(.2,.8,.2,1) both"><span aria-hidden="true" style="align-self:center;flex-shrink:0;width:40px;height:4px;border-radius:var(--suoac-radius-pill);background:var(--suoac-color-border-strong)"></span>
+<div style="display:flex;align-items:center;gap:14px"><span aria-hidden="true" style="width:52px;height:52px;border-radius:50%;background:var(--suoac-color-primary-light);color:var(--suoac-color-primary);display:grid;place-items:center;flex-shrink:0;font-family:inherit;font-size:18px;font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ sp.ini }}</span><span style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="font-family:inherit;font-size:19px;font-weight:var(--suoac-font-weight-semibold);line-height:normal;letter-spacing:-0.01em">{{ sp.name }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary);font-variant-numeric:tabular-nums">{{ sp.subMobile }}</span></span></div>
+<div style="display:flex;flex-direction:column;gap:8px;"><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);text-transform:uppercase;letter-spacing:.04em">Participações · {{ sp.count }}</span>
+<sc-for list="{{ sp.events }}" as="e" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-surface);border:1px solid var(--suoac-color-border)"><span style="width:44px;height:44px;border-radius:var(--suoac-radius-brand-mark);background:{{ e.bg }};color:{{ e.fg }};display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;flex-shrink:0"><span style="font-family:inherit;font-size:var(--suoac-font-size-overline-sm);font-weight:var(--suoac-font-weight-semibold);line-height:normal;text-transform:uppercase;letter-spacing:.05em">{{ e.m }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-semibold);line-height:normal;font-variant-numeric:tabular-nums">{{ e.y }}</span></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ e.name }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ e.sub }}</span></span></div></sc-for>
+<sc-if value="{{ sp.noEvents }}" hint-placeholder-val="{{ false }}">
+<div style="padding:16px;border:1.5px dashed var(--suoac-color-border-strong);border-radius:var(--suoac-radius-md);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:1.45;color:var(--suoac-color-text-secondary)">Ainda não participou de nenhum evento.</div></sc-if></div>
+<div style="display:flex;flex-direction:column;gap:14px;padding:14px 16px;border-radius:var(--suoac-radius-control);background:var(--suoac-color-surface-muted)">
+<div style="display:flex;flex-direction:column;gap:3px"><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">Telefone</span><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:1.4;text-wrap:pretty">{{ sp.phone }}</span></div>
+<div style="display:flex;flex-direction:column;gap:3px"><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">Observações</span><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:1.4;text-wrap:pretty">{{ sp.obs }}</span></div></div>
+<div style="display:flex;flex-direction:column;gap:8px;">
+<button type="button" onClick="{{ sp.edit }}"  style="display:flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:1px solid var(--suoac-color-border-strong);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;" style-hover="background:var(--suoac-color-surface-muted)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>Editar cadastro</button>
+<button type="button" onClick="{{ sp.remove }}"  style="display:flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:0;background:transparent;color:var(--suoac-color-critical-dark);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;" style-hover="background:var(--suoac-color-critical-soft)">Excluir cadastro</button></div></div></div></sc-if>
+<sc-if value="{{ congOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeCong }}" style="position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;background:var(--suoac-color-sheet-scrim);animation:fade .2s ease both">
+<div role="dialog" aria-modal="true" aria-label="Escolher congregação" onClick="{{ stop }}" style="display:flex;flex-direction:column;gap:18px;box-sizing:border-box;max-height:94%;overflow-y:auto;scrollbar-width:none;padding:10px 18px 26px;border-radius:24px 24px 0 0;background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);box-shadow:var(--suoac-shadow-sheet);animation:sheet .3s cubic-bezier(.2,.8,.2,1) both"><span aria-hidden="true" style="align-self:center;flex-shrink:0;width:40px;height:4px;border-radius:var(--suoac-radius-pill);background:var(--suoac-color-border-strong)"></span><h2 style="margin:0;font-family:inherit;font-size:var(--suoac-font-size-h3);font-weight:var(--suoac-font-weight-semibold);line-height:normal">Congregação</h2>
+<div style="display:flex;flex-direction:column;gap:2px">
+<sc-for list="{{ congOpts }}" as="o" hint-placeholder-count="6">
+<button type="button" onClick="{{ o.onClick }}" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-shrink:0;height:48px;padding:0 12px;border:0;border-radius:var(--suoac-radius-sm);background:{{ o.bg }};color:var(--suoac-color-text-primary);text-align:left;cursor:pointer;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:{{ o.weight }}" style-hover="background:var(--suoac-color-surface-muted)">{{ o.label }}<span style="color:var(--suoac-color-text-secondary);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;font-variant-numeric:tabular-nums">{{ o.n }}</span></button></sc-for></div></div></div></sc-if>
+<sc-if value="{{ editing }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ close }}" style="position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;background:var(--suoac-color-sheet-scrim);animation:fade .2s ease both">
+<div role="dialog" aria-modal="true" aria-label="Editar cadastro" onClick="{{ stop }}" style="display:flex;flex-direction:column;gap:18px;box-sizing:border-box;max-height:94%;overflow-y:auto;scrollbar-width:none;padding:10px 18px 26px;border-radius:24px 24px 0 0;background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);box-shadow:var(--suoac-shadow-sheet);animation:sheet .3s cubic-bezier(.2,.8,.2,1) both"><span aria-hidden="true" style="align-self:center;flex-shrink:0;width:40px;height:4px;border-radius:var(--suoac-radius-pill);background:var(--suoac-color-border-strong)"></span>
+<div style="display:flex;align-items:flex-start;gap:14px"><span aria-hidden="true" style="width:48px;height:48px;border-radius:50%;background:var(--suoac-color-primary-light);color:var(--suoac-color-primary);display:grid;place-items:center;flex-shrink:0;font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ personIni }}</span>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-top:2px"><h2 style="margin:0;font-family:inherit;font-size:var(--suoac-font-size-h3);font-weight:var(--suoac-font-weight-semibold);line-height:normal;letter-spacing:-0.01em">Editar cadastro</h2><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ personName }} · {{ personCong }}</span></div>
+<button type="button" onClick="{{ close }}" aria-label="Fechar" style="width:44px;height:44px;margin:-4px -8px 0 0;flex-shrink:0;border:0;border-radius:var(--suoac-radius-item);background:transparent;color:var(--suoac-color-text-secondary);cursor:pointer;display:grid;place-items:center" style-hover="background:var(--suoac-color-surface-muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<sc-if value="{{ saveFailed }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display:flex;gap:10px;padding:12px 14px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-critical-soft);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:1.45"><span style="display:grid;padding-top:1px;color:var(--suoac-color-critical);align-self:flex-start"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v6M12 16.5v.01"></path></svg></span><span style="text-wrap:pretty">Não foi possível salvar. Verifique sua conexão e tente novamente. O que você digitou continua aqui.</span></div></sc-if>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><label for="nome" style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal">Nome completo</label>
+<div style="display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid {{ nameBd }};border-radius:var(--suoac-radius-control);background:var(--suoac-color-surface)"><span style="display:grid;color:var(--suoac-color-text-secondary);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10M20 21a8 8 0 0 0-16 0"></path></svg></span><input id="nome" value="{{ form.name }}" onChange="{{ onName }}" autocomplete="off"  style="flex:1;min-width:0;height:46px;border:0;outline:none;background:transparent;color:inherit;font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-regular);line-height:normal"></div>
+<sc-if value="{{ hasNameError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display:flex;gap:6px;color:var(--suoac-color-critical-dark);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:1.4"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v6M12 16.5v.01"></path></svg><span>{{ nameError }}</span></span></sc-if></div>
+<div style="display:grid;grid-template-columns:1fr;gap:18px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><label for="rg" style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal">RG</label>
+<div style="display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid {{ rgBd }};border-radius:var(--suoac-radius-control);background:var(--suoac-color-surface)"><span style="display:grid;color:var(--suoac-color-text-secondary);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M3 5h18v14H3zM7 9h4v4H7zM14 9h4M14 13h4M7 16h10"></path></svg></span><input id="rg" value="{{ form.rg }}" onChange="{{ onRg }}" autocomplete="off" aria-invalid="{{ rgInvalid }}" style="flex:1;min-width:0;height:46px;border:0;outline:none;background:transparent;color:inherit;font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-regular);line-height:normal"></div>
+<sc-if value="{{ hasRgError }}" hint-placeholder-val="{{ false }}"><span role="alert" style="display:flex;gap:6px;color:var(--suoac-color-critical-dark);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:1.4"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;margin-top:1px"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v6M12 16.5v.01"></path></svg><span>{{ rgError }}</span></span></sc-if></div>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><label for="fone" style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal">Telefone <span style="font-weight:400;color:var(--suoac-color-text-secondary)">(opcional)</span></label>
+<div style="display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid var(--suoac-color-border-strong);border-radius:var(--suoac-radius-control);background:var(--suoac-color-surface)"><span style="display:grid;color:var(--suoac-color-text-secondary);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"></path></svg></span><input id="fone" value="{{ form.phone }}" onChange="{{ onPhone }}" autocomplete="off" inputmode="tel" placeholder="(00) 00000-0000" style="flex:1;min-width:0;height:46px;border:0;outline:none;background:transparent;color:inherit;font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-regular);line-height:normal"></div></div></div>
+<div style="display:flex;flex-direction:column;gap:8px;min-width:0"><label for="obs" style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal">Observações <span style="font-weight:400;color:var(--suoac-color-text-secondary)">(opcional)</span></label>
+<div style="display:flex;align-items:flex-start;gap:10px;padding:0 14px;border:1px solid var(--suoac-color-border-strong);border-radius:var(--suoac-radius-control);background:var(--suoac-color-surface)"><span style="display:grid;color:var(--suoac-color-text-secondary);padding-top:15px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg></span><textarea id="obs" value="{{ form.obs }}" onChange="{{ onObs }}" rows="2" style="flex:1;min-width:0;padding:12px 0;border:0;outline:none;resize:none;background:transparent;color:inherit;font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-regular);line-height:1.4"></textarea></div></div>
+<div role="note" style="display:flex;gap:10px;padding:12px 14px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-primary-light);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:1.45"><span style="display:grid;padding-top:1px;color:var(--suoac-color-primary);align-self:flex-start"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.01"></path></svg></span><span style="text-wrap:pretty">{{ reach }}</span></div>
+<div style="display:flex;flex-direction:column-reverse;gap:8px;padding-top:2px">
+<button type="button" onClick="{{ close }}" disabled="{{ saving }}" style="display:flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:1px solid var(--suoac-color-border-strong);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;opacity:{{ busyOp }}" style-hover="background:var(--suoac-color-surface-muted)">Cancelar</button>
+<button type="button" onClick="{{ save }}" disabled="{{ saving }}" style="display:flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:0;background:var(--suoac-color-primary);color:var(--suoac-color-on-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal;opacity:{{ busyOp }}" style-hover="background:var(--suoac-color-primary-dark)">{{ saveCta }}</button></div></div></div></sc-if>
+<sc-if value="{{ joining }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ close }}" style="position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;background:var(--suoac-color-sheet-scrim);animation:fade .2s ease both">
+<div role="alertdialog" aria-modal="true" aria-label="Juntar cadastros" onClick="{{ stop }}" style="display:flex;flex-direction:column;gap:18px;box-sizing:border-box;max-height:94%;overflow-y:auto;scrollbar-width:none;padding:10px 18px 26px;border-radius:24px 24px 0 0;background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);box-shadow:var(--suoac-shadow-sheet);animation:sheet .3s cubic-bezier(.2,.8,.2,1) both"><span aria-hidden="true" style="align-self:center;flex-shrink:0;width:40px;height:4px;border-radius:var(--suoac-radius-pill);background:var(--suoac-color-border-strong)"></span>
+<div style="display:flex;align-items:flex-start;gap:14px">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:6px"><h2 style="margin:0;font-family:inherit;font-size:var(--suoac-font-size-h3);font-weight:var(--suoac-font-weight-semibold);line-height:1.3;letter-spacing:-0.01em;text-wrap:balance">Este RG já é de {{ keep.name }}. É a mesma pessoa?</h2><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:1.5;color:var(--suoac-color-text-secondary);text-wrap:pretty">Se for, tudo o que está no cadastro com o RG errado passa para o certo.</span></div>
+<button type="button" onClick="{{ close }}" aria-label="Fechar" style="width:44px;height:44px;margin:-4px -8px 0 0;flex-shrink:0;border:0;border-radius:var(--suoac-radius-item);background:transparent;color:var(--suoac-color-text-secondary);cursor:pointer;display:grid;place-items:center" style-hover="background:var(--suoac-color-surface-muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px">
+<div style="min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px;border:1.5px dashed var(--suoac-color-border-strong);border-radius:var(--suoac-radius-control);background:var(--suoac-color-surface)"><span aria-hidden="true" style="width:44px;height:44px;border-radius:50%;background:var(--suoac-color-surface-muted);color:var(--suoac-color-text-secondary);display:grid;place-items:center;flex-shrink:0;font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ gone.ini }}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-semibold);line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ gone.name }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary);font-variant-numeric:tabular-nums">RG {{ gone.rg }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">{{ gone.count }}</span></span><span style="align-self:center;padding:4px 10px;border-radius:var(--suoac-radius-pill);background:var(--suoac-color-surface-muted);color:var(--suoac-color-text-secondary);white-space:nowrap;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-semibold);line-height:normal">Deixa de existir</span></div><span style="justify-self:center;align-self:center;width:36px;height:36px;border-radius:50%;background:var(--suoac-color-primary);color:var(--suoac-color-on-primary);display:grid;place-items:center;margin:-14px 0;z-index:1"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;transform:rotate(90deg)"><path d="M5 12h14M12 5l7 7-7 7"></path></svg></span>
+<div style="min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px;border:1.5px solid var(--suoac-color-primary);border-radius:var(--suoac-radius-control);background:var(--suoac-color-surface)"><span aria-hidden="true" style="width:44px;height:44px;border-radius:50%;background:var(--suoac-color-primary-light);color:var(--suoac-color-primary);display:grid;place-items:center;flex-shrink:0;font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-semibold);line-height:normal">{{ keep.ini }}</span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px"><span style="font-family:inherit;font-size:var(--suoac-font-size-item);font-weight:var(--suoac-font-weight-semibold);line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ keep.name }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary);font-variant-numeric:tabular-nums">RG {{ keep.rg }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary)">{{ keep.count }}</span></span><span style="align-self:center;padding:4px 10px;border-radius:var(--suoac-radius-pill);background:var(--suoac-color-primary-light);color:var(--suoac-color-primary);white-space:nowrap;font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-semibold);line-height:normal">Continua</span></div></div>
+<div style="display:flex;flex-direction:column;gap:8px;"><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-medium);line-height:normal;color:var(--suoac-color-text-secondary);text-transform:uppercase;letter-spacing:.04em">O que passa para {{ keep.name }}</span>
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-surface-muted)">
+<sc-for list="{{ joinRows }}" as="k" hint-placeholder-count="3">
+<div style="display:flex;justify-content:space-between;gap:16px;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:1.4"><span style="flex-shrink:0;color:var(--suoac-color-text-secondary)">{{ k.k }}</span><span style="font-weight:600;text-align:right;text-wrap:pretty">{{ k.v }}</span></div></sc-for></div></div>
+<sc-if value="{{ joinFailed }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display:flex;gap:10px;padding:12px 14px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-critical-soft);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:1.45"><span style="display:grid;padding-top:1px;color:var(--suoac-color-critical);align-self:flex-start"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v6M12 16.5v.01"></path></svg></span><span style="text-wrap:pretty">Não foi possível juntar. Verifique sua conexão e tente novamente. Nenhum dos cadastros mudou.</span></div></sc-if><span style="font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-regular);line-height:1.45;color:var(--suoac-color-text-secondary)">Depois de juntar, não dá para separar os cadastros.</span>
+<div style="display:flex;flex-direction:column-reverse;gap:8px;padding-top:2px">
+<button type="button" onClick="{{ notSame }}" disabled="{{ joinBusy }}" style="display:flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:1px solid var(--suoac-color-border-strong);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;opacity:{{ joinOp }}" style-hover="background:var(--suoac-color-surface-muted)">Não, corrigir o RG</button>
+<button type="button" onClick="{{ joinNow }}" disabled="{{ joinBusy }}" style="display:flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:0;background:var(--suoac-color-primary);color:var(--suoac-color-on-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal;opacity:{{ joinOp }}" style-hover="background:var(--suoac-color-primary-dark)">{{ joinCta }}</button></div></div></div></sc-if>
+<sc-if value="{{ asking }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ dg.back }}" style="position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;background:var(--suoac-color-sheet-scrim);animation:fade .2s ease both">
+<div role="alertdialog" aria-modal="true" aria-label="{{ dg.title }}" onClick="{{ stop }}" style="display:flex;flex-direction:column;gap:18px;box-sizing:border-box;max-height:94%;overflow-y:auto;scrollbar-width:none;padding:10px 18px 26px;border-radius:24px 24px 0 0;background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);box-shadow:var(--suoac-shadow-sheet);animation:sheet .3s cubic-bezier(.2,.8,.2,1) both"><span aria-hidden="true" style="align-self:center;flex-shrink:0;width:40px;height:4px;border-radius:var(--suoac-radius-pill);background:var(--suoac-color-border-strong)"></span>
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><span style="width:46px;height:46px;border-radius:var(--suoac-radius-control);background:{{ dg.bg }};color:{{ dg.fg }};display:grid;place-items:center">
+<sc-if value="{{ dg.isTrash }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path></svg></sc-if>
+<sc-if value="{{ dg.isLock }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4"></path></svg></sc-if></span>
+<button type="button" onClick="{{ dg.back }}" aria-label="Fechar" style="width:44px;height:44px;margin:-4px -8px 0 0;flex-shrink:0;border:0;border-radius:var(--suoac-radius-item);background:transparent;color:var(--suoac-color-text-secondary);cursor:pointer;display:grid;place-items:center" style-hover="background:var(--suoac-color-surface-muted)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div>
+<div style="display:flex;flex-direction:column;gap:8px;"><h2 style="margin:0;font-family:inherit;font-size:var(--suoac-font-size-h3);font-weight:var(--suoac-font-weight-semibold);line-height:1.3;letter-spacing:-0.01em;text-wrap:balance">{{ dg.title }}</h2><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:1.5;color:var(--suoac-color-text-secondary);text-wrap:pretty">{{ dg.body }}</span></div>
+<sc-if value="{{ dg.hasRows }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-surface-muted)">
+<sc-for list="{{ dg.rows }}" as="k" hint-placeholder-count="3">
+<div style="display:flex;justify-content:space-between;gap:16px;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:1.4"><span style="flex-shrink:0;color:var(--suoac-color-text-secondary)">{{ k.k }}</span><span style="font-weight:600;text-align:right;text-wrap:pretty">{{ k.v }}</span></div></sc-for></div></sc-if>
+<sc-if value="{{ dg.hasEvents }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:8px;">
+<sc-for list="{{ dg.events }}" as="e" hint-placeholder-count="2">
+<div style="display:flex;align-items:center;gap:12px;padding:8px 10px 8px 8px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-surface);border:1px solid var(--suoac-color-border)"><span style="width:44px;height:44px;border-radius:var(--suoac-radius-brand-mark);background:{{ e.bg }};color:{{ e.fg }};display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;flex-shrink:0"><span style="font-family:inherit;font-size:var(--suoac-font-size-overline-sm);font-weight:var(--suoac-font-weight-semibold);line-height:normal;text-transform:uppercase;letter-spacing:.05em">{{ e.m }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-body);font-weight:var(--suoac-font-weight-semibold);line-height:normal;font-variant-numeric:tabular-nums">{{ e.y }}</span></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><span style="font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ e.name }}</span><span style="font-family:inherit;font-size:var(--suoac-font-size-caption);font-weight:var(--suoac-font-weight-regular);line-height:normal;color:var(--suoac-color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ e.sub }}</span></span></div></sc-for></div></sc-if>
+<sc-if value="{{ dg.hasFailed }}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display:flex;gap:10px;padding:12px 14px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-critical-soft);font-family:inherit;font-size:var(--suoac-font-size-label);font-weight:var(--suoac-font-weight-medium);line-height:1.45"><span style="display:grid;padding-top:1px;color:var(--suoac-color-critical);align-self:flex-start"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v6M12 16.5v.01"></path></svg></span><span style="text-wrap:pretty">{{ dg.failed }}</span></div></sc-if>
+<div style="display:flex;flex-direction:column-reverse;gap:8px;padding-top:2px">
+<button type="button" onClick="{{ dg.back }}" disabled="{{ dg.off }}" style="display:flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:1px solid var(--suoac-color-border-strong);background:var(--suoac-color-surface);color:var(--suoac-color-text-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-medium);line-height:normal;opacity:{{ dg.op }}" style-hover="background:var(--suoac-color-surface-muted)">{{ dg.cancel }}</button>
+<button type="button" onClick="{{ dg.confirm }}" disabled="{{ dg.off }}" style="display:flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 16px;border-radius:var(--suoac-radius-md);cursor:pointer;white-space:nowrap;border:0;background:var(--suoac-color-primary);color:var(--suoac-color-on-primary);font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-semibold);line-height:normal;background:{{ dg.ctaBg }};color:{{ dg.ctaFg }};opacity:{{ dg.op }}" style-hover="filter:brightness(1.08)">{{ dg.cta }}</button></div></div></div></sc-if>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position:absolute;z-index:60;top:16px;left:16px;right:16px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--suoac-color-success);border-left-width:4px;border-radius:var(--suoac-radius-md);background:var(--suoac-color-success-soft);box-shadow:var(--suoac-shadow-lg)"><span style="display:grid;color:var(--suoac-color-success)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M20 6 9 17l-5-5"></path></svg></span><span style="flex:1;font-family:inherit;font-size:var(--suoac-font-size-small);font-weight:var(--suoac-font-weight-regular);line-height:1.4">{{ toastText }}</span>
+<button type="button" aria-label="Fechar aviso" onClick="{{ hideToast }}" style="width:24px;height:24px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:var(--suoac-color-text-secondary);cursor:pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M18 6 6 18M6 6l12 12"></path></svg></button></div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tela": {"editor": "enum", "options": ["lista", "ficha", "evento", "sem-evento", "mais", "carregando", "erro", "vazia", "sem-resultado", "editar", "rg-invalido", "rg-outro", "salvando", "erro-salvar", "salvo", "juntar", "juntando", "erro-juntar", "juntar-conflito", "juntado", "excluir-nunca", "excluir-historico", "excluir-bloqueado", "excluindo", "erro-excluir", "excluido"], "default": "ficha"}, "papel": {"editor": "enum", "options": ["circuito", "congregacao"], "default": "circuito"}, "tema": {"editor": "enum", "options": ["claro", "escuro"], "default": "claro"}, "$preview": {"width": 390, "height": 844}}'>
+class Component extends DCLogic {
+  state = {};
+
+  componentDidMount() {
+    this.applyTheme();
+  }
+
+  componentDidUpdate() {
+    this.applyTheme();
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+
+  applyTheme() {
+    const dark = (this.props.tema ?? 'claro') === 'escuro';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  }
+
+  plain(text) {
+    return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+
+  digits(text) {
+    return text.toUpperCase().replace(/[^0-9X]/g, '');
+  }
+
+  brl(value) {
+    return 'R$\u00a0' + value.toLocaleString('pt-BR');
+  }
+
+  // 1.284 cadastros no circuito: 874 em evento aberto, 396 só em eventos passados e 14 sem inscrição.
+  // Jardim Paulista tem 97: 64, 31 e 2.
+  base() {
+    if (this.cache) {
+      return this.cache;
+    }
+    const open = { id: 'cr26', name: 'Congresso Regional 2026', m: 'Out', y: '26', when: '23 a 25/10/2026', open: true };
+    const past = [
+      { id: 'ac26', name: 'Assembleia de Circuito', m: 'Mar', y: '26', when: '14/03/2026', until: 'março de 2028' },
+      { id: 'ar25', name: 'Assembleia com Representante', m: 'Nov', y: '25', when: '22/11/2025', until: 'novembro de 2027' },
+      { id: 'cr25', name: 'Congresso Regional 2025', m: 'Out', y: '25', when: '17 a 19/10/2025', until: 'outubro de 2027' },
+      { id: 'ac25', name: 'Assembleia de Circuito', m: 'Abr', y: '25', when: '05/04/2025', until: 'abril de 2027' },
+    ];
+    const first = ['Abel', 'Alice', 'Amanda', 'André', 'Antônio', 'Beatriz', 'Caio', 'Cecília', 'Cláudio', 'Davi', 'Diana', 'Edson', 'Elisa', 'Fábio', 'Gabriela', 'Heitor', 'Isabel', 'Jonas', 'Laura', 'Marcos', 'Noemi', 'Paulo', 'Raquel', 'Sílvia', 'Tiago', 'Vera'];
+    const last = ['Almeida', 'Borges', 'Cardoso', 'Dias', 'Freitas', 'Gomes', 'Lima', 'Moraes', 'Nunes', 'Pereira', 'Ramos', 'Teixeira'];
+    const congs = ['Alto da Serra', 'Bela Vista', 'Boa Esperança', 'Central', 'Cidade Nova', 'Jardim América', 'Jardim Europa', 'Jardim das Flores', 'Morada do Sol', 'Nova Campinas', 'Parque Industrial', 'Parque São Jorge', 'Santa Clara', 'São Bernardo', 'Vila Industrial', 'Vila Nova', 'Vila Nova Sul', 'Vila Progresso', 'Vila Rica'];
+    const list = [];
+    const eventsOf = (kind, i) => {
+      if (kind === 'none') return [];
+      if (kind === 'open') return [open, ...past.slice(0, i % 4)];
+      return past.slice(i % 3, (i % 3) + 1 + (i % 2));
+    };
+    const add = (item) => list.push({ phone: '', obs: '', ...item, id: list.length });
+    const fill = (count, kind, congOf) => {
+      for (let n = 0; n < count; n += 1) {
+        const i = list.length;
+        const a = i % 26;
+        const b = (i * 5 + Math.floor(i / 26)) % 12;
+        const c = Math.floor(i / 26) % 13;
+        const extra = c === 0 || c - 1 === b ? '' : ' ' + last[c - 1];
+        add({
+          name: first[a] + extra + ' ' + last[b],
+          rg: String(20 + ((i * 13) % 45)) + '.' + String(100 + ((i * 137) % 900)) + '.' + String(100 + ((i * 271) % 900)) + '-' + (i % 10),
+          cong: congOf(n),
+          kind,
+          events: eventsOf(kind, i),
+          paid: 40 * (1 + (i % 3)),
+          phone: i % 3 ? '(19) 9' + (8100 + ((i * 37) % 1800)) + '-' + (1000 + ((i * 173) % 9000)) : '',
+        });
+      }
+    };
+    const home = 'Jardim Paulista';
+    add({ name: 'João da Silva', rg: '32.418.950-7', cong: home, kind: 'past', events: [past[0], past[2]], paid: 200, phone: '(19) 98114-2076', obs: 'Embarca com a esposa, Lia.' });
+    add({ name: 'João Silva', rg: '32.418.905-7', cong: home, kind: 'open', events: [open, past[1]], paid: 160, phone: '(19) 98114-2076' });
+    add({ name: 'Marta Ribeiro', rg: '27.306.114-2', cong: home, kind: 'open', events: [open, past[0]], paid: 80, phone: '(19) 99732-1180', seat: 'Ônibus 5 · Poltrona 12', due: 'R$ 80 de R$ 120 pagos' });
+    add({ name: 'Marta Ribeiro Lopes', rg: '27.306.141-2', cong: home, kind: 'open', events: [open], paid: 0, seat: 'Ônibus 6 · Poltrona 3', due: 'Nenhum pagamento' });
+    add({ name: 'Odete Farias', rg: '19.870.332-1', cong: home, kind: 'past', events: [past[1], past[2], past[3]], paid: 280, phone: '(19) 99245-6601', obs: 'Prefere sentar na frente.' });
+    add({ name: 'Osvaldo Prates', rg: '41.552.087-X', cong: home, kind: 'none', events: [], paid: 0 });
+    fill(61, 'open', () => home);
+    fill(29, 'past', () => home);
+    fill(1, 'none', () => home);
+    fill(810, 'open', (n) => congs[n % 19]);
+    fill(365, 'past', (n) => congs[(n * 3) % 19]);
+    fill(12, 'none', (n) => congs[(n * 5) % 19]);
+    this.cache = list;
+    return list;
+  }
+
+  // Sem evento em andamento, quem estava inscrito passa a ter só histórico.
+  seasoned(item) {
+    if (this.props.tela !== 'sem-evento') return item;
+    return { ...item, kind: item.kind === 'none' ? 'none' : 'past', events: item.events.map((event) => ({ ...event, open: false })) };
+  }
+
+  people() {
+    const start = this.startChanges();
+    const edits = { ...start.edits, ...this.state.edits };
+    const removed = [...start.removed, ...(this.state.removed ?? [])];
+    return this.base()
+      .filter((item) => !removed.includes(item.id))
+      .map((item) => this.seasoned({ ...item, ...edits[item.id] }));
+  }
+
+  // As pranchetas "juntado" e "excluido" já nascem com a mudança aplicada.
+  startChanges() {
+    const find = (name) => this.base().find((item) => item.name === name);
+    if (this.props.tela === 'excluido') return { edits: {}, removed: [find('Osvaldo Prates').id] };
+    if (this.props.tela !== 'juntado') return { edits: {}, removed: [] };
+    const gone = find('João da Silva');
+    const keep = find('João Silva');
+    return { edits: { [keep.id]: { events: this.joinEvents(keep, gone), paid: keep.paid + gone.paid } }, removed: [gone.id] };
+  }
+
+  joinEvents(keep, gone) {
+    const order = ['cr26', 'ac26', 'ar25', 'cr25', 'ac25'];
+    return [...keep.events, ...gone.events].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  }
+
+  startTarget(tela) {
+    const byTela = {
+      'rg-outro': 'Marta Ribeiro',
+      'juntar-conflito': 'Marta Ribeiro Lopes',
+      'excluir-nunca': 'Osvaldo Prates',
+      excluindo: 'Osvaldo Prates',
+      'erro-excluir': 'Osvaldo Prates',
+      'excluir-historico': 'Odete Farias',
+      'excluir-bloqueado': 'João Silva',
+    };
+    return byTela[tela] ?? 'João da Silva';
+  }
+
+  startQuery(tela) {
+    if (['lista', 'ficha', 'evento', 'sem-evento', 'mais', 'carregando', 'erro', 'vazia'].includes(tela)) return '';
+    if (tela === 'sem-resultado') return 'Josué Tavares';
+    if (tela === 'excluido') return '';
+    if (tela === 'salvo') return 'João da Silva';
+    if (['juntado', 'excluir-bloqueado'].includes(tela)) return 'João Silva';
+    return this.startTarget(tela);
+  }
+
+  startToast(tela) {
+    const byTela = {
+      salvo: 'Cadastro de João da Silva atualizado',
+      juntado: 'Cadastros juntados. Tudo está em João Silva',
+      excluido: 'Cadastro de Osvaldo Prates excluído',
+    };
+    return byTela[tela] ?? null;
+  }
+
+  startRg(tela, person) {
+    const byTela = { 'rg-invalido': '32.4', 'rg-outro': '33.237.371-1', 'juntar-conflito': '27.306.114-2' };
+    if (byTela[tela]) return byTela[tela];
+    return ['juntar', 'juntando', 'erro-juntar', 'salvando', 'erro-salvar'].includes(tela) ? '32.418.905-7' : person.rg;
+  }
+
+  renderVals() {
+    const s = this.state;
+    const start = this.props.tela ?? 'ficha';
+    const tela = s.tela ?? start;
+    const isCircuit = (this.props.papel ?? 'circuito') === 'circuito';
+    const home = 'Jardim Paulista';
+    const C = (name) => 'var(--suoac-color-' + name + ')';
+    const num = (value) => value.toLocaleString('pt-BR');
+    const plural = (n, one, many) => num(n) + ' ' + (n === 1 ? one : many);
+    const go = (next, extra) => this.setState({ tela: next, ...extra });
+    const later = (fn) => {
+      clearTimeout(this.timer);
+      this.timer = setTimeout(fn, 800);
+    };
+
+    const KIND = {
+      open: { label: 'Inscritos agora', one: 'Inscrito agora', bar: C('success'), bg: C('primary-light'), fg: C('primary') },
+      past: { label: 'Já viajaram', one: 'Já viajou', bar: C('text-secondary'), bg: C('surface-muted'), fg: C('text-secondary') },
+      none: { label: 'Nunca inscritos', one: 'Nunca inscrito', bar: C('attention'), bg: C('attention-soft'), fg: C('attention-text') },
+    };
+
+    // Lista
+    const all = this.people().filter((item) => isCircuit || item.cong === home);
+    const q = s.q ?? this.startQuery(start);
+    const kind = s.kind ?? null;
+    const cong = s.cong ?? null;
+    const sort = s.sort ?? 'nome';
+    const needle = this.plain(q.trim());
+    const needleRg = this.digits(q);
+    const matches = (item) => !needle || this.plain(item.name).includes(needle) || (needleRg.length > 2 && this.digits(item.rg).includes(needleRg));
+    const inCong = all.filter((item) => !cong || item.cong === cong);
+    const scoped = inCong.filter(matches);
+    const filtered = scoped.filter((item) => !kind || item.kind === kind);
+    const byName = (a, b) => a.name.localeCompare(b.name, 'pt');
+    const SORTS = [['nome', 'Nome (A–Z)', byName], ['recentes', 'Cadastrados recentemente', (a, b) => b.id - a.id], ['eventos', 'Mais participações', (a, b) => b.events.length - a.events.length || byName(a, b)]];
+    const sorted = filtered.slice().sort(SORTS.find((item) => item[0] === sort)[2]);
+    const PER = 12;
+    const pages = Math.max(1, Math.ceil(sorted.length / PER));
+    const page = Math.min(s.page ?? 0, pages - 1);
+    const pageRows = sorted.slice(page * PER, page * PER + PER);
+    const set = (patch) => this.setState({ page: 0, exp: null, ...patch });
+    const startId = this.base().find((item) => item.name === this.startTarget(start)).id;
+    const defaultExp = () => {
+      if (['lista', 'evento', 'sem-evento', 'mais', 'excluido'].includes(start)) return null;
+      if (start === 'ficha') return pageRows.find((item) => item.phone && item.events.length > 1)?.id ?? null;
+      if (start === 'juntado') return this.base().find((item) => item.name === 'João Silva').id;
+      return startId;
+    };
+    const exp = s.exp === undefined ? defaultExp() : s.exp;
+    const initials = (name) => {
+      const parts = name.split(' ');
+      return parts[0][0] + parts[parts.length - 1][0];
+    };
+    const eventRow = (item) => (event) => ({
+      m: event.m,
+      y: event.y,
+      name: event.name,
+      sub: event.open ? event.when + ' · inscrições abertas' : event.when + ' · encerrado',
+      bg: event.open ? C('primary-light') : C('surface-muted'),
+      fg: event.open ? C('primary') : C('text-secondary'),
+      open: Boolean(event.open),
+      see: () => this.setState({ visao: 'evento', eq: item.name, sheet: false }),
+    });
+    const view = (item) => {
+      const tone = KIND[item.kind];
+      const lastEvent = item.events[0];
+      return {
+        id: item.id,
+        name: item.name,
+        ini: initials(item.name),
+        rg: item.rg,
+        cong: item.cong,
+        subMobile: isCircuit ? 'RG ' + item.rg + ' · ' + item.cong : 'RG ' + item.rg,
+        lastName: lastEvent ? lastEvent.name : 'Nenhum evento',
+        lastWhen: lastEvent ? lastEvent.when : 'Nunca foi inscrito',
+        lastShort: lastEvent ? lastEvent.m.toLowerCase() + '/20' + lastEvent.y : '—',
+        count: item.events.length,
+        countLabel: plural(item.events.length, 'evento', 'eventos'),
+        kind: tone.one,
+        bg: tone.bg,
+        fg: tone.fg,
+        events: item.events.map(eventRow(item)),
+        noEvents: item.events.length === 0,
+        phone: item.phone || 'Não informado',
+        obs: item.obs || 'Nenhuma',
+        edit: () => go('editar', { pid: item.id, form: null, sheet: false }),
+        remove: () => go({ none: 'excluir-nunca', past: 'excluir-historico', open: 'excluir-bloqueado' }[item.kind], { pid: item.id, sheet: false }),
+      };
+    };
+    const rows = pageRows.map((item, n) => {
+      const isOpen = exp === item.id;
+      return {
+        ...view(item),
+        isOpen,
+        chev: isOpen ? '180deg' : '0deg',
+        wrapBg: isOpen ? C('background') : 'transparent',
+        wrapSh: isOpen ? 'inset 0 0 0 1px ' + C('border') : 'none',
+        wrapM: isOpen ? '6px 0' : '0',
+        anim: 'rise .35s ' + (n * 0.025).toFixed(3) + 's cubic-bezier(.2,.8,.2,1) both',
+        toggle: () => this.setState({ exp: isOpen ? null : item.id }),
+        bt: n ? '1px solid ' + C('border') : '0',
+        rowBg: exp === item.id ? C('primary-light') : 'transparent',
+        pick: () => this.setState({ exp: item.id, sheet: true }),
+      };
+    });
+
+    const countOf = (key) => inCong.filter((item) => item.kind === key).length;
+    const chip = (key, label, n) => {
+      const on = kind === key;
+      return { label, n: num(n), dot: key ? KIND[key].bar : 'transparent', dotD: key ? 'block' : 'none', bd: on ? C('text-primary') : C('border-strong'), bg: on ? C('text-primary') : C('surface'), fg: on ? C('surface') : C('text-primary'), onClick: () => set({ kind: key }) };
+    };
+    const chips = [chip(null, 'Todos', inCong.length), ...['open', 'past', 'none'].map((key) => chip(key, KIND[key].label, countOf(key)))];
+    const active = [];
+    if (cong) active.push({ label: cong, onClick: () => set({ cong: null }) });
+    if (kind) active.push({ label: KIND[kind].label, onClick: () => set({ kind: null }) });
+    if (needle) active.push({ label: '“' + q.trim() + '”', onClick: () => set({ q: '' }) });
+
+    const option = (on, label, onClick, n) => ({ label, onClick, n, on, bg: on ? C('primary-light') : 'transparent', weight: on ? 600 : 400 });
+    const congNames = [...new Set(all.map((item) => item.cong))].sort((a, b) => a.localeCompare(b, 'pt'));
+    const congOpts = [option(!cong, 'Todas as congregações', () => set({ cong: null, congOpen: false }), num(all.length))].concat(
+      congNames.map((name) => option(cong === name, name, () => set({ cong: name, congOpen: false }), num(all.filter((item) => item.cong === name).length))),
+    );
+    const pageBtn = (n) => ({ label: String(n + 1), bg: n === page ? C('text-primary') : 'transparent', fg: n === page ? C('surface') : C('text-primary'), weight: n === page ? 600 : 500, cur: 'pointer', onClick: () => this.setState({ page: n, exp: null }) });
+    const near = [...new Set([0, page - 1, page, page + 1, pages - 1])].filter((n) => n >= 0 && n < pages).sort((a, b) => a - b);
+    const pageList = near.flatMap((n, k) => {
+      const gap = k > 0 && n - near[k - 1] > 1;
+      const dots = { label: '…', bg: 'transparent', fg: C('text-secondary'), weight: 400, cur: 'default', onClick: null };
+      return gap ? [dots, pageBtn(n)] : [pageBtn(n)];
+    });
+
+    // Visão "Neste evento": a lista da aba Passageiros já desenhada, com os inscritos do evento
+    const noEvent = start === 'sem-evento';
+    const visao = s.visao ?? (start === 'evento' ? 'evento' : 'cadastro');
+    const eq = s.eq ?? '';
+    const state = { carregando: 'loading', erro: 'error', vazia: 'blank' }[tela] ?? 'ready';
+    const enrolled = state === 'blank' ? [] : all.filter((item) => item.kind === 'open');
+    const baseCount = { ready: num(all.length), blank: '0' }[state] ?? '';
+    const PAY = {
+      Pago: [C('success-soft'), C('primary'), C('success')],
+      Parcial: [C('attention-soft'), C('attention-text'), C('attention')],
+      Pendente: [C('critical-soft'), C('critical-dark'), C('critical')],
+      Isento: [C('info-soft'), C('info'), C('info')],
+    };
+    const TOTALS = isCircuit
+      ? { open: 30320, pay: [['Pago', 504, 'R$ 55.160 recebidos'], ['Parcial', 138, 'R$ 7.880 faltando'], ['Pendente', 206, 'R$ 22.440 a receber'], ['Isento', 26, 'sem cobrança']], days: [731, 806, 851] }
+      : { open: 1410, pay: [['Pago', 44, 'R$ 4.840 recebidos'], ['Parcial', 6, 'R$ 530 faltando'], ['Pendente', 8, 'R$ 880 a receber'], ['Isento', 6, 'sem cobrança']], days: [61, 63, 54] };
+    const DAYS = [['Sexta-feira', 'Sex', '23/10'], ['Sábado', 'Sáb', '24/10'], ['Domingo', 'Dom', '25/10']];
+    const eventFound = enrolled.filter((item) => this.plain(item.name).includes(this.plain(eq.trim()))).sort(byName);
+    const eventRows = eventFound.slice(0, PER).map((item, n) => {
+      const status = ['Pago', 'Pago', 'Pendente', 'Pago', 'Parcial', 'Pago', 'Pago', 'Isento'][item.id % 8];
+      const goes = DAYS.map((_, d) => item.id % 5 !== d);
+      const price = goes.filter(Boolean).length * 40;
+      const paid = { Pago: price, Parcial: 40, Pendente: 0, Isento: 0 }[status];
+      const tone = PAY[status];
+      return {
+        ini: initials(item.name), name: item.name, sub: isCircuit ? 'RG ' + item.rg + ' · ' + item.cong : 'RG ' + item.rg, rg: item.rg, cong: item.cong,
+        status, bg: tone[0], fg: tone[1], bar: tone[2], w: status === 'Isento' ? '100%' : Math.round((paid / price) * 100) + '%',
+        money: status === 'Isento' ? 'isento' : this.brl(paid) + ' / ' + this.brl(price),
+        owe: { Pago: this.brl(price), Isento: 'sem cobrança' }[status] ?? this.brl(price - paid) + ' em aberto',
+        legs: DAYS.map((day, d) => (goes[d]
+          ? { wd: day[1], txt: 'Ô' + (1 + (item.id % 9)) + ' · ' + (1 + ((item.id * 7 + d * 11) % 46)), bg: C('primary-light'), ring: 'none', lab: C('primary'), fg: C('text-primary'), op: 1 }
+          : { wd: day[1], txt: '—', bg: 'transparent', ring: 'inset 0 0 0 1.5px ' + C('border'), lab: C('text-secondary'), fg: C('text-secondary'), op: 0.55 })),
+        bt: n ? '1px solid ' + C('border') : '0',
+        rowBg: n === 0 ? C('primary-light') : 'transparent',
+        anim: 'rise .35s ' + (n * 0.025).toFixed(3) + 's cubic-bezier(.2,.8,.2,1) both',
+        pick: () => this.setState({ toast: 'Abre a ficha de ' + item.name + ' neste evento' }),
+      };
+    });
+    const show = (next, extra) => () => this.setState({ visao: next, tela: 'lista', sheet: false, toast: null, ...extra });
+    const switcher = [['evento', 'Neste evento', enrolled.length], ['cadastro', 'Cadastro geral', all.length]].map(([key, label, n]) => {
+      const on = visao === key;
+      return { label, n: key === 'cadastro' ? baseCount : num(n), current: on ? 'page' : 'false', bg: on ? C('surface') : 'transparent', fg: on ? C('text-primary') : C('text-secondary'), sh: on ? 'var(--suoac-shadow-xs)' : 'none', onClick: show(key) };
+    });
+    const tabNames = isCircuit
+      ? [['Visão geral', ''], ['Passageiros', num(enrolled.length)], ['Financeiro', ''], ['Congregações', '20'], ['Ônibus', '19'], ['Listas e exportações', '']]
+      : [['Visão geral', ''], ['Passageiros', num(enrolled.length)], ['Pagamentos', '14'], ['Equipe', '']];
+    const tabs = tabNames.map(([label, n]) => {
+      const on = label === 'Passageiros';
+      return { label, n, hasN: Boolean(n), current: on ? 'page' : 'false', fg: on ? C('text-inverse') : C('on-navy-text-soft'), weight: on ? 600 : 500, line: on ? 'scaleX(1)' : 'scaleX(0)' };
+    });
+
+    // Cadastro em foco: edição, junção e exclusão
+    const person = this.people().find((item) => item.id === (s.pid ?? startId)) ?? this.base()[startId];
+    const isStart = s.pid === undefined;
+    const form = s.form ?? { name: person.name, rg: isStart ? this.startRg(start, person) : person.rg, phone: person.phone, obs: person.obs };
+    const setForm = (key) => (event) => this.setState({ tela: 'editar', form: { ...form, [key]: event.target.value } });
+    const sameRg = (item) => item.id !== person.id && this.digits(item.rg) === this.digits(form.rg);
+    const twin = this.people().find((item) => sameRg(item) && item.cong === person.cong);
+    const elsewhere = this.people().find((item) => sameRg(item) && item.cong !== person.cong && item.kind === 'open');
+    const close = () => go('ficha', { form: null, pid: person.id, exp: person.id });
+    const finish = (text, extra) => this.setState({ tela: 'ficha', form: null, toast: text, ...extra });
+    const save = () => {
+      const size = this.digits(form.rg).length;
+      if (!form.name.trim() || size < 5 || size > 14) return go('rg-invalido', { form });
+      if (twin && twin.events.some((event) => person.events.some((mine) => mine.id === event.id))) return go('juntar-conflito', { form });
+      if (twin) return go('juntar', { form });
+      if (elsewhere && person.kind === 'open') return go('rg-outro', { form });
+      go('salvando', { form });
+      return later(() => finish('Cadastro de ' + form.name + ' atualizado', { edits: { ...s.edits, [person.id]: form }, q: '', exp: person.id }));
+    };
+    const editing = ['editar', 'rg-invalido', 'rg-outro', 'salvando', 'erro-salvar'].includes(tela);
+    const saving = tela === 'salvando';
+    const nameError = tela === 'rg-invalido' && !form.name.trim() ? 'Informe o nome completo.' : '';
+    let rgError = '';
+    if (tela === 'rg-invalido' && !nameError) rgError = 'Confira o RG: ele tem de 5 a 14 caracteres, com X no final quando houver.';
+    if (tela === 'rg-outro') rgError = isCircuit ? 'Este RG já está inscrito no Congresso Regional 2026 pela congregação ' + (elsewhere?.cong ?? 'Vila Nova') + '.' : 'Este RG já está inscrito no Congresso Regional 2026 por outra congregação. Fale com o circuito para conferir.';
+    const fieldBd = (error) => (error ? C('critical') : C('border-strong'));
+
+    // Junção de cadastros
+    const keep = twin ?? this.base().find((item) => item.name === 'João Silva');
+    const joining = ['juntar', 'juntando', 'erro-juntar'].includes(tela);
+    const joinBusy = tela === 'juntando';
+    const names = person.events.map((event) => (event.name.includes('20') ? event.name : event.name + ' de ' + event.m.toLowerCase() + '/20' + event.y));
+    const joinNow = () => {
+      go('juntando');
+      later(() => finish('Cadastros juntados. Tudo está em ' + keep.name, {
+        removed: [...(s.removed ?? []), person.id],
+        edits: { ...s.edits, [keep.id]: { events: this.joinEvents(keep, person), paid: keep.paid + person.paid } },
+        q: keep.name,
+        exp: keep.id,
+        pid: keep.id,
+      }));
+    };
+
+    // Exclusão e conflito: mesma janela, textos diferentes
+    const lastEvent = person.events[0] ?? {};
+    const deleting = tela === 'excluindo';
+    const removeNow = () => {
+      go('excluindo');
+      later(() => finish('Cadastro de ' + person.name + ' excluído', { removed: [...(s.removed ?? []), person.id], exp: null, q: '', pid: undefined }));
+    };
+    const danger = { bg: C('critical-soft'), fg: C('critical'), isTrash: true, isLock: false, ctaBg: C('critical'), ctaFg: 'var(--suoac-color-on-critical, var(--suoac-color-on-primary))' };
+    const locked = { bg: C('attention-soft'), fg: C('attention-text'), isTrash: false, isLock: true, ctaBg: C('primary'), ctaFg: C('on-primary') };
+    const forever = {
+      ...danger,
+      title: 'Excluir ' + person.name + '?',
+      body: person.name + ' nunca foi inscrito em um evento. O cadastro é apagado de vez, com o RG e o telefone.',
+      rows: [{ k: 'RG', v: person.rg }, { k: 'Congregação', v: person.cong }, { k: 'Participações', v: 'Nenhuma' }],
+      cancel: 'Cancelar', cta: deleting ? 'Excluindo…' : 'Excluir cadastro', confirm: removeNow,
+      failed: tela === 'erro-excluir' ? 'Não foi possível excluir. Verifique sua conexão e tente novamente.' : '',
+    };
+    const DIALOG = {
+      'excluir-nunca': forever,
+      excluindo: forever,
+      'erro-excluir': forever,
+      'excluir-historico': {
+        ...danger,
+        title: 'Excluir ' + person.name + '?',
+        body: 'O nome sai do cadastro e das buscas. O histórico dos eventos em que viajou continua guardado.',
+        rows: [
+          { k: 'Histórico mantido', v: plural(person.events.length, 'evento', 'eventos') },
+          { k: 'Apagado de vez em', v: lastEvent.until ?? '—' },
+          { k: 'Para trazer de volta', v: 'inscreva com o mesmo RG' },
+        ],
+        cancel: 'Cancelar', cta: 'Excluir cadastro', confirm: removeNow,
+      },
+      'excluir-bloqueado': {
+        ...locked,
+        title: person.name + ' tem uma inscrição aberta',
+        body: 'Não dá para excluir quem está inscrito em um evento que ainda não terminou. Se a pessoa não vai mais viajar, remova a inscrição primeiro.',
+        events: person.events.filter((event) => event.open).map((event) => ({ ...eventRow(person)(event), sub: event.when + ' · ' + person.cong })),
+        cancel: 'Fechar', cta: 'Ver inscrição', confirm: show('evento', { eq: person.name }),
+      },
+      'juntar-conflito': {
+        ...locked,
+        title: 'Os dois cadastros estão no mesmo evento',
+        body: 'Este RG já é de ' + keep.name + '. Se for a mesma pessoa, remova uma das inscrições abaixo e depois junte os cadastros.',
+        events: [keep, person].map((item) => ({ m: 'Out', y: '26', name: item.name, sub: (item.seat ?? 'Sem poltrona') + ' · ' + (item.due ?? 'Pago'), bg: C('primary-light'), fg: C('primary') })),
+        cancel: 'Corrigir o RG', cta: 'Ver inscrições', confirm: show('evento', { eq: keep.name }), back: () => go('editar', { form }),
+      },
+    };
+    const dialog = DIALOG[tela];
+    const chosen = this.people().find((item) => item.id === exp) ?? sorted[0] ?? person;
+    const toastText = s.toast === undefined ? this.startToast(start) : s.toast;
+    const total = state === 'ready' ? all.length : 0;
+    const isEvent = visao === 'evento';
+    const where = isCircuit ? 'no circuito' : 'em ' + home;
+    let subtitle = 'Quem já foi cadastrado ' + where;
+    if (isEvent) subtitle = num(enrolled.length) + ' inscritos' + (isCircuit ? ' em 19 congregações' : '') + ' · ' + this.brl(TOTALS.open) + ' em aberto';
+
+    return {
+      isCircuit, total, subtitle,
+      place: isCircuit ? 'Circuito SP-17' : 'Jardim Paulista · Cód. 31245',
+      ini: isCircuit ? 'MO' : 'AS',
+      userName: isCircuit ? 'Marcos Oliveira' : 'Ana Souza',
+      userMail: isCircuit ? 'marcos.oliveira@exemplo.com' : 'ana.souza@exemplo.com',
+      role: isCircuit ? 'Coordenador do arranjo de ônibus no circuito' : 'Coordenadora do arranjo de ônibus na congregação',
+      roleShort: 'Coord. do arranjo',
+      money: isCircuit ? 'Financeiro' : 'Pagamentos',
+      isCongregation: !isCircuit,
+      menuOpen: s.menu ?? noEvent,
+      toggleMenu: () => this.setState({ menu: !(s.menu ?? noEvent) }),
+      openBase: show('cadastro', { menu: false }),
+      goMore: () => this.setState({ tela: 'mais' }), isCongregation: !isCircuit,
+      hasEvent: !noEvent, noEvent, tabs, switcher,
+      eventName: noEvent ? 'Nenhum evento ativo' : 'Congresso Regional 2026', eventWhen: noEvent ? '' : '23–25 out', eventDot: noEvent ? C('on-navy-status-neutral') : C('on-navy-status-open'),
+      pageTitle: noEvent ? 'Cadastro de passageiros' : 'Passageiros',
+      isMore: tela === 'mais', isPage: tela !== 'mais', navPax: tela === 'mais' ? C('text-secondary') : C('primary'), navMore: tela === 'mais' ? C('primary') : C('text-secondary'),
+      isEvent, isBase: !isEvent, eq, onEq: (event) => this.setState({ eq: event.target.value }), eventRows, eventEmpty: eventRows.length === 0,
+      eventCount: plural(eq.trim() ? eventFound.length : enrolled.length, 'passageiro', 'passageiros'),
+      eventRange: 'Mostrando ' + (eventRows.length ? 1 : 0) + '–' + eventRows.length + ' de ' + num(eventFound.length),
+      ecols: isCircuit ? '20px minmax(0,1.3fr) 150px 252px 250px 28px' : '20px minmax(0,1.5fr) 252px 260px 28px',
+      paySegs: TOTALS.pay.map(([label, n, amount]) => ({ label, n: num(n), amount, flex: n, color: PAY[label][2] })),
+      payChips: [['Todos', enrolled.length], ...TOTALS.pay].map(([label, n], i) => ({ label, n: num(n), dot: i ? PAY[label][2] : 'transparent', dotD: i ? 'block' : 'none', bd: i ? C('border-strong') : C('text-primary'), bg: i ? C('surface') : C('text-primary'), fg: i ? C('text-primary') : C('surface') })),
+      dayCards: DAYS.map((day, i) => ({ name: day[0], date: day[2], n: num(TOTALS.days[i]), w: Math.round((TOTALS.days[i] / enrolled.length) * 100) + '%', off: num(enrolled.length - TOTALS.days[i]) + ' não vão neste dia' })),
+      listLabel: isCircuit ? 'Encerrar inscrições' : 'Finalizar lista', listOp: 1, addOp: 1, noAdd: false, toggleList: () => this.setState({ toast: 'Ação da faixa do evento, igual em todas as abas' }),
+      isLoading: state === 'loading', isError: state === 'error', isBlank: state === 'blank', isReady: state === 'ready',
+      isReadyBase: state === 'ready' && !isEvent && tela !== 'mais', isLoadingBase: state === 'loading' && !isEvent, isErrorBase: state === 'error' && !isEvent, isBlankBase: state === 'blank' && !isEvent,
+      retry: () => { go('carregando'); later(() => go('lista')); },
+      ghosts: Array.from({ length: 8 }, (_, n) => ({ w: 130 + ((n * 47) % 80), anim: 'rise .3s ' + (n * 0.04).toFixed(2) + 's ease both', bt: n ? '1px solid ' + C('border') : '0' })),
+      goPassengers: show('evento'),
+      cols: isCircuit ? 'minmax(0,1.35fr) 170px minmax(0,1.15fr) 190px 28px' : 'minmax(0,1.5fr) minmax(0,1.2fr) 200px 28px',
+      q, onQ: (event) => set({ q: event.target.value }),
+      chips, active, hasActive: active.length > 0,
+      resultLabel: plural(sorted.length, 'resultado', 'resultados'),
+      countLabel: plural(sorted.length, 'pessoa', 'pessoas'),
+      clear: () => set({ q: '', kind: null, cong: null }),
+      congLabel: cong ?? 'Todas as congregações',
+      congOpen: Boolean(s.congOpen), toggleCong: () => this.setState({ congOpen: !s.congOpen, sortOpen: false }), closeCong: () => this.setState({ congOpen: false }), congOpts,
+      sortLabel: SORTS.find((item) => item[0] === sort)[1],
+      sortOpen: Boolean(s.sortOpen), toggleSort: () => this.setState({ sortOpen: !s.sortOpen, congOpen: false }), closeSort: () => this.setState({ sortOpen: false }),
+      sortOpts: SORTS.map(([key, label]) => option(sort === key, label, () => set({ sort: key, sortOpen: false }))),
+      rows, noRows: rows.length === 0, hasRows: rows.length > 0,
+      emptyText: needle ? 'Ninguém com “' + q.trim() + '” neste cadastro. Confira a grafia ou busque pelo RG.' : 'Nenhuma pessoa combina com os filtros escolhidos.',
+      rangeLabel: sorted.length ? 'Mostrando ' + (page * PER + 1) + '–' + Math.min(sorted.length, (page + 1) * PER) + ' de ' + num(sorted.length) : 'Nenhum resultado',
+      pages: pageList, prevOp: page > 0 ? 1 : 0.35, nextOp: page < pages - 1 ? 1 : 0.35,
+      prev: () => page > 0 && this.setState({ page: page - 1, exp: null }), next: () => page < pages - 1 && this.setState({ page: page + 1, exp: null }),
+      hasMore: sorted.length > PER,
+      sp: view(chosen),
+      sheetOpen: s.sheet ?? start === 'ficha' ? !editing && !joining && !dialog : false,
+      closeSheet: () => this.setState({ sheet: false }),
+      stop: (event) => event.stopPropagation(),
+      editing, close, form, save, saving,
+      onName: setForm('name'), onRg: setForm('rg'), onPhone: setForm('phone'), onObs: setForm('obs'),
+      nameError, hasNameError: Boolean(nameError), nameBd: fieldBd(nameError),
+      rgError, hasRgError: Boolean(rgError), noRgError: !rgError, rgBd: fieldBd(rgError), rgInvalid: rgError ? 'true' : 'false',
+      saveFailed: tela === 'erro-salvar', saveCta: saving ? 'Salvando…' : 'Salvar alterações', busyOp: saving ? 0.6 : 1,
+      personName: person.name, personIni: initials(person.name), personCong: person.cong,
+      reach: person.events.length > 0 ? 'Nome e RG corrigidos aqui valem para ' + (person.events.length === 1 ? 'o evento' : 'os ' + person.events.length + ' eventos') + ' em que ' + person.name + ' aparece.' : 'Nome e RG corrigidos aqui valem para os próximos eventos.',
+      joining, joinBusy, joinOp: joinBusy ? 0.6 : 1, joinCta: joinBusy ? 'Juntando…' : 'Sim, juntar cadastros', joinFailed: tela === 'erro-juntar',
+      joinNow, notSame: () => go('editar', { form: { ...form, rg: person.rg } }),
+      keep: { name: keep.name, ini: initials(keep.name), rg: keep.rg, count: plural(keep.events.length, 'evento', 'eventos') },
+      gone: { name: person.name, ini: initials(person.name), rg: person.rg, count: plural(person.events.length, 'evento', 'eventos') },
+      joinRows: [{ k: 'Inscrições', v: names.join(' e ') }, { k: 'Pagamentos', v: this.brl(person.paid) + ' já registrados' }, { k: 'Poltronas', v: 'as mesmas de cada viagem' }],
+      asking: Boolean(dialog),
+      dg: dialog ? { events: [], rows: [], failed: '', ...dialog, hasRows: Boolean(dialog.rows), hasEvents: Boolean(dialog.events), hasFailed: Boolean(dialog.failed), back: dialog.back ?? close, off: deleting, op: deleting ? 0.6 : 1 } : { events: [], rows: [] },
+      toast: Boolean(toastText), toastText: toastText ?? '', hideToast: () => this.setState({ toast: null }),
+    };
+  }
+}
+
+</script>
+</body>
+</html>
