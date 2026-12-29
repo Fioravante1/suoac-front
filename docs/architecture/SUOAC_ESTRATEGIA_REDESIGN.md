@@ -1,8 +1,8 @@
 # SUOAC — Estratégia de Redesign Incremental
 
 **Criado em:** 09/10/2026
-**Status:** em execução — Fatia 2 entregue, com o corte adiado para o fim; Fatia 3 planejada
-**Última atualização:** 23/12/2026
+**Status:** em execução — Fatias 2 e 3 entregues, com o corte adiado para o fim; Fatia 4 em andamento
+**Última atualização:** 29/12/2026
 **Proposta de design:** `docs/design_handoff_suoac_redesign/`
 
 Este documento define **como** o redesign do SUOAC será executado sem parar a aplicação atual, que já
@@ -204,12 +204,13 @@ Nomenclatura: prefixo `REDESIGN_` + nome da fatia.
 REDESIGN_LOGIN            Fatia 1 — login, recuperação, convite, autocadastro (removida em SUC-34)
 REDESIGN_APP_SHELL        Fatia 2 — faixa do evento, abas, seletor, avatar
 REDESIGN_OVERVIEW         Fatia 3 — visão geral e ocupação dos ônibus (removida em SUC-155)
-REDESIGN_PASSENGERS       Fatia 4 — passageiros e importação de lista
 REDESIGN_FINANCIAL        Fatia 5
 REDESIGN_CONGREGATIONS    Fatia 6
 REDESIGN_BUSES            Fatia 7
 REDESIGN_EXPORTS          Fatia 8
 ```
+
+A Fatia 4 não tem flag própria: `REDESIGN_APP_SHELL` escolhe a tela (§4.6 e §5.3).
 
 O prefixo separa, numa olhada na lista, o que é temporário do que é permanente — `SHOW_PENDING_MENU_ITEMS`,
 a flag que já existe, é de outra natureza e fica fora desse grupo.
@@ -272,6 +273,9 @@ O que muda nas regras acima:
   já a segura fora de produção, então a segunda flag só multiplicava combinações. A tela antiga
   continua para o shell antigo e é apagada no SUC-114, quando `dashboard-next` vira `dashboard`. O
   custo é não poder devolver só o Início à tela antiga.
+- **A aba Passageiros também não tem flag própria** (29/12/2026, SUC-157), pelo mesmo motivo e com o
+  mesmo custo. Como a flag do shell já está ligada em staging, a tela nova aparece lá assim que é
+  ligada na rota (SUC-168). Por isso esse é o último card da fatia, depois da API e de todas as telas.
 - **O teto de duas flags (§4.2) não impede começar as fatias 3 a 9**, porque nenhuma delas está
   ligada em produção. Na ativação final ele é ultrapassado de propósito, uma única vez. Depois dela,
   a prioridade é cortar: nenhum trabalho novo de redesign começa antes dos cortes.
@@ -289,7 +293,7 @@ dependência de API nova, e valor entregue.
 | 1   | **Login**                    | Fundação       | sim      | Recuperação de senha, aceite de convite e autocadastro de circuito **não existem hoje** (§7). O login em si usa a API atual.               |
 | 2   | **Shell do evento**          | Fundação       | parcial  | Faixa fixa, seletor de evento, abas, avatar, encerrar inscrições. Substitui `widgets/app-shell`. Pré-requisito de todas as abas.           |
 | 3   | **Visão geral**              | Shell          | sim      | Ocupação por poltrona é a maior dependência de backend do projeto. Inclui adicionar ônibus (§5.2).                                         |
-| 4   | **Passageiros + importação** | Shell          | sim      | Importação de planilha com classificação por RG.                                                                                           |
+| 4   | **Passageiros + importação** | Shell          | sim      | Importação de planilha com classificação por RG (§5.3).                                                                                    |
 | 5   | **Financeiro**               | Shell          | pouca    | Mais próximo do que já existe; bom candidato a adiantar se a API de ônibus atrasar.                                                        |
 | 6   | **Congregações**             | Shell          | sim      | Código de congregação e coordenador/assistente com convite.                                                                                |
 | 7   | **Ônibus**                   | Shell, Fatia 3 | sim      | Aba Ônibus, detalhe e edição, e exclusão com realocação e renumeração. Adicionar foi para a Fatia 3.                                       |
@@ -374,6 +378,39 @@ cá, e a **troca de poltrona** (SUC-150).
 **API nova da fatia:** cadastro de ônibus (SUC-144), alocação de poltronas (SUC-145), ocupação e
 passageiros por ônibus (SUC-146), ranking e pendências (SUC-147), troca de poltrona (SUC-150) e
 lugares livres para a congregação (SUC-152).
+
+### 5.3 Decisões da Fatia 4 (29/12/2026, SUC-8)
+
+A comparação entre o épico, o handoff e a API resultou nestas decisões do usuário. Algumas contrariam
+o protótipo; nesses casos, vale o que está aqui.
+
+| Decisão                                                                                                                             | Motivo                                                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Sem flag própria:** `REDESIGN_APP_SHELL` escolhe a tela, como na Visão geral.                                                     | A flag do shell já segura a tela fora de produção, e uma segunda só multiplicaria combinações. O custo é não poder devolver só esta aba à tela antiga (§4.6).      |
+| **Importar sem lugares suficientes é permitido.** A tela avisa e aceita, e quem não couber fica sem poltrona. O protótipo bloqueia. | É a regra da inscrição individual desde a Fatia 3 (§5.2). Bloquear travaria as congregações enquanto o circuito contrata mais ônibus.                              |
+| **Em lote, só "Registrar pagamento"**, quitando o saldo de cada um.                                                                 | "Mover de ônibus" depende da aba Ônibus, na Fatia 7 (SUC-11), e "Exportar" é da Fatia 8 (SUC-12).                                                                  |
+| **Inscrição com pagamento não pode ser removida** antes de os pagamentos serem removidos.                                           | Hoje a API apaga os pagamentos junto, sem aviso, e o valor recebido desaparece do financeiro. Muda no SUC-164.                                                     |
+| **Isenção, telefone e observações continuam** no cadastro. O protótipo não os mostra.                                               | São usados hoje, e o critério de corte (§6) exige paridade funcional. O desenho deles está no SUC-158.                                                             |
+| **A planilha é lida no navegador**, em `.xlsx` ou `.csv`, e só nome e RG vão para a API.                                            | O arquivo pode ter outros dados pessoais, que o sistema não precisa receber. O `.xls` antigo fica de fora: é outro formato, e dá para salvar de novo como `.xlsx`. |
+
+O valor por dia é o do evento (`ticketPrice`), e não os R$ 40 fixos do protótipo.
+
+**Base de passageiros.** A aba passa a mostrar os inscritos do evento, mas a base continua disponível
+para buscar alguém, corrigir nome e RG e excluir um nome. Onde ela fica e como funciona a exclusão
+estão em discussão no SUC-158, que registra o resultado aqui e cria os cards da API e da tela. A
+fatia não termina sem eles.
+
+**API nova da fatia:** permissão por congregação nas rotas de passageiros (SUC-159, entregue), busca
+por RG, ordenação e totais na lista (SUC-160), cadastros anteriores (SUC-161), importação (SUC-162) e
+recusa ao remover inscrição com pagamento (SUC-164). As regras da importação e da remoção estão nos
+requisitos do backend (`SUOAC_REQUISITOS_v2.md`, seções 2.3.5 e 2.3.6) e não se repetem aqui.
+
+**Decisões pendentes**, a cargo do usuário no início de cada card:
+
+- SUC-158: formato da base de passageiros.
+- SUC-161: o que fazer com o cadastro de quem mudou de congregação.
+- SUC-164: como mostrar o crédito ao tirar um dia de quem já pagou.
+- SUC-166: biblioteca que lê a planilha.
 
 ---
 
@@ -492,12 +529,15 @@ para a etapa que contém aquele campo.
 **Fatia 3 — Visão geral:** ônibus e poltronas, com um modelo de dados novo. A lista por card está na
 §5.2.
 
-**Demais fatias:** importação de planilha com deduplicação por RG, notificações, busca global,
-código de congregação, coordenador/assistente por congregação.
+**Fatia 4 — Passageiros e importação:** acréscimos na lista, cadastros anteriores e importação com
+classificação por RG. A lista por card está na §5.3.
+
+**Demais fatias:** notificações, busca global, código de congregação, coordenador/assistente por
+congregação.
 
 Regra de sequenciamento: **a flag de uma fatia não liga em staging antes da API dela estar em
-staging.** Construir a tela contra mock é aceitável como exploração; dar a fatia por pronta com mock
-não é.
+staging.** Numa fatia sem flag própria, a regra vale para o card que liga a tela na rota. Construir a
+tela contra mock é aceitável como exploração; dar a fatia por pronta com mock não é.
 
 ---
 
@@ -639,7 +679,7 @@ consome — a dependência front/API precisa ficar visível no mesmo board.
 | 1 — Login e acesso           | SUC-5  | histórias criadas  |
 | 2 — Shell do evento          | SUC-6  | histórias criadas  |
 | 3 — Visão geral e ocupação   | SUC-7  | histórias criadas  |
-| 4 — Passageiros e importação | SUC-8  | quebrar ao iniciar |
+| 4 — Passageiros e importação | SUC-8  | histórias criadas  |
 | 5 — Financeiro               | SUC-9  | quebrar ao iniciar |
 | 6 — Congregações             | SUC-10 | quebrar ao iniciar |
 | 7 — Ônibus                   | SUC-11 | quebrar ao iniciar |
@@ -647,11 +687,12 @@ consome — a dependência front/API precisa ficar visível no mesmo board.
 | 9 — Busca e notificações     | SUC-13 | quebrar ao iniciar |
 | 10 — Corte final             | SUC-14 | quebrar ao iniciar |
 
-As fatias 4 a 10 ganham histórias **no início da própria fatia**, não agora: o contrato de API de
+As fatias 5 a 10 ganham histórias **no início da própria fatia**, não agora: o contrato de API de
 cada uma muda o formato das histórias de front, e card escrito com seis meses de antecedência é card
 reescrito. A Fatia 2 foi quebrada em 28/10/2026, do SUC-96 ao SUC-116, mais o SUC-118, aberto
 durante o SUC-105 (§5.1). A devolução de evento cancelado (SUC-100) foi para o épico da Fatia 5.
 A Fatia 3 foi quebrada em 23/12/2026, do SUC-142 ao SUC-155 (§5.2).
+A Fatia 4 foi quebrada em 29/12/2026, do SUC-157 ao SUC-168 (§5.3).
 
 Labels em uso: `redesign`, `fatia-N`, `frontend`, `backend`, `design-system`, `feature-flags`,
 `corte-legado`, `divida-temporaria`, `decisao`, `testes`, `documentacao`, `bug`.
