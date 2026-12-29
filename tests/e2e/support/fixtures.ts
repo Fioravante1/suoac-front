@@ -4,6 +4,7 @@
  */
 import type { SessionUser } from "@/shared/auth";
 
+import * as overviewFixtures from "./overview-fixtures.mjs";
 import * as fixtures from "./shell-fixtures.mjs";
 
 export const {
@@ -17,6 +18,17 @@ export const {
   EVENT_E2E_CLOSE_ID,
   EVENT_E2E_FINALIZE_ID,
 } = fixtures;
+
+export const {
+  EVENT_OVERVIEW_ID,
+  EVENT_SEAT_SWAP_ID,
+  EVENT_SEAT_TAKEN_ID,
+  EVENT_ADD_BUSES_ID,
+  EVENT_WITHOUT_BUSES_ID,
+  EVENT_OCCUPANCY_DOWN_ID,
+  EVENT_CONGREGATION_ID,
+} = overviewFixtures;
+
 export interface E2eUser {
   user: SessionUser;
   accessToken: string;
@@ -30,6 +42,12 @@ export const CIRCUIT_COORDINATOR: E2eUser = {
 export const CIRCUIT_EMPTY_COORDINATOR: E2eUser = {
   user: fixtures.USERS.circuitEmptyCoordinator as SessionUser,
   accessToken: fixtures.TOKENS.circuitEmptyCoordinator,
+};
+
+/** O circuito grande da Visao geral nova. */
+export const OVERVIEW_COORDINATOR: E2eUser = {
+  user: fixtures.USERS.overviewCoordinator as SessionUser,
+  accessToken: fixtures.TOKENS.overviewCoordinator,
 };
 
 export const CONGREGATION_COORDINATOR: E2eUser = {
