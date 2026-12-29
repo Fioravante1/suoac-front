@@ -1,3 +1,29 @@
+/*
+ * A última linha do navy do resumo. Rola com ele até o topo da janela e fica ali, sobre o conteúdo
+ * e abaixo dos menus da faixa. Como o resumo, só existe a partir de 1280px.
+ */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: calc(var(--suoac-z-dropdown) - 1);
+  display: none;
+  flex-shrink: 0;
+  padding: 0 var(--suoac-space-10);
+  background: var(--suoac-color-navy);
+  transition: background-color var(--suoac-motion-theme) var(--suoac-motion-ease-standard);
+}
+
+@media (min-width: 80rem) {
+  .bar {
+    display: block;
+  }
+
+  /* O que a página rola até a vista, por âncora ou pelo Tab, para abaixo das abas. */
+  html:has(.bar) {
+    scroll-padding-top: calc(var(--suoac-event-tab-height) + var(--suoac-space-4));
+  }
+}
+
 /* Abas de 52px com um fio por cima; rolam na horizontal se um dia nao couberem. */
 .tabs {
   display: flex;

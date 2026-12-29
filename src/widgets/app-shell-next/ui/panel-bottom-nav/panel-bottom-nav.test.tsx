@@ -75,7 +75,7 @@ describe("PanelBottomNav", () => {
     render(<PanelBottomNav />);
 
     expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("href", "/dashboard");
-    expect(screen.getByRole("link", { name: "Passageiros" })).toHaveAttribute("href", "/events/event-1#inscricoes");
+    expect(screen.getByRole("link", { name: "Passageiros" })).toHaveAttribute("href", "/events/event-1");
     expect(screen.getByRole("link", { name: "Financeiro" })).toHaveAttribute("href", "/financial");
     expect(screen.getByRole("link", { name: "Mais" })).toHaveAttribute("href", "/more");
   });

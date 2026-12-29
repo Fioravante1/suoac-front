@@ -3,7 +3,7 @@ import { useRef, useState, type RefObject } from "react";
 import { BUS_FILTERS, type EventOccupancy } from "@/entities/bus";
 import { useIsPanelDesktop } from "@/shared/lib";
 
-import { DAY_STATES, getDayState, getOccupancyHint, useBusOccupancyState } from "../../model";
+import { DAY_STATES, getDayState, getDayTitle, getOccupancyHint, useBusOccupancyState } from "../../model";
 import { BusFilterBar } from "../bus-filter-bar";
 import { BusStage } from "../bus-stage";
 import { DaySelector } from "../day-selector";
@@ -67,6 +67,14 @@ export function EventOccupancyDetails({
   const hasBuses = getDayState(selectedDay) === DAY_STATES.WITH_BUSES;
   const hint = isDesktop || isSingleDay ? getOccupancyHint(selectedDay, isSingleDay) : undefined;
   const addBusToDay = onAddBus && (() => onAddBus(selectedDay.id, sectionRef));
+  // No dia sem ônibus, o botão é o do painel que ocupa o lugar das plantas.
+  const addBusFromHeader =
+    canAddBus && hasBuses && onAddBus
+      ? {
+          dayTitle: getDayTitle(selectedDay),
+          onAdd: (buttonRef: RefObject<HTMLElement | null>) => onAddBus(selectedDay.id, buttonRef),
+        }
+      : undefined;
   const selectBus = onSelectBus && ((busId: string) => onSelectBus(busId, sectionRef));
   const addBusFromList =
     onAddBus &&
@@ -98,6 +106,7 @@ export function EventOccupancyDetails({
         hint={hint}
         hasLegend={isDesktop && hasBuses}
         hasBusesLink={!isDesktop && hasBuses}
+        addBus={addBusFromHeader}
       />
 
       {!isSingleDay && (
@@ -131,6 +140,7 @@ export function EventOccupancyDetails({
               key={`${selectedDay.id}-${state.filter}`}
               buses={isDesktop ? state.pageBuses : state.filteredBuses}
               isDesktop={isDesktop}
+              isGoingBack={state.isGoingBack}
               onSelectBus={selectBus}
               onClearFilter={clearFilter}
             />

@@ -23,7 +23,7 @@ describe("getPanelNavItems", () => {
   });
 
   it("leva Passageiros aos inscritos do evento selecionado, como a aba do desktop", () => {
-    expect(item(PANEL_NAV_IDS.PASSENGERS).href).toBe("/events/event-1#inscricoes");
+    expect(item(PANEL_NAV_IDS.PASSENGERS).href).toBe("/events/event-1");
   });
 
   it("sem evento, leva Passageiros ao cadastro do circuito", () => {

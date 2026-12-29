@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { BusSeatMap, countFreeSeats, type BusOccupancy } from "@/entities/bus";
 import { pluralize } from "@/shared/lib";
 import { PanelAction } from "@/shared/ui/panel-action";
@@ -7,6 +9,8 @@ import styles from "./bus-stage.module.css";
 type BusStageProps = Readonly<{
   buses: BusOccupancy[];
   isDesktop: boolean;
+  /** Os ônibus chegam da esquerda, e não da direita. */
+  isGoingBack?: boolean;
   /** Abre os passageiros do ônibus. Sem ela, a ação aparece com "Em breve". */
   onSelectBus?: (busId: string) => void;
   onClearFilter: () => void;
@@ -14,21 +18,48 @@ type BusStageProps = Readonly<{
 
 /**
  * Os ônibus do dia: no desktop, as plantas em pé, lado a lado; no celular e no tablet, um
- * carrossel de cartões com a planta deitada.
+ * carrossel de cartões com a planta deitada. A vaga inteira abre o ônibus: o botão "Passageiros" se
+ * estende sobre a planta, para o teclado ter uma parada só por ônibus.
  */
-export function BusStage({ buses, isDesktop, onSelectBus, onClearFilter }: BusStageProps) {
+export function BusStage({ buses, isDesktop, isGoingBack = false, onSelectBus, onClearFilter }: BusStageProps) {
   function getFreeText(bus: BusOccupancy): string {
     const free = countFreeSeats(bus);
 
     return free === 0 ? "Lotado" : `${free} ${pluralize(free, "livre", "livres")}`;
   }
 
-  function renderBay(bus: BusOccupancy) {
+  // Com a empresa em um só deles, os outros guardam a linha, para os textos ficarem alinhados.
+  const hasCompany = buses.some((bus) => bus.label);
+
+  function renderCompany(bus: BusOccupancy) {
     return (
-      <li key={bus.id} className={styles.bay} data-full={countFreeSeats(bus) === 0 || undefined}>
-        <BusSeatMap bus={bus} orientation="vertical" />
+      hasCompany && (
+        <span className={styles.company} title={bus.label ?? undefined}>
+          {bus.label}
+        </span>
+      )
+    );
+  }
+
+  // O atraso de cada um na entrada sai da posição.
+  function getEntryStyle(index: number) {
+    return { "--bus-index": index } as CSSProperties;
+  }
+
+  function renderBay(bus: BusOccupancy, index: number) {
+    return (
+      <li
+        key={bus.id}
+        className={styles.bay}
+        data-full={countFreeSeats(bus) === 0 || undefined}
+        style={getEntryStyle(index)}
+      >
+        <span className={styles.plan}>
+          <BusSeatMap bus={bus} orientation="vertical" />
+        </span>
         <div className={styles.caption}>
           <span className={styles.name}>Ônibus {bus.number}</span>
+          {renderCompany(bus)}
           <span className={styles.free}>{getFreeText(bus)}</span>
           {onSelectBus && (
             <button
@@ -59,15 +90,21 @@ export function BusStage({ buses, isDesktop, onSelectBus, onClearFilter }: BusSt
             {bus.occupiedSeats.length}/{bus.capacity}
           </span>
         </span>
+        {renderCompany(bus)}
         <BusSeatMap bus={bus} orientation="horizontal" />
         <span className={styles.free}>{getFreeText(bus)}</span>
       </>
     );
   }
 
-  function renderCard(bus: BusOccupancy) {
+  function renderCard(bus: BusOccupancy, index: number) {
     return (
-      <li key={bus.id} className={styles.slide} data-full={countFreeSeats(bus) === 0 || undefined}>
+      <li
+        key={bus.id}
+        className={styles.slide}
+        data-full={countFreeSeats(bus) === 0 || undefined}
+        style={getEntryStyle(index)}
+      >
         {onSelectBus && (
           <button type="button" className={styles.card} onClick={() => onSelectBus(bus.id)}>
             {renderCardContent(bus)}
@@ -89,7 +126,7 @@ export function BusStage({ buses, isDesktop, onSelectBus, onClearFilter }: BusSt
 
   if (isDesktop) {
     return (
-      <ul className={styles.stage} aria-label="Ônibus do dia">
+      <ul className={styles.stage} aria-label="Ônibus do dia" data-back={isGoingBack || undefined}>
         {buses.map(renderBay)}
       </ul>
     );

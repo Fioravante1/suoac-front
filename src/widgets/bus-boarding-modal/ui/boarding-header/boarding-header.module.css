@@ -30,7 +30,9 @@
   font-weight: var(--suoac-font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
+  transition:
+    background-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard),
+    border-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
 }
 
 .back:hover,
@@ -72,6 +74,26 @@
   line-height: var(--suoac-line-height-tight);
 }
 
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--suoac-space-2);
+  min-width: 0;
+}
+
+.title {
+  flex-shrink: 0;
+}
+
+.company {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .day {
   color: var(--suoac-color-text-secondary);
   font-size: var(--suoac-font-size-caption);
@@ -83,7 +105,8 @@
 }
 
 .stats,
-.wideOnly {
+.wideOnly,
+.escHint {
   display: none;
 }
 
@@ -92,7 +115,7 @@
     grid-template-areas:
       "back . neighbors"
       "heading stats stats";
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
     align-items: end;
     gap: 22px var(--suoac-space-6);
     padding: 0;
@@ -104,6 +127,12 @@
   .neighbor {
     padding: 0 14px;
     border-color: var(--suoac-color-border);
+    background: var(--suoac-color-surface);
+  }
+
+  .back:hover,
+  .neighbor:hover:not(:disabled) {
+    border-color: var(--suoac-color-border-strong);
     background: var(--suoac-color-surface);
   }
 
@@ -125,6 +154,14 @@
     font-size: var(--suoac-font-size-event-title);
     line-height: 1.1;
     letter-spacing: -0.03em;
+  }
+
+  .titleRow {
+    gap: var(--suoac-space-3);
+  }
+
+  .company {
+    font-size: var(--suoac-font-size-lead);
   }
 
   .day {
@@ -187,6 +224,18 @@
 }
 
 @media (min-width: 80rem) {
+  .neighbors {
+    align-items: center;
+  }
+
+  .escHint {
+    display: inline;
+    margin-right: var(--suoac-space-1);
+    color: var(--suoac-color-text-secondary);
+    font-size: var(--suoac-font-size-label);
+    white-space: nowrap;
+  }
+
   .title {
     font-size: 2.75rem;
   }

@@ -35,6 +35,19 @@ describe("useBusOccupancyState", () => {
     expect(numbers(result.current.filteredBuses)).toEqual([1, 2, 3, 4]);
   });
 
+  it("diz se a navegação voltou, e recomeça para a frente ao trocar o filtro ou o dia", () => {
+    const { result } = renderHook(() => useBusOccupancyState(DAYS));
+    expect(result.current.isGoingBack).toBe(false);
+
+    act(() => result.current.setPage(2));
+    expect(result.current.isGoingBack).toBe(false);
+    act(() => result.current.setPage(1));
+    expect(result.current.isGoingBack).toBe(true);
+
+    act(() => result.current.selectFilter(BUS_FILTERS.FULL));
+    expect(result.current.isGoingBack).toBe(false);
+  });
+
   it("volta à primeira página e ao filtro Todos ao trocar o dia", () => {
     const { result } = renderHook(() => useBusOccupancyState(DAYS));
 

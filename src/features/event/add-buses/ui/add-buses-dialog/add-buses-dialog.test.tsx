@@ -99,15 +99,50 @@ describe("AddBusesDialog", () => {
     expect(firstRow).toHaveTextContent(/Sex.*1.*3 ônibus.*16%/);
   });
 
-  it("limita a quantidade de 1 a 5", () => {
+  it("limita a quantidade de 1 a 50", () => {
     render(<AddBusesDialog eventId="event-1" onClose={vi.fn()} initialDayId="fri" />);
     const increase = screen.getByRole("button", { name: "Aumentar a quantidade" });
 
     expect(screen.getByRole("button", { name: "Diminuir a quantidade" })).toBeDisabled();
-    Array.from({ length: 6 }).forEach(() => fireEvent.click(increase));
+    fireEvent.change(screen.getByRole("textbox", { name: "Quantidade" }), { target: { value: "49" } });
+    fireEvent.click(increase);
 
     expect(increase).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Adicionar 5 ônibus" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Adicionar 50 ônibus" })).toBeInTheDocument();
+  });
+
+  it("envia a quantidade digitada", async () => {
+    render(<AddBusesDialog eventId="event-1" onClose={vi.fn()} initialDayId="fri" />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Quantidade" }), { target: { value: "4" } });
+
+    expect(screen.getByText("+184 lugares por dia")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar 4 ônibus" }));
+
+    await waitFor(() => expect(mocks.mutateAsync).toHaveBeenCalledWith({ eventDayIds: ["fri"], quantity: 4 }));
+  });
+
+  it.each(["0", "51"])("com %s digitado, avisa o limite e não envia", (value) => {
+    render(<AddBusesDialog eventId="event-1" onClose={vi.fn()} initialDayId="fri" />);
+    const field = screen.getByRole("textbox", { name: "Quantidade" });
+    fireEvent.change(field, { target: { value } });
+
+    expect(field).toBeInvalid();
+    expect(field).toHaveAccessibleDescription("De 1 a 50 ônibus por dia de cada vez.");
+    expect(screen.getByRole("button", { name: "Adicionar" })).toBeDisabled();
+    fireEvent.submit(getForm());
+    expect(mocks.mutateAsync).not.toHaveBeenCalled();
+  });
+
+  it("deixa apagar o número para digitar outro, e volta a 1 se sair com o campo vazio", () => {
+    render(<AddBusesDialog eventId="event-1" onClose={vi.fn()} initialDayId="fri" />);
+    const field = screen.getByRole("textbox", { name: "Quantidade" });
+
+    fireEvent.change(field, { target: { value: "" } });
+    expect(field).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Adicionar" })).toBeDisabled();
+
+    fireEvent.blur(field);
+    expect(field).toHaveValue("1");
   });
 
   it("não deixa escolher o dia cancelado, nem quando ele vem como dia inicial", () => {
@@ -190,11 +225,11 @@ describe("AddBusesDialog", () => {
     const onClose = vi.fn();
     render(<AddBusesDialog eventId="event-1" onClose={onClose} initialDayId="fri" />);
 
-    fireEvent.change(screen.getByLabelText(/Empresa ou placa/), { target: { value: " ABC-1D23 " } });
+    fireEvent.change(screen.getByLabelText(/Empresa/), { target: { value: " Viação Cometa " } });
     fireEvent.submit(getForm());
 
     await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
-    expect(mocks.mutateAsync).toHaveBeenCalledWith({ eventDayIds: ["fri"], quantity: 1, label: "ABC-1D23" });
+    expect(mocks.mutateAsync).toHaveBeenCalledWith({ eventDayIds: ["fri"], quantity: 1, label: "Viação Cometa" });
   });
 
   it("mostra o erro da API sem fechar nem perder o preenchimento", async () => {
@@ -202,14 +237,14 @@ describe("AddBusesDialog", () => {
     mocks.mutateAsync.mockResolvedValue({ success: false, error: "Evento finalizado" });
     render(<AddBusesDialog eventId="event-1" onClose={onClose} initialDayId="fri" />);
 
-    fireEvent.change(screen.getByLabelText(/Empresa ou placa/), { target: { value: "ABC-1D23" } });
+    fireEvent.change(screen.getByLabelText(/Empresa/), { target: { value: "Viação Cometa" } });
     fireEvent.submit(getForm());
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Evento finalizado");
     expect(screen.getByRole("alert")).toHaveFocus();
     expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: "nearest" });
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByLabelText(/Empresa ou placa/)).toHaveValue("ABC-1D23");
+    expect(screen.getByLabelText(/Empresa/)).toHaveValue("Viação Cometa");
     expect(screen.getByRole("checkbox", { name: /Sexta/ })).toBeChecked();
   });
 

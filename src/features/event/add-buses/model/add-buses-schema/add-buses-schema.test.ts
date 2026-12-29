@@ -15,7 +15,7 @@ describe("addBusesSchema", () => {
     expect(result.error?.issues[0]?.message).toBe(ADD_BUSES_ERRORS.DAY_REQUIRED);
   });
 
-  it.each([0, 6, 1.5])("recusa a quantidade %s", (quantity) => {
+  it.each([0, 51, 1.5])("recusa a quantidade %s", (quantity) => {
     expect(addBusesSchema.safeParse({ ...values, quantity }).success).toBe(false);
   });
 

@@ -1,12 +1,11 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 
+import { hasRestroom } from "@/entities/bus";
+
 import { findNextSeat, getSeatStep, type BoardingSeat } from "../../model";
 import { PAYMENT_TONE_CLASS, PaymentMarker } from "../payment-marker";
 
 import styles from "./bus-plan.module.css";
-
-/** A fileira da porta do meio, a oitava. Ônibus menor que isso não a tem. */
-const DOOR_ROW = 7;
 
 type BusPlanProps = Readonly<{
   label: string;
@@ -19,10 +18,16 @@ type BusPlanProps = Readonly<{
 /**
  * A planta do ônibus com o nome em cada poltrona: em pé no celular, deitada nas outras larguras. É
  * uma parada só do Tab, e as setas andam entre as poltronas que podem ser escolhidas.
+ *
+ * O ônibus chega de frente ao montar. Com alguém já escolhido, como no fim de uma troca, ele aparece
+ * parado: a tela rola até a poltrona, e o ônibus em movimento daria a posição errada.
  */
 export function BusPlan({ label, seats, isLocked = false, onSelect }: BusPlanProps) {
   const planRef = useRef<HTMLDivElement>(null);
   const [visitedNumber, setVisitedNumber] = useState<number | null>(null);
+
+  // Desligada ao chegar: no celular, esconder e mostrar a aba da planta repetiria a entrada.
+  const [isArriving, setIsArriving] = useState(() => !seats.some((seat) => seat.isSelected));
 
   const selectable = seats.filter((seat) => seat.isSelectable);
   const tabStop =
@@ -50,22 +55,24 @@ export function BusPlan({ label, seats, isLocked = false, onSelect }: BusPlanPro
 
   return (
     <div className={styles.stage}>
-      <div className={styles.bus} style={{ "--row-count": rowCount } as CSSProperties}>
+      <div
+        className={styles.bus}
+        style={{ "--row-count": rowCount } as CSSProperties}
+        data-arriving={isArriving || undefined}
+        onAnimationEnd={() => setIsArriving(false)}
+      >
         <span className={styles.windshield} aria-hidden="true" />
         <span className={styles.steeringWheel} aria-hidden="true" />
         <span className={styles.front} aria-hidden="true">
           Frente
         </span>
+        <span className={styles.door} aria-hidden="true">
+          Porta
+        </span>
         <span className={styles.frontWheels} aria-hidden="true" />
         <span className={styles.backWheels} aria-hidden="true" />
 
         <div ref={planRef} className={styles.seats} role="group" aria-label={label}>
-          {rowCount > DOOR_ROW && (
-            <span className={styles.door} aria-hidden="true">
-              Porta
-            </span>
-          )}
-
           {seats.map((seat) => (
             <button
               key={seat.number}
@@ -76,6 +83,7 @@ export function BusPlan({ label, seats, isLocked = false, onSelect }: BusPlanPro
               data-kind={seat.kind}
               data-payment={seat.paymentStatus ?? undefined}
               aria-label={seat.description}
+              title={seat.description}
               aria-pressed={seat.isSelectable ? seat.isSelected : undefined}
               disabled={!seat.isSelectable}
               aria-disabled={isLocked || undefined}
@@ -91,8 +99,15 @@ export function BusPlan({ label, seats, isLocked = false, onSelect }: BusPlanPro
               <span className={styles.name}>{seat.label}</span>
             </button>
           ))}
+
+          {hasRestroom(seats) && (
+            <span className={styles.restroom} aria-hidden="true">
+              Banheiro
+            </span>
+          )}
         </div>
       </div>
+      <span className={styles.road} aria-hidden="true" />
     </div>
   );
 }
