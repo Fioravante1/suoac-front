@@ -136,7 +136,7 @@ function renderModal(event: Event = EVENT) {
 const getCard = () => screen.getByRole("region", { name: /Passageiro da poltrona/ });
 
 async function openLucia() {
-  fireEvent.click(await screen.findByRole("button", { name: "Poltrona 14, Lúcia Ferreira, Parcial" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Poltrona 14, Lúcia F., Parcial" }));
 }
 
 async function chooseSeat(number: number) {
@@ -183,7 +183,7 @@ describe("BusBoardingModal", () => {
     renderModal();
     fireEvent.click(await screen.findByRole("button", { name: /^2\s*Ana Souza/ }));
 
-    const seat = screen.getByRole("button", { name: "Poltrona 2, Ana Souza, Pago" });
+    const seat = screen.getByRole("button", { name: "Poltrona 2, Ana S., Pago" });
     expect(seat).toHaveAttribute("aria-pressed", "true");
     expect(within(getCard()).queryByRole("button", { name: "Registrar pagamento" })).not.toBeInTheDocument();
 
@@ -193,12 +193,12 @@ describe("BusBoardingModal", () => {
 
   it("anda para o ônibus vizinho do dia e para no limite", async () => {
     renderModal();
-    await screen.findByRole("button", { name: /Lúcia Ferreira, Parcial/ });
+    await screen.findByRole("button", { name: /Lúcia F\., Parcial/ });
     expect(screen.getByRole("button", { name: "Ônibus anterior" })).toBeDisabled();
 
     fireEvent.click(screen.getByRole("button", { name: "Próximo ônibus, ônibus 7" }));
 
-    expect(await screen.findByRole("button", { name: "Poltrona 1, Caio Lima, Pago" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Poltrona 1, Caio L., Pago" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Próximo ônibus" })).toBeDisabled();
   });
 
@@ -399,14 +399,14 @@ describe("BusBoardingModal", () => {
   it("depois da troca, fechar a ficha leva o foco à poltrona nova", async () => {
     renderModal();
     // No navegador o clique dá o foco; aqui, não.
-    (await screen.findByRole("button", { name: "Poltrona 14, Lúcia Ferreira, Parcial" })).focus();
+    (await screen.findByRole("button", { name: "Poltrona 14, Lúcia F., Parcial" })).focus();
     await chooseSeat(19);
     fireEvent.click(screen.getByRole("button", { name: "Confirmar troca" }));
     await waitFor(() => expect(mocks.toast.success).toHaveBeenCalled());
 
     fireEvent.click(screen.getByRole("button", { name: "Fechar ficha" }));
 
-    expect(screen.getByRole("button", { name: "Poltrona 19, Lúcia Ferreira, Parcial" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Poltrona 19, Lúcia F., Parcial" })).toHaveFocus();
   });
 
   it("os totais acompanham a lista mesmo com a ocupação do evento atrasada", async () => {
@@ -418,7 +418,7 @@ describe("BusBoardingModal", () => {
         : respond(url, options),
     );
     renderModal();
-    await screen.findByRole("button", { name: /Lúcia Ferreira, Parcial/ });
+    await screen.findByRole("button", { name: /Lúcia F\., Parcial/ });
 
     expect(screen.getAllByRole("definition").map((item) => item.textContent)).toEqual(["3/46", "43", "1"]);
   });
@@ -426,13 +426,13 @@ describe("BusBoardingModal", () => {
   it("atualiza a ocupação do dia ao mudar de ônibus e ao começar uma troca", async () => {
     const countOccupancyCalls = () => mocks.httpClient.mock.calls.filter(([url]) => url.endsWith("/occupancy")).length;
     renderModal();
-    await screen.findByRole("button", { name: /Lúcia Ferreira, Parcial/ });
+    await screen.findByRole("button", { name: /Lúcia F\., Parcial/ });
     expect(countOccupancyCalls()).toBe(1);
 
     fireEvent.click(screen.getByRole("button", { name: "Próximo ônibus, ônibus 7" }));
     await waitFor(() => expect(countOccupancyCalls()).toBe(2));
 
-    fireEvent.click(await screen.findByRole("button", { name: "Poltrona 1, Caio Lima, Pago" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Poltrona 1, Caio L., Pago" }));
     fireEvent.click(screen.getByRole("button", { name: "Trocar poltrona" }));
     await waitFor(() => expect(countOccupancyCalls()).toBe(3));
   });
@@ -445,6 +445,6 @@ describe("BusBoardingModal", () => {
     mocks.httpClient.mockImplementation(async (url, options) => respond(url, options));
     fireEvent.click(retry);
 
-    expect(await screen.findByRole("button", { name: /Lúcia Ferreira, Parcial/ })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /Lúcia F\., Parcial/ })).toBeInTheDocument();
   });
 });
