@@ -12,7 +12,7 @@ import {
   type E2eUser,
 } from "./support/fixtures";
 import { authenticateContext } from "./support/session";
-import { THEMES, VIEWPORTS, fitViewportToContent, settleImages } from "./support/visual";
+import { THEMES, VIEWPORTS, fitViewportToContent, settleImages, waitForFrames } from "./support/visual";
 
 /**
  * Regressao visual do shell novo (SUC-116), nos dois temas e nas tres larguras do
@@ -143,17 +143,6 @@ async function waitForSettledPanel(page: Page, scenario: Scenario, width: number
   await scenario.expectSettled(page, width >= DESKTOP_MIN_WIDTH);
   await expect(page.getByRole("status")).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
-}
-
-/**
- * Deixa o navegador pintar dois quadros depois de a janela mudar de tamanho. A barra de baixo do
- * tablet e uma pilula com sombra e desfoque, e rasterizada no meio da mudanca ela diferia da
- * baseline em tons dos cantos (1 nivel em dezenas de pixels), de vez em quando.
- */
-function waitForFrames(page: Page): Promise<void> {
-  return page.evaluate(
-    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
-  );
 }
 
 for (const scenario of SCENARIOS) {

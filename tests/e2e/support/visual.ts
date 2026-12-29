@@ -50,3 +50,14 @@ export async function fitViewportToContent(page: Page, width: number): Promise<v
   // janela, e a primeira altura pode nao ser a final.
   await page.setViewportSize({ width, height: await measureHeight() });
 }
+
+/**
+ * Deixa o navegador pintar dois quadros depois de a janela mudar de tamanho. A barra de baixo do
+ * tablet e uma pilula com sombra e desfoque, e rasterizada no meio da mudanca ela diferia da
+ * baseline em tons dos cantos (1 nivel em dezenas de pixels), de vez em quando.
+ */
+export function waitForFrames(page: Page): Promise<void> {
+  return page.evaluate(
+    () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
+}
