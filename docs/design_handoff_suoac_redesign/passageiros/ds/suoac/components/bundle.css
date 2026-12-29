@@ -1,0 +1,2606 @@
+@import "https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap";
+/* _ds_bundle.css */
+
+
+/* src/shared/ui/toast/toast-item.module.css */
+.toast_item_toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-3) var(--suoac-space-4);
+  border: 1px solid var(--suoac-color-border);
+  border-left-width: 4px;
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-surface);
+  box-shadow: var(--suoac-shadow-lg);
+  animation: toast_item_toast-in 200ms ease;
+}
+@keyframes toast_item_toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast_item_toast {
+    animation: none;
+  }
+}
+.toast_item_icon {
+  display: flex;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.toast_item_message {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--suoac-font-size-small);
+  line-height: var(--suoac-line-height-body);
+  color: var(--suoac-color-text-primary);
+  overflow-wrap: anywhere;
+}
+.toast_item_action {
+  flex-shrink: 0;
+  align-self: center;
+  border: none;
+  background: transparent;
+  padding: var(--suoac-space-1) var(--suoac-space-2);
+  border-radius: var(--suoac-radius-sm);
+  color: var(--suoac-color-primary);
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-semibold);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.toast_item_action:hover {
+  background: var(--suoac-color-primary-light);
+}
+.toast_item_action:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+.toast_item_close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: none;
+  background: transparent;
+  border-radius: var(--suoac-radius-sm);
+  color: var(--suoac-color-text-secondary);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.toast_item_close:hover {
+  background: var(--suoac-color-surface-muted);
+  color: var(--suoac-color-text-primary);
+}
+.toast_item_close:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+.toast_item_success {
+  border-color: var(--suoac-color-success);
+  border-left-color: var(--suoac-color-success);
+  background: var(--suoac-color-success-soft);
+}
+.toast_item_success .toast_item_icon {
+  color: var(--suoac-color-success);
+}
+.toast_item_error {
+  border-color: var(--suoac-color-critical);
+  border-left-color: var(--suoac-color-critical);
+  background: var(--suoac-color-critical-soft);
+}
+.toast_item_error .toast_item_icon {
+  color: var(--suoac-color-critical);
+}
+.toast_item_info {
+  border-color: var(--suoac-color-info);
+  border-left-color: var(--suoac-color-info);
+  background: var(--suoac-color-info-soft);
+}
+.toast_item_info .toast_item_icon {
+  color: var(--suoac-color-info);
+}
+.toast_item_warning {
+  border-color: var(--suoac-color-attention);
+  border-left-color: var(--suoac-color-attention);
+  background: var(--suoac-color-attention-soft);
+}
+.toast_item_warning .toast_item_icon {
+  color: var(--suoac-color-attention);
+}
+
+/* src/shared/ui/toast/toaster.module.css */
+.toaster_region {
+  position: fixed;
+  top: var(--suoac-space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--suoac-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-2);
+  width: min(100% - var(--suoac-space-8), 26rem);
+  pointer-events: none;
+}
+@media (min-width: 48rem) {
+  .toaster_region {
+    top: var(--suoac-space-6);
+    right: var(--suoac-space-6);
+    left: auto;
+    transform: none;
+  }
+}
+
+/* .design-sync/app-shell.css */
+:root,
+[data-theme=light] {
+  --font-geist-sans: "Geist";
+  --font-geist-mono: "Geist Mono";
+}
+
+/* src/shared/ui/action-menu/action-menu.module.css */
+.action_menu_root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.action_menu_trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--suoac-button-height-sm);
+  min-width: var(--suoac-button-height-sm);
+  height: var(--suoac-button-height-sm);
+  padding: 0;
+  border: 1px solid var(--suoac-color-border-strong);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+.action_menu_trigger:hover,
+.action_menu_trigger:focus-visible {
+  background: var(--suoac-color-surface-muted);
+  border-color: var(--suoac-color-border-strong);
+}
+.action_menu_trigger:focus-visible {
+  outline: 2px solid var(--suoac-color-info);
+  outline-offset: 2px;
+}
+.action_menu_trigger::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--suoac-space-2));
+  z-index: 11;
+  padding: var(--suoac-space-1) var(--suoac-space-2);
+  border-radius: var(--suoac-radius-sm);
+  background: var(--suoac-color-text-primary);
+  color: var(--suoac-color-text-inverse);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+  line-height: var(--suoac-line-height-tight);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(var(--suoac-space-1));
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+.action_menu_trigger:hover::after,
+.action_menu_trigger:focus-visible::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+.action_menu_panel {
+  position: fixed;
+  z-index: var(--suoac-z-dropdown);
+  display: flex;
+  flex-direction: column;
+  width: 12rem;
+  padding: var(--suoac-space-1);
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-surface);
+  box-shadow: var(--suoac-shadow-sm);
+  transform: translateX(-100%);
+  visibility: hidden;
+}
+.action_menu_panelAboveModal {
+  z-index: var(--suoac-z-modal-dropdown);
+}
+.action_menu_item {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-2);
+  min-height: var(--suoac-button-height-sm);
+  width: 100%;
+  padding: 0 var(--suoac-space-3);
+  border: 0;
+  border-radius: var(--suoac-radius-sm);
+  background: transparent;
+  color: var(--suoac-color-text-primary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+  text-align: left;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.action_menu_item:hover,
+.action_menu_item:focus-visible {
+  background: var(--suoac-color-surface-muted);
+}
+.action_menu_item:focus-visible {
+  outline: 2px solid var(--suoac-color-info);
+  outline-offset: 2px;
+}
+.action_menu_item:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.action_menu_itemDanger {
+  color: var(--suoac-color-critical);
+}
+.action_menu_itemDanger:hover,
+.action_menu_itemDanger:focus-visible {
+  background: var(--suoac-color-critical-soft);
+}
+
+/* src/shared/ui/badge/badge.module.css */
+.badge_badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--suoac-space-1);
+  padding: var(--suoac-space-1) var(--suoac-space-3);
+  border-radius: var(--suoac-radius-pill);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+  line-height: var(--suoac-line-height-tight);
+  white-space: nowrap;
+  user-select: none;
+}
+.badge_variant-success {
+  background-color: var(--suoac-color-success-soft);
+  color: var(--suoac-color-success);
+}
+.badge_variant-critical {
+  background-color: var(--suoac-color-critical-soft);
+  color: var(--suoac-color-critical);
+}
+.badge_variant-attention {
+  background-color: var(--suoac-color-attention-soft);
+  color: #8a6d00;
+}
+.badge_variant-info {
+  background-color: var(--suoac-color-info-soft);
+  color: var(--suoac-color-info);
+}
+.badge_variant-neutral {
+  background-color: var(--suoac-color-surface);
+  color: var(--suoac-color-text-secondary);
+  border: 1px solid var(--suoac-color-border-strong);
+}
+
+/* src/shared/ui/button/button.module.css */
+.button_button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--suoac-space-2);
+  height: var(--suoac-button-height);
+  padding: 0 var(--suoac-space-6);
+  border-radius: 12px;
+  font-family: var(--suoac-font-family-sans);
+  font-size: var(--suoac-font-size-body);
+  font-weight: var(--suoac-font-weight-medium);
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  border: none;
+  outline: none;
+}
+.button_button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.button_button.button_fullWidth {
+  width: 100%;
+}
+.button_variant-primary {
+  background-color: var(--suoac-color-primary);
+  color: var(--suoac-color-text-inverse);
+}
+.button_variant-primary:hover:not(:disabled) {
+  background-color: var(--suoac-color-primary-dark);
+}
+.button_variant-secondary {
+  background-color: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+  border: 1px solid var(--suoac-color-border-strong);
+}
+.button_variant-secondary:hover:not(:disabled) {
+  background-color: var(--suoac-color-surface-muted);
+}
+.button_variant-ghost {
+  background-color: transparent;
+  color: var(--suoac-color-text-primary);
+}
+.button_variant-ghost:hover:not(:disabled) {
+  background-color: var(--suoac-color-surface-muted);
+}
+.button_variant-destructive {
+  background-color: var(--suoac-color-critical);
+  color: var(--suoac-color-text-inverse);
+}
+.button_variant-destructive:hover:not(:disabled) {
+  background-color: var(--suoac-color-critical-dark);
+}
+.button_size-small {
+  height: var(--suoac-button-height-sm);
+  font-size: var(--suoac-font-size-small);
+  padding: 0 var(--suoac-space-4);
+  gap: var(--suoac-space-1);
+}
+
+/* src/shared/ui/card/card.module.css */
+.card_card {
+  background-color: var(--suoac-color-surface);
+  border-radius: var(--suoac-radius-xl);
+  padding: var(--suoac-card-padding);
+  box-shadow: var(--suoac-shadow-sm);
+  border: 1px solid var(--suoac-color-border);
+}
+
+/* src/shared/ui/checkbox/checkbox.module.css */
+.checkbox_checkbox {
+  display: flex;
+}
+.checkbox_input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+.checkbox_label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+  color: var(--suoac-color-text-primary);
+  cursor: pointer;
+}
+.checkbox_box {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: var(--suoac-radius-xs);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--suoac-color-border-strong);
+  transition: background-color var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard), box-shadow var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard);
+}
+.checkbox_check {
+  color: var(--suoac-color-on-primary);
+  opacity: 0;
+  transition: opacity var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard);
+}
+.checkbox_input:checked + .checkbox_label .checkbox_box {
+  background: var(--suoac-color-primary);
+  box-shadow: none;
+}
+.checkbox_input:checked + .checkbox_label .checkbox_check {
+  opacity: 1;
+}
+.checkbox_input:focus-visible + .checkbox_label .checkbox_box {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+.checkbox_input:disabled + .checkbox_label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+@media (pointer: coarse) {
+  .checkbox_label {
+    min-height: 2.75rem;
+  }
+}
+
+/* src/shared/ui/modal/modal.module.css */
+.modal_overlay {
+  position: fixed;
+  inset: 0;
+  background-color: var(--suoac-color-scrim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--suoac-space-4);
+  z-index: var(--suoac-z-modal);
+  animation: modal_fadeIn 0.15s ease-out;
+}
+.modal_dialog {
+  background: var(--suoac-color-surface);
+  border-radius: var(--suoac-radius-lg);
+  box-shadow: var(--suoac-shadow-md);
+  width: 100%;
+  max-width: 32rem;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  border: none;
+  padding: 0;
+  animation: modal_slideUp 0.2s ease-out;
+}
+.modal_dialog::backdrop {
+  display: none;
+}
+.modal_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--suoac-space-5) var(--suoac-space-6);
+  border-bottom: 1px solid var(--suoac-color-border);
+}
+.modal_title {
+  font-size: var(--suoac-font-size-h3);
+  font-weight: var(--suoac-font-weight-semibold);
+  color: var(--suoac-color-text-primary);
+}
+.modal_closeButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  background: transparent;
+  border-radius: var(--suoac-radius-sm);
+  color: var(--suoac-color-text-secondary);
+  cursor: pointer;
+  font-size: 1.25rem;
+  transition: background-color 0.15s ease;
+}
+.modal_closeButton:hover {
+  background-color: var(--suoac-color-surface-muted);
+}
+.modal_body {
+  padding: var(--suoac-space-6);
+  overflow-y: auto;
+  flex: 1;
+}
+.modal_footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-4) var(--suoac-space-6);
+  border-top: 1px solid var(--suoac-color-border);
+}
+@keyframes modal_fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes modal_slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* src/shared/ui/spinner/spinner.module.css */
+.spinner_spinner {
+  display: inline-block;
+  border: 3px solid var(--suoac-color-border);
+  border-top-color: var(--suoac-color-primary);
+  border-radius: 50%;
+  animation: spinner_spin 0.6s linear infinite;
+}
+.spinner_sizeSmall {
+  width: 1rem;
+  height: 1rem;
+  border-width: 2px;
+}
+.spinner_sizeMedium {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.spinner_sizeLarge {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-width: 4px;
+}
+@keyframes spinner_spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* src/shared/ui/confirm-dialog/confirm-dialog.module.css */
+.confirm_dialog_message {
+  font-size: var(--suoac-font-size-body);
+  color: var(--suoac-color-text-secondary);
+  line-height: var(--suoac-line-height-body);
+}
+
+/* src/shared/ui/table/table.module.css */
+.table_wrapper {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.table_table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--suoac-font-size-small);
+}
+.table_header {
+  border-bottom: 1px solid var(--suoac-color-border-strong);
+  background-color: var(--suoac-color-surface-muted);
+}
+.table_head {
+  padding: var(--suoac-space-3) var(--suoac-space-4);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-semibold);
+  color: var(--suoac-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.table_row {
+  border-bottom: 1px solid var(--suoac-color-border);
+  transition: background-color 0.15s ease;
+}
+.table_row:last-child {
+  border-bottom: none;
+}
+.table_row:hover {
+  background-color: var(--suoac-color-neutral-soft);
+}
+.table_cell {
+  padding: var(--suoac-space-4);
+  color: var(--suoac-color-text-primary);
+  vertical-align: middle;
+}
+
+/* src/shared/ui/empty-state/empty-state.module.css */
+.empty_state_container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--suoac-space-4);
+  padding: var(--suoac-space-12) var(--suoac-space-6);
+  text-align: center;
+}
+.empty_state_icon {
+  font-size: 3rem;
+  color: var(--suoac-color-text-secondary);
+  opacity: 0.5;
+}
+.empty_state_title {
+  font-size: var(--suoac-font-size-h3);
+  font-weight: var(--suoac-font-weight-semibold);
+  color: var(--suoac-color-text-primary);
+}
+.empty_state_description {
+  font-size: var(--suoac-font-size-body);
+  color: var(--suoac-color-text-secondary);
+  max-width: 24rem;
+}
+
+/* src/shared/ui/error-state/error-state.module.css */
+.error_state_wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 60vh;
+  padding: var(--suoac-space-6);
+  background:
+    radial-gradient(
+      ellipse at 50% 30%,
+      var(--suoac-color-primary-light) 0%,
+      transparent 70%);
+}
+@keyframes error_state_float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes error_state_fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.error_state_layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--suoac-space-6);
+  width: 100%;
+  max-width: 50rem;
+  animation: error_state_fadeIn 0.5s ease-out both;
+}
+@media (min-width: 640px) {
+  .error_state_layout {
+    flex-direction: row;
+    gap: var(--suoac-space-12);
+  }
+}
+.error_state_illustration {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 18rem;
+  animation: error_state_float 5s ease-in-out infinite;
+}
+@media (min-width: 640px) {
+  .error_state_illustration {
+    max-width: 22rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .error_state_illustration {
+    animation: none;
+  }
+  .error_state_layout {
+    animation: none;
+  }
+}
+.error_state_illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.error_state_content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--suoac-space-3);
+}
+@media (min-width: 640px) {
+  .error_state_content {
+    align-items: flex-start;
+    text-align: left;
+  }
+}
+.error_state_title {
+  font-size: var(--suoac-font-size-h2);
+  font-weight: var(--suoac-font-weight-bold);
+  color: var(--suoac-color-text-primary);
+  line-height: var(--suoac-line-height-heading);
+}
+.error_state_description {
+  font-size: var(--suoac-font-size-body);
+  color: var(--suoac-color-text-secondary);
+  line-height: var(--suoac-line-height-body);
+}
+.error_state_actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--suoac-space-3);
+  margin-top: var(--suoac-space-3);
+  width: 100%;
+}
+@media (min-width: 480px) {
+  .error_state_actions {
+    flex-direction: row;
+    justify-content: center;
+  }
+}
+@media (min-width: 640px) {
+  .error_state_actions {
+    justify-content: flex-start;
+  }
+}
+
+/* src/shared/ui/info-card/info-card.module.css */
+.info_card_card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-4);
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-surface-muted);
+}
+.info_card_row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--suoac-space-4);
+  font-size: var(--suoac-font-size-small);
+  color: var(--suoac-color-text-secondary);
+}
+.info_card_inlineItem {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-1);
+}
+.info_card_inlineLabel {
+  color: var(--suoac-color-text-secondary);
+}
+.info_card_inlineValue {
+  font-weight: var(--suoac-font-weight-semibold);
+  color: var(--suoac-color-text-primary);
+}
+.info_card_container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-3);
+}
+.info_card_grid {
+  display: grid;
+  gap: var(--suoac-space-4);
+}
+@media (min-width: 48rem) {
+  .info_card_grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.info_card_gridItem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--suoac-space-3);
+  min-width: 0;
+}
+.info_card_icon {
+  flex: 0 0 auto;
+  color: var(--suoac-color-primary);
+  margin-top: 2px;
+}
+.info_card_gridContent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-1);
+  min-width: 0;
+}
+.info_card_gridLabel {
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-semibold);
+  color: var(--suoac-color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.info_card_gridValue {
+  font-size: var(--suoac-font-size-body);
+  color: var(--suoac-color-text-primary);
+  overflow-wrap: anywhere;
+}
+.info_card_list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-2);
+}
+.info_card_listItem {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-2);
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-small);
+}
+.info_card_listIcon {
+  flex: 0 0 auto;
+  color: var(--suoac-color-primary);
+}
+.info_card_listFooter {
+  display: flex;
+  gap: var(--suoac-space-2);
+  padding-top: var(--suoac-space-2);
+  border-top: 1px solid var(--suoac-color-border);
+}
+.info_card_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--suoac-space-2);
+}
+.info_card_footer {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-2);
+}
+@media (min-width: 48rem) {
+  .info_card_list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--suoac-space-4);
+  }
+}
+
+/* src/shared/ui/loading-overlay/loading-overlay.module.css */
+.loading_overlay_overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--suoac-z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--suoac-space-6);
+  background-color: var(--suoac-color-overlay);
+  backdrop-filter: blur(var(--suoac-overlay-blur));
+  -webkit-backdrop-filter: blur(var(--suoac-overlay-blur));
+  animation: loading_overlay_fadeIn 0.18s ease-out;
+}
+.loading_overlay_content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--suoac-space-4);
+  animation: loading_overlay_popIn 0.2s ease-out;
+}
+.loading_overlay_label {
+  font-size: var(--suoac-font-size-body);
+  font-weight: var(--suoac-font-weight-medium);
+  color: var(--suoac-color-text-primary);
+}
+@keyframes loading_overlay_fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes loading_overlay_popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading_overlay_overlay,
+  .loading_overlay_content {
+    animation: none;
+  }
+}
+
+/* src/shared/ui/modal-next/modal-next.module.css */
+.modal_next_root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--suoac-z-modal);
+}
+.modal_next_scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--suoac-color-sheet-scrim);
+  animation-name: var(--suoac-animation-fade);
+  animation-duration: var(--suoac-motion-duration-base);
+  animation-timing-function: var(--suoac-motion-ease-standard);
+  animation-fill-mode: both;
+}
+.modal_next_root[data-variant=wide] .modal_next_scrim {
+  display: none;
+}
+.modal_next_panel {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--suoac-layout-compact-max-width);
+  overflow: hidden;
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+  transform: translateX(-50%);
+  animation-duration: var(--suoac-motion-duration-medium);
+  animation-timing-function: var(--suoac-motion-ease-standard);
+  animation-fill-mode: both;
+}
+.modal_next_panel:focus {
+  outline: none;
+}
+.modal_next_sheet {
+  bottom: 0;
+  max-height: var(--modal-next-sheet-max-height, 92dvh);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-radius: var(--suoac-radius-sheet) var(--suoac-radius-sheet) 0 0;
+  box-shadow: var(--suoac-shadow-sheet);
+  animation-name: var(--suoac-animation-sheet-in);
+}
+.modal_next_wide {
+  top: 0;
+  height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--suoac-color-background);
+  animation-name: var(--modal-next-enter, var(--suoac-animation-sheet-in));
+}
+.modal_next_chromeless {
+  min-height: 0;
+}
+.modal_next_handle {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  padding: 10px 0 4px;
+  cursor: pointer;
+}
+.modal_next_handleBar {
+  width: 40px;
+  height: 5px;
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-border-strong);
+}
+.modal_next_header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-3) var(--suoac-space-5);
+}
+.modal_next_title {
+  min-width: 0;
+  margin: 0;
+  font-size: var(--suoac-font-size-h3);
+  font-weight: var(--suoac-font-weight-semibold);
+  line-height: var(--suoac-line-height-heading);
+  letter-spacing: -0.01em;
+  color: var(--suoac-color-text-primary);
+}
+.modal_next_heading {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--suoac-space-3);
+  min-width: 0;
+}
+.modal_next_icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-primary-light);
+  color: var(--suoac-color-primary);
+}
+.modal_next_headingText {
+  min-width: 0;
+}
+.modal_next_subtitle {
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: var(--suoac-font-size-small);
+  line-height: var(--suoac-line-height-tight);
+  color: var(--suoac-color-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.modal_next_closeButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--suoac-button-height-sm);
+  height: var(--suoac-button-height-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--suoac-radius-md);
+  background: transparent;
+  color: var(--suoac-color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard), color var(--suoac-motion-duration-fast) var(--suoac-motion-ease-standard);
+}
+.modal_next_closeButton:hover {
+  background: var(--suoac-color-surface-muted);
+  color: var(--suoac-color-text-primary);
+}
+.modal_next_closeButton:focus-visible {
+  outline: none;
+  box-shadow: var(--suoac-shadow-focus-ring);
+}
+@media (pointer: coarse) {
+  .modal_next_closeButton {
+    width: var(--suoac-button-height);
+    height: var(--suoac-button-height);
+  }
+}
+.modal_next_body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 var(--suoac-space-5) var(--suoac-space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.modal_next_footer {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  gap: var(--suoac-space-3);
+  padding: var(--suoac-space-4) var(--suoac-space-5);
+  border-top: 1px solid var(--suoac-color-border);
+}
+@media (min-width: 47.5rem) {
+  .modal_next_root[data-variant=wide] .modal_next_scrim {
+    display: block;
+  }
+  .modal_next_sheet,
+  .modal_next_wide {
+    width: calc(100% - 2 * var(--suoac-space-6));
+    padding-bottom: 0;
+    border-radius: var(--suoac-radius-sheet);
+  }
+  .modal_next_sheet {
+    top: 50%;
+    bottom: auto;
+    max-width: 540px;
+    max-height: 84vh;
+    transform: translate(-50%, -50%);
+    animation-name: var(--suoac-animation-modal-centered-in);
+  }
+  .modal_next_wide {
+    top: 5vh;
+    bottom: 5vh;
+    height: auto;
+    max-width: 620px;
+    box-shadow: var(--suoac-shadow-modal-wide);
+    animation-name: var(--suoac-animation-modal-wide-in);
+  }
+  .modal_next_handle {
+    display: none;
+  }
+  .modal_next_header {
+    padding: var(--suoac-space-6) var(--suoac-space-6) var(--suoac-space-4);
+  }
+  .modal_next_body {
+    padding: 0 var(--suoac-space-6) var(--suoac-space-6);
+  }
+  .modal_next_footer {
+    padding: var(--suoac-space-4) var(--suoac-space-6);
+  }
+}
+@media (min-width: 80rem) {
+  .modal_next_root {
+    display: flex;
+    padding: var(--suoac-space-6);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .modal_next_scrim {
+    position: fixed;
+    background: var(--suoac-color-modal-scrim);
+    backdrop-filter: blur(var(--suoac-overlay-blur));
+  }
+  .modal_next_sheet,
+  .modal_next_wide {
+    position: relative;
+    inset: auto;
+    flex-shrink: 0;
+    width: var(--modal-next-width, 540px);
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+    margin: auto;
+    background: var(--suoac-color-surface);
+    border-radius: var(--modal-next-radius, var(--suoac-radius-modal));
+    box-shadow: var(--suoac-shadow-modal);
+    transform: none;
+    animation-name: var(--suoac-animation-modal-in);
+  }
+  .modal_next_body {
+    flex: none;
+    overflow-y: visible;
+  }
+}
+
+/* src/shared/ui/page-header/page-header.module.css */
+.page_header_header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-2);
+}
+@media (min-width: 768px) {
+  .page_header_header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+.page_header_titleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-1);
+}
+.page_header_title {
+  font-size: var(--suoac-font-size-h1);
+  font-weight: var(--suoac-font-weight-bold);
+  color: var(--suoac-color-text-primary);
+  line-height: var(--suoac-line-height-heading);
+}
+.page_header_description {
+  font-size: var(--suoac-font-size-body);
+  color: var(--suoac-color-text-secondary);
+  line-height: var(--suoac-line-height-body);
+}
+.page_header_action {
+  flex-shrink: 0;
+}
+
+/* src/shared/ui/pagination/pagination.module.css */
+.pagination_container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--suoac-space-2);
+  padding: var(--suoac-space-4) 0;
+}
+.pagination_button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 var(--suoac-space-3);
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-sm);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+  font-size: var(--suoac-font-size-small);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.pagination_button:hover:not(:disabled) {
+  background-color: var(--suoac-color-surface-muted);
+  border-color: var(--suoac-color-border-strong);
+}
+.pagination_button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.pagination_info {
+  font-size: var(--suoac-font-size-small);
+  color: var(--suoac-color-text-secondary);
+  padding: 0 var(--suoac-space-2);
+}
+
+/* src/shared/ui/text-field/text-field.module.css */
+.text_field_wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-2);
+  width: 100%;
+}
+.text_field_label {
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-semibold);
+  color: var(--suoac-color-text-primary);
+}
+.text_field_inputContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.text_field_input {
+  width: 100%;
+  height: var(--suoac-input-height);
+  padding: 0 var(--suoac-space-4);
+  border: 1px solid var(--suoac-color-border-strong);
+  border-radius: var(--suoac-radius-sm);
+  background-color: var(--suoac-color-surface);
+  font-family: var(--suoac-font-family-sans);
+  font-size: var(--suoac-font-size-body);
+  color: var(--suoac-color-text-primary);
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  outline: none;
+}
+.text_field_input:focus {
+  border-color: var(--suoac-color-primary);
+  box-shadow: 0 0 0 2px var(--suoac-color-primary-light);
+}
+.text_field_input::placeholder {
+  color: var(--suoac-color-text-secondary);
+}
+.text_field_input:disabled {
+  background-color: var(--suoac-color-surface-muted);
+  color: var(--suoac-color-text-secondary);
+  cursor: not-allowed;
+}
+.text_field_hasError {
+  border-color: var(--suoac-color-critical);
+}
+.text_field_hasError:focus {
+  border-color: var(--suoac-color-critical);
+  box-shadow: 0 0 0 2px var(--suoac-color-critical-soft);
+}
+.text_field_startIcon {
+  position: absolute;
+  left: var(--suoac-space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--suoac-color-text-secondary);
+  pointer-events: none;
+}
+.text_field_endIcon {
+  position: absolute;
+  right: var(--suoac-space-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--suoac-color-text-secondary);
+}
+.text_field_hasStartIcon {
+  padding-left: calc(var(--suoac-space-3) * 2 + 20px);
+}
+.text_field_hasEndIcon {
+  padding-right: calc(var(--suoac-space-3) * 2 + 20px);
+}
+.text_field_errorMessage {
+  font-size: var(--suoac-font-size-small);
+  color: var(--suoac-color-critical);
+}
+
+/* src/shared/ui/password-field/password-field.module.css */
+.password_field_toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: calc(var(--suoac-space-1) * -1);
+  border: none;
+  border-radius: var(--suoac-radius-sm);
+  background: transparent;
+  color: var(--suoac-color-text-secondary);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out;
+}
+.password_field_toggle:hover {
+  color: var(--suoac-color-primary);
+  background-color: var(--suoac-color-primary-light);
+}
+.password_field_toggle:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+
+/* src/shared/ui/text-field-next/text-field-next.module.css */
+.text_field_next_field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-2);
+  width: 100%;
+}
+.text_field_next_labelRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--suoac-space-3);
+}
+.text_field_next_labelActionSlot {
+  display: flex;
+  align-items: center;
+}
+.text_field_next_label {
+  font-size: var(--suoac-font-size-small);
+  font-weight: var(--suoac-font-weight-medium);
+  color: var(--suoac-color-text-primary);
+}
+.text_field_next_control {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: var(--suoac-input-height-lg);
+  padding: 0 var(--suoac-space-2) 0 0.875rem;
+  border: 1.5px solid var(--suoac-color-border-strong);
+  border-radius: var(--suoac-radius-control);
+  background: var(--suoac-color-surface);
+  transition: border-color var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard), box-shadow var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard);
+}
+.text_field_next_control:focus-within {
+  border-color: var(--suoac-color-primary);
+  box-shadow: var(--suoac-shadow-focus-ring);
+}
+.text_field_next_control:has(.text_field_next_input:read-only) {
+  border-color: transparent;
+  background: var(--suoac-color-surface-muted);
+}
+.text_field_next_invalid {
+  border-color: var(--suoac-color-critical);
+}
+.text_field_next_invalid:focus-within {
+  border-color: var(--suoac-color-critical);
+  box-shadow: 0 0 0 4px var(--suoac-color-critical-soft);
+}
+.text_field_next_valid {
+  border-color: var(--suoac-color-success);
+}
+.text_field_next_valid:focus-within {
+  border-color: var(--suoac-color-success);
+  box-shadow: 0 0 0 4px var(--suoac-color-success-soft);
+}
+.text_field_next_icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: var(--suoac-color-text-secondary);
+}
+.text_field_next_input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--suoac-font-size-body);
+  color: var(--suoac-color-text-primary);
+  outline: none;
+}
+.text_field_next_input::placeholder {
+  color: var(--suoac-color-text-secondary);
+}
+.text_field_next_input:disabled {
+  cursor: not-allowed;
+}
+.text_field_next_error,
+.text_field_next_hint {
+  font-size: var(--suoac-font-size-caption);
+  font-weight: var(--suoac-font-weight-medium);
+}
+.text_field_next_error {
+  color: var(--suoac-color-critical);
+}
+.text_field_next_hint {
+  color: var(--suoac-color-attention-text);
+}
+
+/* src/shared/ui/password-field-next/password-field-next.module.css */
+.password_field_next_toggle {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.375rem;
+  height: 2.375rem;
+  border: 0;
+  border-radius: var(--suoac-radius-sm);
+  background: transparent;
+  color: var(--suoac-color-text-secondary);
+  cursor: pointer;
+  transition: background-color var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard), color var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard);
+}
+.password_field_next_toggle:hover {
+  background: var(--suoac-color-surface-muted);
+  color: var(--suoac-color-text-primary);
+}
+.password_field_next_toggle:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 1px;
+}
+.password_field_next_toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* src/shared/ui/visually-hidden/visually-hidden.module.css */
+.visually_hidden_root {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* src/shared/ui/password-strength-meter/password-strength-meter.module.css */
+.password_strength_meter_meter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-2);
+}
+.password_strength_meter_bars {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--suoac-space-1);
+}
+.password_strength_meter_bar {
+  overflow: hidden;
+  height: 0.25rem;
+  border-radius: var(--suoac-radius-pill);
+  background: var(--suoac-color-border);
+}
+.password_strength_meter_barFill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: transparent;
+  transition: width var(--suoac-motion-duration-medium) var(--suoac-motion-ease-standard), background-color var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard);
+}
+.password_strength_meter_level1,
+.password_strength_meter_level2,
+.password_strength_meter_level3,
+.password_strength_meter_level4,
+.password_strength_meter_level5 {
+  width: 100%;
+}
+.password_strength_meter_level1 {
+  background: var(--suoac-color-critical);
+}
+.password_strength_meter_level2,
+.password_strength_meter_level3 {
+  background: var(--suoac-color-attention);
+}
+.password_strength_meter_level4 {
+  background: var(--suoac-color-primary);
+}
+.password_strength_meter_level5 {
+  background: var(--suoac-color-success);
+}
+.password_strength_meter_level {
+  margin: 0;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-caption);
+  font-weight: var(--suoac-font-weight-medium);
+  transition: color var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard);
+}
+.password_strength_meter_levelText1 {
+  color: var(--suoac-color-critical);
+}
+.password_strength_meter_levelText2,
+.password_strength_meter_levelText3 {
+  color: var(--suoac-color-attention-text);
+}
+.password_strength_meter_levelText4 {
+  color: var(--suoac-color-primary);
+}
+.password_strength_meter_levelText5 {
+  color: var(--suoac-color-success);
+}
+.password_strength_meter_level strong {
+  color: inherit;
+  font-weight: var(--suoac-font-weight-semibold);
+}
+.password_strength_meter_levelPlaceholder {
+  color: var(--suoac-color-text-secondary);
+}
+.password_strength_meter_requirements {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--suoac-space-2) var(--suoac-space-4);
+  margin: var(--suoac-space-1) 0 0;
+  padding: var(--suoac-space-4);
+  border-radius: var(--suoac-radius-control);
+  background: var(--suoac-color-surface-muted);
+  list-style: none;
+}
+.password_strength_meter_requirement {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-2);
+  min-width: 0;
+  color: var(--suoac-color-text-secondary);
+  font-size: var(--suoac-font-size-label);
+  line-height: 1.35;
+  transition: color var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard);
+}
+.password_strength_meter_requirementIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: var(--suoac-radius-pill);
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--suoac-color-border-strong);
+  color: var(--suoac-color-on-success);
+  transform: scale(0.9);
+  transition:
+    background-color var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard),
+    box-shadow var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard),
+    transform var(--suoac-motion-duration-base) var(--suoac-motion-ease-standard);
+}
+.password_strength_meter_requirementIcon svg {
+  animation-name: password_strength_meter_requirement-check-in;
+  animation-duration: var(--suoac-motion-duration-medium);
+  animation-timing-function: var(--suoac-motion-ease-overshoot);
+  animation-fill-mode: both;
+}
+.password_strength_meter_satisfied {
+  color: var(--suoac-color-text-primary);
+}
+.password_strength_meter_satisfied .password_strength_meter_requirementIcon {
+  background: var(--suoac-color-success);
+  box-shadow: none;
+  transform: scale(1);
+}
+@keyframes password_strength_meter_requirement-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+}
+@media (min-width: 47.5rem) {
+  .password_strength_meter_requirements {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* src/shared/ui/select/select.module.css */
+.select_select {
+  width: 100%;
+  height: var(--suoac-input-height);
+  padding: 0 var(--suoac-space-4);
+  border: 1px solid var(--suoac-color-border-strong);
+  border-radius: var(--suoac-radius-sm);
+  background-color: var(--suoac-color-surface);
+  font-family: var(--suoac-font-family-sans);
+  font-size: var(--suoac-font-size-body);
+  color: var(--suoac-color-text-primary);
+  transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+  outline: none;
+}
+.select_select:focus-visible {
+  border-color: var(--suoac-color-primary);
+  box-shadow: 0 0 0 2px var(--suoac-color-primary-light);
+}
+.select_select:disabled {
+  background-color: var(--suoac-color-surface-muted);
+  color: var(--suoac-color-text-secondary);
+  cursor: not-allowed;
+}
+
+/* src/shared/ui/skeleton/skeleton.module.css */
+.skeleton_bone {
+  background:
+    linear-gradient(
+      90deg,
+      var(--suoac-color-surface-muted) 25%,
+      var(--suoac-color-border) 37%,
+      var(--suoac-color-surface-muted) 63%);
+  background-size: 200% 100%;
+  animation: skeleton_shimmer 1.4s ease-in-out infinite;
+  border-radius: var(--suoac-radius-sm);
+}
+@keyframes skeleton_shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: -100% 50%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton_bone {
+    animation: none;
+    background: var(--suoac-color-surface-muted);
+  }
+}
+.skeleton_text {
+  height: 0.875rem;
+  width: 100%;
+}
+.skeleton_heading {
+  height: 1.25rem;
+  width: 60%;
+}
+.skeleton_circle {
+  border-radius: 50%;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex-shrink: 0;
+}
+.skeleton_card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-3);
+  background-color: var(--suoac-color-surface);
+  border-radius: var(--suoac-radius-xl);
+  padding: var(--suoac-card-padding);
+  border: 1px solid var(--suoac-color-border);
+}
+.skeleton_cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.skeleton_cardLabel {
+  height: 0.75rem;
+  width: 5rem;
+}
+.skeleton_cardBadge {
+  height: 1.25rem;
+  width: 6rem;
+  border-radius: var(--suoac-radius-pill);
+}
+.skeleton_cardTitle {
+  height: 1.25rem;
+  width: 70%;
+}
+.skeleton_cardMeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--suoac-space-2);
+}
+.skeleton_cardMetaLine {
+  height: 0.875rem;
+  width: 60%;
+}
+.skeleton_cardMetaLineShort {
+  height: 0.875rem;
+  width: 40%;
+}
+.skeleton_cardFooter {
+  padding-top: var(--suoac-space-3);
+  border-top: 1px solid var(--suoac-color-border);
+}
+.skeleton_cardFooterLine {
+  height: 0.875rem;
+  width: 50%;
+}
+.skeleton_cardGrid {
+  display: grid;
+  gap: var(--suoac-space-4);
+}
+@media (min-width: 56rem) {
+  .skeleton_cardGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.skeleton_tableRows {
+  padding: var(--suoac-space-4) var(--suoac-space-6);
+}
+.skeleton_tableRow {
+  display: flex;
+  align-items: center;
+  gap: var(--suoac-space-4);
+  padding: var(--suoac-space-5) 0;
+  border-bottom: 1px solid var(--suoac-color-border);
+}
+.skeleton_tableRow:last-child {
+  border-bottom: none;
+}
+.skeleton_tableCell {
+  height: 1rem;
+  flex: 1;
+}
+.skeleton_tableCellShort {
+  height: 1rem;
+  flex: 0.5;
+}
+
+/* src/shared/theme/legacy-theme-scope/legacy-theme-scope.module.css */
+.legacy_theme_scope_scope {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  background-color: var(--suoac-color-background);
+  color: var(--suoac-color-text-primary);
+  color-scheme: light;
+  --suoac-color-primary: #1f6e5a;
+  --suoac-color-primary-dark: #174e40;
+  --suoac-color-primary-light: #e6f4ef;
+  --suoac-color-info: #2f6fed;
+  --suoac-color-success: #2e9e5b;
+  --suoac-color-attention: #f5b700;
+  --suoac-color-critical: #d64545;
+  --suoac-color-critical-dark: #b53232;
+  --suoac-color-background: #f7f9f8;
+  --suoac-color-surface: #ffffff;
+  --suoac-color-surface-muted: #f1f5f3;
+  --suoac-color-border: #e3e8e6;
+  --suoac-color-border-strong: #cfd8d4;
+  --suoac-color-text-primary: #1e1f24;
+  --suoac-color-text-secondary: #667085;
+  --suoac-color-navy: #0d2b45;
+  --suoac-color-on-primary: #ffffff;
+  --suoac-color-on-success: #ffffff;
+  --suoac-color-attention-text: #8a6d00;
+  --suoac-color-glass: rgb(255 255 255 / 0.78);
+  --suoac-color-info-soft: #e8f0ff;
+  --suoac-color-success-soft: #e7f6ee;
+  --suoac-color-attention-soft: #fff4cf;
+  --suoac-color-critical-soft: #fdecec;
+  --suoac-color-neutral-soft: #f1f3f3;
+  --suoac-shadow-xs: 0 1px 2px rgb(16 24 40 / 0.06);
+  --suoac-shadow-sm: 0 8px 24px rgb(31 110 90 / 0.08);
+  --suoac-shadow-md: 0 16px 40px rgb(31 110 90 / 0.12);
+  --suoac-shadow-lg: 0 12px 28px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.12);
+  --suoac-shadow-dropdown: 0 24px 60px rgb(13 43 69 / 0.28);
+  --suoac-shadow-menu: 0 18px 40px rgb(13 43 69 / 0.2);
+  --suoac-shadow-modal: 0 40px 100px rgb(10 26 41 / 0.45);
+  --suoac-shadow-sheet: 0 -10px 40px rgb(10 26 41 / 0.25);
+  --suoac-shadow-modal-wide: 0 30px 80px rgb(10 26 41 / 0.35);
+  --suoac-shadow-button-primary: 0 6px 16px rgb(31 110 90 / 0.25);
+  --suoac-shadow-button-primary-strong: 0 10px 24px rgb(31 110 90 / 0.28);
+  --suoac-shadow-floating-nav: 0 12px 32px rgb(13 43 69 / 0.16);
+  --suoac-shadow-fab: 0 10px 24px rgb(31 110 90 / 0.35);
+  --suoac-color-scrim: rgb(16 24 40 / 0.45);
+  --suoac-color-overlay: rgb(247 249 248 / 0.72);
+}
+
+/* src/shared/ui/theme-toggle/theme-toggle.module.css */
+.theme_toggle_toggle {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--suoac-color-border);
+  border-radius: var(--suoac-radius-md);
+  background: var(--suoac-color-surface);
+  color: var(--suoac-color-text-primary);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.theme_toggle_toggle:hover {
+  border-color: var(--suoac-color-border-strong);
+  background: var(--suoac-color-surface-muted);
+}
+.theme_toggle_toggle:focus-visible {
+  outline: 2px solid var(--suoac-color-primary);
+  outline-offset: 2px;
+}
+.theme_toggle_sun {
+  display: none;
+}
+.theme_toggle_moon {
+  display: block;
+}
+html[data-theme=dark] .theme_toggle_sun {
+  display: block;
+}
+html[data-theme=dark] .theme_toggle_moon {
+  display: none;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-theme=system] .theme_toggle_sun {
+    display: block;
+  }
+  html[data-theme=system] .theme_toggle_moon {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .theme_toggle_toggle {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+/* src/shared/ui/tooltip/tooltip.module.css */
+.tooltip_wrapper {
+  position: relative;
+  display: inline-flex;
+}
+.tooltip_wrapper::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--suoac-space-2));
+  z-index: var(--suoac-z-dropdown);
+  padding: var(--suoac-space-1) var(--suoac-space-2);
+  border-radius: var(--suoac-radius-sm);
+  background: var(--suoac-color-text-primary);
+  color: var(--suoac-color-surface);
+  font-size: var(--suoac-font-size-label);
+  font-weight: var(--suoac-font-weight-medium);
+  line-height: var(--suoac-line-height-tight);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(var(--suoac-space-1));
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+.tooltip_wrapper:hover::after {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* appended from cfg.cssEntry */
+:root {
+  color-scheme: light;
+
+  /* Brand */
+  --suoac-color-primary: #1f6e5a;
+  --suoac-color-primary-dark: #174e40;
+  --suoac-color-primary-light: #e6f4ef;
+
+  /* Secondary */
+  --suoac-color-info: #2f6fed;
+  --suoac-color-success: #2e9e5b;
+  --suoac-color-attention: #f5b700;
+  --suoac-color-critical: #d64545;
+  --suoac-color-critical-dark: #b53232;
+
+  /* Neutrals */
+  --suoac-color-background: #f7f9f8;
+  --suoac-color-surface: #ffffff;
+  --suoac-color-surface-muted: #f1f5f3;
+  --suoac-color-border: #e3e8e6;
+  --suoac-color-border-strong: #cfd8d4;
+  --suoac-color-text-primary: #1e1f24;
+  --suoac-color-text-secondary: #667085;
+  --suoac-color-text-inverse: #ffffff;
+  --suoac-color-navy: #0d2b45;
+  --suoac-color-sidebar: var(--suoac-color-navy);
+  --suoac-color-on-primary: #ffffff;
+  /* Conteudo desenhado sobre o verde de sucesso — o visto dentro do disco de
+     requisito cumprido. Tem par escuro: o verde do tema escuro e claro demais
+     para carregar branco (2,30:1, abaixo do minimo de 3:1 para objeto grafico). */
+  --suoac-color-on-success: #ffffff;
+  --suoac-color-attention-text: #8a6d00;
+  --suoac-color-glass: rgb(255 255 255 / 0.78);
+
+  /*
+   * Painel de apresentacao — a metade navy da tela de entrada.
+   *
+   * Nao sao tokens de tema: o painel e a identidade da marca e fica navy com
+   * texto branco nos dois temas, exatamente como o handoff especifica. Por isso
+   * nao tem par escuro, e `theme-tokens.test.ts` os conhece como excecao.
+   *
+   * O verde daqui tambem nao e `--suoac-color-primary`: e o verde claro que o
+   * handoff usa sobre navy, legivel sobre fundo escuro nos dois temas.
+   */
+  --suoac-color-brand-panel: #0d2b45;
+  --suoac-color-brand-panel-pattern: rgb(255 255 255 / 0.06);
+  --suoac-color-brand-panel-text-muted: rgb(255 255 255 / 0.68);
+  --suoac-color-brand-panel-text-subtle: rgb(255 255 255 / 0.55);
+  --suoac-color-brand-panel-accent: #7fcfb4;
+  --suoac-color-brand-panel-highlight: #4fb393;
+  --suoac-color-brand-panel-highlight-glow: rgb(79 179 147 / 0.15);
+  --suoac-color-brand-panel-on-highlight: #0a1a29;
+  --suoac-color-brand-panel-tile: rgb(255 255 255 / 0.06);
+  --suoac-color-brand-panel-tile-border: rgb(255 255 255 / 0.12);
+  /* Cartao-ingresso do convite (SUC-27): fundo, contorno, divisorias tracejadas e faixa de rodape. */
+  --suoac-color-brand-panel-ticket: rgb(255 255 255 / 0.05);
+  --suoac-color-brand-panel-ticket-ring: rgb(255 255 255 / 0.1);
+  --suoac-color-brand-panel-ticket-divider: rgb(255 255 255 / 0.16);
+  --suoac-color-brand-panel-ticket-band: rgb(0 0 0 / 0.12);
+  --suoac-color-brand-panel-text-faint: rgb(255 255 255 / 0.5);
+  /* Selo "Aguardando voce" (ambar) do cartao. */
+  --suoac-color-brand-panel-attention: #f2c14b;
+  --suoac-color-brand-panel-attention-soft: rgb(242 193 75 / 0.15);
+  --suoac-color-brand-panel-attention-ring: rgb(242 193 75 / 0.35);
+  --suoac-color-brand-panel-attention-pulse: rgb(242 193 75 / 0.55);
+  /* Selo "Recusado" (vermelho claro) do cartao. */
+  --suoac-color-brand-panel-critical: #f4a3a3;
+  --suoac-color-brand-panel-critical-soft: rgb(240 114 114 / 0.18);
+  --suoac-color-brand-panel-critical-ring: rgb(240 114 114 / 0.35);
+  --suoac-color-brand-panel-text-secondary: rgb(255 255 255 / 0.6);
+
+  /*
+   * Controles sobre o navy do painel — faixa do evento no desktop e topo do celular
+   * (`SUOAC Dashboard v3.dc.html`). Branco translucido sobre navy nos dois temas, como
+   * o painel de apresentacao acima: o navy do tema escuro so escurece o fundo.
+   */
+  /* #f58a8a, nao #f07272: o selo Cancelado precisa de 4,5:1 sobre o fundo translucido (4,86:1). */
+  --suoac-color-on-navy-status-cancelled: #f58a8a;
+  --suoac-color-on-navy-status-cancelled-soft: rgb(240 114 114 / 0.18);
+  --suoac-color-on-navy-status-draft-dot: #9aa8a3;
+  --suoac-color-on-navy-status-draft-text: rgb(255 255 255 / 0.8);
+  --suoac-color-on-navy-control: rgb(255 255 255 / 0.06);
+  --suoac-color-on-navy-control-hover: rgb(255 255 255 / 0.12);
+  --suoac-color-on-navy-control-active: rgb(255 255 255 / 0.14);
+  --suoac-color-on-navy-border: rgb(255 255 255 / 0.14);
+  --suoac-color-on-navy-text-muted: rgb(255 255 255 / 0.6);
+  /* Ponto de status neutro (rascunho, nenhum evento ativo) sobre o navy. */
+  --suoac-color-on-navy-status-neutral: rgb(255 255 255 / 0.4);
+  /* Linha de apoio da marca na faixa ("Circuito SP-17"). */
+  --suoac-color-on-navy-text-soft: rgb(255 255 255 / 0.66);
+  /* Divisor vertical entre a marca e o seletor de evento. */
+  --suoac-color-on-navy-divider: rgb(255 255 255 / 0.15);
+  /* Hover dos botoes de icone e do avatar, mais leve que o dos controles com borda. */
+  --suoac-color-on-navy-icon-hover: rgb(255 255 255 / 0.1);
+  /* Avatar do usuario na faixa: verde claro com texto verde escuro, igual nos dois temas. */
+  --suoac-color-on-navy-avatar: #e6f4ef;
+  --suoac-color-on-navy-avatar-text: #174e40;
+  /*
+   * Resumo do evento sobre o navy (SUC-108): pilula de status, chips, blocos de data, linha
+   * de etapas e abas. Os tons de status sao os do `v3` sobre navy, iguais nos dois temas, e
+   * nao os de `--suoac-color-event-*`, feitos para fundo claro.
+   */
+  --suoac-color-on-navy-chip: rgb(255 255 255 / 0.07);
+  --suoac-color-on-navy-tile: rgb(255 255 255 / 0.08);
+  /* Contador das abas, botao "Ver inscritos" e pilula de status neutra. */
+  --suoac-color-on-navy-tint: rgb(255 255 255 / 0.1);
+  /* Divisoria das abas e do bloco de datas, mais leve que `on-navy-divider`. */
+  --suoac-color-on-navy-rule: rgb(255 255 255 / 0.1);
+  --suoac-color-on-navy-panel: rgb(255 255 255 / 0.05);
+  --suoac-color-on-navy-panel-border: rgb(255 255 255 / 0.08);
+  /* Trilho da linha de etapas e aro das etapas por vir. */
+  --suoac-color-on-navy-track: rgb(255 255 255 / 0.14);
+  --suoac-color-on-navy-marker: rgb(255 255 255 / 0.28);
+  /* Contorno dos botoes secundarios do resumo, como Encerrar inscricoes. */
+  --suoac-color-on-navy-outline: rgb(255 255 255 / 0.22);
+  --suoac-color-on-navy-text-emphasis: rgb(255 255 255 / 0.88);
+  --suoac-color-on-navy-text-quiet: rgb(255 255 255 / 0.75);
+  --suoac-color-on-navy-text-faint: rgb(255 255 255 / 0.55);
+  --suoac-color-on-navy-status-open: #4fb393;
+  --suoac-color-on-navy-status-open-text: #7fcfb4;
+  --suoac-color-on-navy-status-open-soft: rgb(79 179 147 / 0.16);
+  --suoac-color-on-navy-status-open-pulse: rgb(79 179 147 / 0.55);
+  --suoac-color-on-navy-status-closed: #f2c14b;
+  --suoac-color-on-navy-status-closed-soft: rgb(242 193 75 / 0.16);
+  --suoac-color-on-navy-status-finished: #82a9ff;
+  /* Acao principal sobre o navy, como Cadastrar passageiro: verde claro, branco no hover. */
+  --suoac-color-on-navy-action: #e6f4ef;
+  --suoac-color-on-navy-action-text: #174e40;
+  --suoac-color-on-navy-action-hover: #ffffff;
+
+  /* Semantic backgrounds */
+  --suoac-color-info-soft: #e8f0ff;
+  --suoac-color-success-soft: #e7f6ee;
+  --suoac-color-attention-soft: #fff4cf;
+  --suoac-color-critical-soft: #fdecec;
+  --suoac-color-neutral-soft: #f1f3f3;
+
+  /* Event states */
+  --suoac-color-event-open: var(--suoac-color-primary);
+  --suoac-color-event-closed: var(--suoac-color-attention);
+  --suoac-color-event-finished: var(--suoac-color-sidebar);
+  --suoac-color-event-draft: var(--suoac-color-text-secondary);
+
+  /* Financial states */
+  --suoac-color-payment-paid: var(--suoac-color-success);
+  --suoac-color-payment-partial: var(--suoac-color-attention);
+  --suoac-color-payment-pending: var(--suoac-color-critical);
+  --suoac-color-payment-exempt: var(--suoac-color-info);
+
+  /* Typography */
+  --suoac-font-family-sans:
+    var(--font-geist-sans), Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* 12px: rotulos de secao em caixa alta e textos auxiliares do handoff. */
+  --suoac-font-size-caption: 0.75rem;
+  --suoac-font-size-label: 0.8125rem;
+  --suoac-font-size-small: 0.875rem;
+  --suoac-font-size-body: 1rem;
+  /* 15px: itens de lista das sheets do painel no celular. */
+  --suoac-font-size-item: 0.9375rem;
+  /* 17px: paragrafo de destaque, um degrau acima do corpo. */
+  --suoac-font-size-lead: 1.0625rem;
+  --suoac-font-size-h3: 1.25rem;
+  --suoac-font-size-h2: 1.5rem;
+  --suoac-font-size-h1: 2rem;
+  /* 40px: titulos de abertura, maiores que o H1 de dentro do app. */
+  --suoac-font-size-display: 2.5rem;
+  /* 10px e 11px: dia da semana nos blocos de data do resumo do evento (celular e desktop). */
+  --suoac-font-size-overline-sm: 0.625rem;
+  --suoac-font-size-overline: 0.6875rem;
+  /* 19px e 22px: numero do dia nos blocos de data do resumo do evento (celular e desktop). */
+  --suoac-font-size-day-tile-sm: 1.1875rem;
+  --suoac-font-size-day-tile: 1.375rem;
+  /* 36px: titulo do resumo do evento no desktop. */
+  --suoac-font-size-event-title: 2.25rem;
+  --suoac-line-height-tight: 1.2;
+  --suoac-line-height-heading: 1.25;
+  --suoac-line-height-body: 1.5;
+  --suoac-font-weight-regular: 400;
+  --suoac-font-weight-medium: 500;
+  --suoac-font-weight-semibold: 600;
+  --suoac-font-weight-bold: 700;
+
+  /* Spacing */
+  --suoac-space-1: 0.25rem;
+  --suoac-space-2: 0.5rem;
+  --suoac-space-3: 0.75rem;
+  --suoac-space-4: 1rem;
+  --suoac-space-5: 1.25rem;
+  --suoac-space-6: 1.5rem;
+  --suoac-space-8: 2rem;
+  --suoac-space-10: 2.5rem;
+  --suoac-space-12: 3rem;
+
+  /* Radius */
+  /* 6px: caixas de selecao. */
+  --suoac-radius-xs: 0.375rem;
+  --suoac-radius-sm: 0.5rem;
+  /* 10px: itens dos menus suspensos do painel. */
+  --suoac-radius-item: 0.625rem;
+  --suoac-radius-md: 0.75rem;
+  --suoac-radius-lg: 1rem;
+  --suoac-radius-xl: 1.25rem;
+  --suoac-radius-pill: 999px;
+  /* 14px: campos e botoes altos do redesign, entre o md e o lg da escala. */
+  --suoac-radius-control: 0.875rem;
+  /* 22px: modais do painel no desktop. */
+  --suoac-radius-modal: 1.375rem;
+  /* 24px: sheets e modais do painel no celular e no tablet. */
+  --suoac-radius-sheet: 1.5rem;
+  /* 9px: marca do SUOAC na faixa do evento. */
+  --suoac-radius-brand-mark: 0.5625rem;
+  /* 18px: menu da conta, aberto pelo avatar da faixa do evento. */
+  --suoac-radius-account-menu: 1.125rem;
+
+  /* Shadows */
+  --suoac-shadow-xs: 0 1px 2px rgb(16 24 40 / 0.06);
+  --suoac-shadow-sm: 0 8px 24px rgb(31 110 90 / 0.08);
+  --suoac-shadow-md: 0 16px 40px rgb(31 110 90 / 0.12);
+  --suoac-shadow-lg: 0 12px 28px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.12);
+  --suoac-shadow-dropdown: 0 24px 60px rgb(13 43 69 / 0.28);
+  --suoac-shadow-menu: 0 18px 40px rgb(13 43 69 / 0.2);
+  --suoac-shadow-modal: 0 40px 100px rgb(10 26 41 / 0.45);
+  /* Projetada para cima: o sheet nasce colado na borda inferior da tela. */
+  --suoac-shadow-sheet: 0 -10px 40px rgb(10 26 41 / 0.25);
+  /* Modal largo do tablet (cadastrar passageiro, busca). */
+  --suoac-shadow-modal-wide: 0 30px 80px rgb(10 26 41 / 0.35);
+  --suoac-shadow-button-primary: 0 6px 16px rgb(31 110 90 / 0.25);
+  --suoac-shadow-button-primary-strong: 0 10px 24px rgb(31 110 90 / 0.28);
+  /* Pilula de navegacao flutuante do tablet. */
+  --suoac-shadow-floating-nav: 0 12px 32px rgb(13 43 69 / 0.16);
+  /* Botao "+" central da navegacao do celular e do tablet. */
+  --suoac-shadow-fab: 0 10px 24px rgb(31 110 90 / 0.35);
+  /*
+   * Anel de foco dos campos. Nao tem par escuro porque nao precisa: a cor sai de
+   * `--suoac-color-primary-light`, que ja muda de tema. Esta e a unica sombra
+   * nessa situacao, e `theme-tokens.test.ts` a conhece pelo nome.
+   */
+  --suoac-shadow-focus-ring: 0 0 0 4px var(--suoac-color-primary-light);
+
+  /* Scrim & overlay */
+  --suoac-color-scrim: rgb(16 24 40 / 0.45);
+  --suoac-color-modal-scrim: rgb(10 26 41 / 0.55);
+  /* Mais leve que o do modal do desktop, e sem desfoque: o do painel no celular e no tablet. */
+  --suoac-color-sheet-scrim: rgb(10 26 41 / 0.45);
+  --suoac-color-overlay: rgb(247 249 248 / 0.72);
+  --suoac-overlay-blur: 4px;
+
+  /* Elevation (z-index scale) */
+  --suoac-z-dropdown: 50;
+  --suoac-z-modal: 100;
+  /* Menu aberto de dentro de um modal: acima dele, abaixo do toast. */
+  --suoac-z-modal-dropdown: 110;
+  --suoac-z-toast: 120;
+  --suoac-z-overlay: 200;
+
+  /* Layout */
+  --suoac-layout-mobile-nav-height: 4.5rem;
+  --suoac-layout-sidebar-width: 17rem;
+  --suoac-layout-content-max-width: 75rem;
+  /* 440px: largura maxima do painel no celular, centralizado em telas um pouco maiores. */
+  --suoac-layout-compact-max-width: 27.5rem;
+
+  /*
+   * Larguras de corte do web responsivo (SUC-83), do handoff: celular abaixo de
+   * 760px, tablet retrato de 760px a 1023px e, de 1024px em diante, o layout
+   * dividido de desktop e tablet paisagem. Acima de 1200px o espacamento do
+   * desktop volta ao tamanho cheio.
+   *
+   * O painel (area logada, Fatia 2) corta em outro lugar: usa o layout de tablet
+   * ate 1279px e o de desktop a partir de 1280px. Decisao do usuario em
+   * 28/10/2026 (SUC-6). O README do handoff diz 1100px, mas o desktop do
+   * `SUOAC Dashboard v3.dc.html` aplica `min-width: 1280px`, e cortar antes criaria
+   * rolagem horizontal entre 1100 e 1279px. Consequencia assumida: o tablet em
+   * paisagem (1180px) fica com o layout de tablet.
+   *
+   * `@media` nao le `var()`: os CSS Modules escrevem estes mesmos valores, em
+   * `min-width`, e `breakpoints.test.ts` falha se algum se afastar daqui.
+   */
+  --suoac-breakpoint-tablet: 47.5rem;
+  --suoac-breakpoint-desktop: 64rem;
+  --suoac-breakpoint-desktop-wide: 75rem;
+  --suoac-breakpoint-panel-desktop: 80rem;
+
+  /* Motion */
+  --suoac-motion-duration-fast: 180ms;
+  --suoac-motion-duration-base: 200ms;
+  --suoac-motion-duration-medium: 300ms;
+  --suoac-motion-duration-slow: 400ms;
+  --suoac-motion-theme: var(--suoac-motion-duration-medium);
+
+  /*
+   * Curva padrao do design system: aparece 63 vezes no handoff, contra 2 da
+   * segunda colocada. Entradas, saidas e mudancas de estado usam esta.
+   */
+  --suoac-motion-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Leve ultrapassagem, para confirmacoes — o "pulo" do toast e do check. */
+  --suoac-motion-ease-overshoot: cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  /*
+   * Entrada escalonada de listas: cada item atrasa 25ms em relacao ao anterior,
+   * com teto de 400ms no total. Sem o teto, uma lista de 40 passageiros levaria
+   * um segundo inteiro para terminar de aparecer.
+   */
+  --suoac-motion-stagger-step: 25ms;
+  --suoac-motion-stagger-max: 400ms;
+
+  /* Component defaults */
+  --suoac-button-height: 2.75rem;
+  --suoac-button-height-sm: 2.25rem;
+  /* 48px: botoes de acao das sheets do painel. */
+  --suoac-button-height-md: 3rem;
+  /* 54px: botao de acao principal das telas de acesso. */
+  --suoac-button-height-lg: 3.375rem;
+  --suoac-input-height: 3rem;
+  /* 50px: campos das telas de acesso. */
+  --suoac-input-height-lg: 3.125rem;
+  --suoac-card-padding: var(--suoac-space-6);
+  /* 38px: controles da faixa do evento, como o seletor de evento. */
+  --suoac-strip-control-height: 2.375rem;
+  /* 40px: itens de acao dos menus suspensos do painel. */
+  --suoac-menu-item-height: 2.5rem;
+  /* 56px: itens de lista das sheets do painel no celular. */
+  --suoac-sheet-item-height: 3.5rem;
+  /* 68px: faixa do evento no desktop. */
+  --suoac-strip-height: 4.25rem;
+  /* 40px: botoes de icone da faixa do evento (busca, notificacoes, tema). */
+  --suoac-strip-icon-button-size: 2.5rem;
+  /* 34px: marca do SUOAC na faixa do evento. */
+  --suoac-brand-mark-size: 2.125rem;
+  /* 26px: pilula de status do resumo do evento. */
+  --suoac-event-pill-height: 1.625rem;
+  /* 30px: chips de local, horario e valor do resumo do evento. */
+  --suoac-event-chip-height: 1.875rem;
+  /* 42px: botoes de acao do resumo do evento no desktop. */
+  --suoac-event-action-height: 2.625rem;
+  /* 52px: abas do painel no desktop. */
+  --suoac-event-tab-height: 3.25rem;
+  /* 22px: marcador de cada etapa da linha de etapas do evento. */
+  --suoac-stage-marker-size: 1.375rem;
+  /* 36px na faixa do evento; 44px no cabecalho do menu da conta. */
+  --suoac-avatar-size: 2.25rem;
+  --suoac-avatar-size-lg: 2.75rem;
+  /* 64px: topo do painel no celular e no tablet. */
+  --suoac-mobile-header-height: 4rem;
+  /* 48px: barra "Mais" das telas empilhadas. */
+  --suoac-stacked-bar-height: 3rem;
+  /* 52px: itens da navegacao inferior; o alvo de toque passa dos 44px. */
+  --suoac-bottom-nav-item-height: 3.25rem;
+  /* 58px: botao "+" central da navegacao inferior. */
+  --suoac-fab-size: 3.625rem;
+  /* 560px: largura maxima da pilula de navegacao do tablet. */
+  --suoac-floating-nav-max-width: 35rem;
+
+  --background: var(--suoac-color-background);
+  --foreground: var(--suoac-color-text-primary);
+}
+
+/*
+ * Animacoes compartilhadas pelo design system.
+ *
+ * Declaradas uma unica vez e globalmente: as mesmas entradas se repetem em todas
+ * as telas do redesign, e `@keyframes` dentro de CSS Module seria escopado por
+ * arquivo, recriando a mesma animacao em versoes levemente diferentes.
+ *
+ * Os valores reproduzem `docs/design_handoff_suoac_redesign/*.dc.html`, que e a
+ * especificacao final — `motion.test.ts` falha se divergirem.
+ *
+ * Animacao especifica de uma tela (a timeline do login, a planta do onibus) nasce
+ * na fatia que a usa, no CSS Module dela.
+ */
+
+/* Entrada padrao: dropdowns, popovers, linhas de lista, cards. */
+@keyframes suoac-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/*
+ * Troca de tela e troca de etapa: a que chega desliza da direita.
+ *
+ * Nasceu local no `auth-panel` e subiu para ca quando o autocadastro (SUC-28)
+ * passou a precisar dela na troca de etapas — dois consumidores fazem a
+ * animacao ser do design system, nao da tela.
+ */
+@keyframes suoac-swap {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes suoac-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Entrada de modal: sobe e cresce a partir de 97%. */
+@keyframes suoac-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+/*
+ * As tres entradas abaixo sao do painel no celular e no tablet
+ * (`SUOAC Dashboard Mobile.dc.html`). Partem de elementos ja centralizados por
+ * `translate(-50%)`, como o toast, e por isso so servem a quem se posiciona assim.
+ */
+
+/* Sheet: sobe da borda inferior da tela. */
+@keyframes suoac-sheet-in {
+  from {
+    transform: translate(-50%, 100%);
+  }
+}
+
+/* Modal central do tablet, no lugar do sheet: centralizado nos dois eixos. */
+@keyframes suoac-modal-centered-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -47%) scale(0.97);
+  }
+}
+
+/* Modal largo do tablet (cadastrar passageiro, busca): ancorado no topo. */
+@keyframes suoac-modal-wide-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.98);
+  }
+}
+
+/* Toast inferior central — ja centralizado por translate(-50%). */
+@keyframes suoac-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.96);
+  }
+}
+
+/* Barras de progresso e de grafico. */
+@keyframes suoac-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Poltronas da planta do onibus. */
+@keyframes suoac-seat {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* Tracado de graficos de linha. */
+@keyframes suoac-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* Erro de formulario. */
+@keyframes suoac-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes suoac-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/*
+ * Modal de alterar senha (SUC-125). O balanco e o do campo de senha que a API recusou, mais curto
+ * que o `suoac-shake` do formulario inteiro; o pop e o do icone das etapas "e-mail enviado" e
+ * "senha alterada". Os dois seguem as duracoes `--suoac-motion-*`, que caem a 1ms sob
+ * `prefers-reduced-motion`: o icone aparece no estado final e o campo nao balanca.
+ */
+@keyframes suoac-pw-shake {
+  15%,
+  55% {
+    transform: translateX(-5px);
+  }
+  35%,
+  75% {
+    transform: translateX(5px);
+  }
+  90% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes suoac-pw-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/*
+ * Nomes dos keyframes acima, expostos como token.
+ *
+ * Existem por uma limitacao concreta: CSS Modules escopam *nomes de animacao*,
+ * nao so nomes de classe. Escrever `animation: suoac-spin ...` dentro de um
+ * module faz o bundler reescrever o nome para um escopado por arquivo, que nao
+ * corresponde a keyframe nenhum — e a animacao nao roda, sem erro e sem aviso.
+ * Foi o que aconteceu com o spinner do botao de entrar, o balanco do erro e a
+ * entrada do painel de marca (SUC-43).
+ *
+ * `var()` e opaco para o bundler: ele nao enxerga um identificador na posicao de
+ * nome de animacao, entao nao tem o que reescrever. O valor so e substituido no
+ * navegador, quando ja nao ha escopo nenhum para aplicar.
+ *
+ *   .spinner {
+ *     animation-name: var(--suoac-animation-spin);
+ *     animation-duration: 0.7s;
+ *     animation-timing-function: linear;
+ *     animation-iteration-count: infinite;
+ *   }
+ *
+ * Ficam aqui, e nao junto dos demais tokens, para cada um ser lido ao lado do
+ * keyframe que nomeia. Ha um por keyframe, inclusive para os ainda nao usados:
+ * um conjunto pela metade convidaria a proxima fatia a escrever a referencia nua
+ * e repetir o erro. `src/app/styles/motion.test.ts` falha se isso acontecer.
+ */
+:root {
+  --suoac-animation-rise: suoac-rise;
+  --suoac-animation-swap: suoac-swap;
+  --suoac-animation-fade: suoac-fade;
+  --suoac-animation-modal-in: suoac-modal-in;
+  --suoac-animation-sheet-in: suoac-sheet-in;
+  --suoac-animation-modal-centered-in: suoac-modal-centered-in;
+  --suoac-animation-modal-wide-in: suoac-modal-wide-in;
+  --suoac-animation-pop: suoac-pop;
+  --suoac-animation-grow: suoac-grow;
+  --suoac-animation-seat: suoac-seat;
+  --suoac-animation-draw: suoac-draw;
+  --suoac-animation-shake: suoac-shake;
+  --suoac-animation-spin: suoac-spin;
+  --suoac-animation-pw-shake: suoac-pw-shake;
+  --suoac-animation-pw-pop: suoac-pw-pop;
+}
+
+/*
+ * Quem pediu menos movimento ao sistema operacional recebe o resultado final das
+ * animacoes, nao o percurso: as duracoes caem para um valor irrisorio em vez de
+ * as animacoes serem removidas. Remover quebraria entradas declaradas com
+ * `both`/`forwards`, que dependem do estado final do keyframe para ficarem
+ * visiveis.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --suoac-motion-duration-fast: 1ms;
+    --suoac-motion-duration-base: 1ms;
+    --suoac-motion-duration-medium: 1ms;
+    --suoac-motion-duration-slow: 1ms;
+    --suoac-motion-stagger-step: 0ms;
+    --suoac-motion-stagger-max: 0ms;
+  }
+}
+
+/*
+ * Tema escuro.
+ *
+ * A preferencia e persistida em cookie e lida no servidor, que estampa
+ * `data-theme` no <html> antes da resposta sair — por isso nao ha flash de tema
+ * errado. Quando a preferencia e "sistema", o servidor estampa
+ * `data-theme="system"` e a media query abaixo decide, ainda sem JavaScript.
+ *
+ * O tema so vale mediante opt-in explicito: sem atributo nenhum, a pagina fica
+ * clara mesmo com o sistema operacional em escuro. E o que impede telas ainda
+ * nao redesenhadas de serem pintadas em escuro antes de terem contraste
+ * verificado.
+ *
+ * Os dois blocos precisam conter EXATAMENTE as mesmas declaracoes. Editar um e
+ * esquecer o outro faz o tema divergir entre a escolha explicita e a do sistema;
+ * `src/app/styles/theme-tokens.test.ts` falha quando isso acontece.
+ */
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand */
+  --suoac-color-primary: #4fb393;
+  --suoac-color-primary-dark: #7fcfb4;
+  --suoac-color-primary-light: #183229;
+  --suoac-color-on-primary: #0e1413;
+  --suoac-color-on-success: #0e1413;
+
+  /* Secondary */
+  --suoac-color-info: #82a9ff;
+  --suoac-color-success: #4cc07c;
+  --suoac-color-attention: #f2c14b;
+  --suoac-color-attention-text: #f2c14b;
+  --suoac-color-critical: #f07272;
+  --suoac-color-critical-dark: #f49a9a;
+
+  /* Neutrals */
+  --suoac-color-background: #0e1413;
+  --suoac-color-surface: #151d1b;
+  --suoac-color-surface-muted: #1c2623;
+  --suoac-color-border: #25312e;
+  --suoac-color-border-strong: #34433f;
+  --suoac-color-text-primary: #e9efed;
+  --suoac-color-text-secondary: #9aa8a3;
+  --suoac-color-navy: #0a1a29;
+
+  /* Semantic backgrounds */
+  --suoac-color-info-soft: #18233d;
+  --suoac-color-success-soft: #163121;
+  --suoac-color-attention-soft: #342b10;
+  --suoac-color-critical-soft: #3a1d1d;
+  --suoac-color-neutral-soft: #1c2623;
+  /*
+   * O handoff pede 0.78, mas as barras de vidro do painel passam sobre telas v1, que ficam claras
+   * no `LegacyThemeScope`: com 0.78 o fundo claro vaza e os rotulos caem para 3.3:1. Com 0.92 ficam
+   * acima de 5.3:1 mesmo sobre branco, e sobre fundo escuro nada muda (SUC-115).
+   */
+  --suoac-color-glass: rgb(21 29 27 / 0.92);
+
+  /* Shadows */
+  --suoac-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+  --suoac-shadow-sm: 0 8px 24px rgb(0 0 0 / 0.25);
+  --suoac-shadow-md: 0 16px 40px rgb(0 0 0 / 0.35);
+  --suoac-shadow-lg: 0 12px 28px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
+  --suoac-shadow-dropdown: 0 24px 60px rgb(0 0 0 / 0.5);
+  --suoac-shadow-menu: 0 18px 40px rgb(0 0 0 / 0.45);
+  --suoac-shadow-modal: 0 40px 100px rgb(0 0 0 / 0.6);
+  --suoac-shadow-sheet: 0 -10px 40px rgb(0 0 0 / 0.45);
+  --suoac-shadow-modal-wide: 0 30px 80px rgb(0 0 0 / 0.55);
+  --suoac-shadow-button-primary: 0 6px 16px rgb(0 0 0 / 0.35);
+  --suoac-shadow-button-primary-strong: 0 10px 24px rgb(0 0 0 / 0.4);
+  --suoac-shadow-floating-nav: 0 12px 32px rgb(0 0 0 / 0.45);
+  --suoac-shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
+
+  /* Scrim & overlay */
+  --suoac-color-scrim: rgb(0 0 0 / 0.6);
+  --suoac-color-overlay: rgb(14 20 19 / 0.72);
+}
+
+@media (prefers-color-scheme: dark) {
+  html[data-theme="system"] {
+    color-scheme: dark;
+
+    /* Brand */
+    --suoac-color-primary: #4fb393;
+    --suoac-color-primary-dark: #7fcfb4;
+    --suoac-color-primary-light: #183229;
+    --suoac-color-on-primary: #0e1413;
+    --suoac-color-on-success: #0e1413;
+
+    /* Secondary */
+    --suoac-color-info: #82a9ff;
+    --suoac-color-success: #4cc07c;
+    --suoac-color-attention: #f2c14b;
+    --suoac-color-attention-text: #f2c14b;
+    --suoac-color-critical: #f07272;
+    --suoac-color-critical-dark: #f49a9a;
+
+    /* Neutrals */
+    --suoac-color-background: #0e1413;
+    --suoac-color-surface: #151d1b;
+    --suoac-color-surface-muted: #1c2623;
+    --suoac-color-border: #25312e;
+    --suoac-color-border-strong: #34433f;
+    --suoac-color-text-primary: #e9efed;
+    --suoac-color-text-secondary: #9aa8a3;
+    --suoac-color-navy: #0a1a29;
+
+    /* Semantic backgrounds */
+    --suoac-color-info-soft: #18233d;
+    --suoac-color-success-soft: #163121;
+    --suoac-color-attention-soft: #342b10;
+    --suoac-color-critical-soft: #3a1d1d;
+    --suoac-color-neutral-soft: #1c2623;
+    /* 0.92, e nao o 0.78 do handoff: ver o bloco `html[data-theme="dark"]`. */
+    --suoac-color-glass: rgb(21 29 27 / 0.92);
+
+    /* Shadows */
+    --suoac-shadow-xs: 0 1px 2px rgb(0 0 0 / 0.3);
+    --suoac-shadow-sm: 0 8px 24px rgb(0 0 0 / 0.25);
+    --suoac-shadow-md: 0 16px 40px rgb(0 0 0 / 0.35);
+    --suoac-shadow-lg: 0 12px 28px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
+    --suoac-shadow-dropdown: 0 24px 60px rgb(0 0 0 / 0.5);
+    --suoac-shadow-menu: 0 18px 40px rgb(0 0 0 / 0.45);
+    --suoac-shadow-modal: 0 40px 100px rgb(0 0 0 / 0.6);
+    --suoac-shadow-sheet: 0 -10px 40px rgb(0 0 0 / 0.45);
+    --suoac-shadow-modal-wide: 0 30px 80px rgb(0 0 0 / 0.55);
+    --suoac-shadow-button-primary: 0 6px 16px rgb(0 0 0 / 0.35);
+    --suoac-shadow-button-primary-strong: 0 10px 24px rgb(0 0 0 / 0.4);
+    --suoac-shadow-floating-nav: 0 12px 32px rgb(0 0 0 / 0.45);
+    --suoac-shadow-fab: 0 10px 24px rgb(0 0 0 / 0.45);
+
+    /* Scrim & overlay */
+    --suoac-color-scrim: rgb(0 0 0 / 0.6);
+    --suoac-color-overlay: rgb(14 20 19 / 0.72);
+  }
+}
+
+html {
+  height: 100%;
+}
+
+html {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  max-width: 100vw;
+  /*
+   * `clip`, e nao so `hidden`: com `hidden` o body vira um contêiner de rolagem que nao rola, e todo
+   * `position: sticky` dentro dele (o topo do painel no celular e no tablet) nunca gruda. O `html`
+   * segue com `hidden`, que e o que a pagina usa para rolar. A linha de `hidden` e para quem nao
+   * conhece `clip` (Safari anterior ao 16), que ignora a segunda e fica como estava.
+   */
+  overflow-x: hidden;
+  overflow-x: clip;
+  min-height: 100%;
+  transition:
+    background-color var(--suoac-motion-theme) ease,
+    color var(--suoac-motion-theme) ease;
+  display: flex;
+  flex-direction: column;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--suoac-font-family-sans);
+  font-size: var(--suoac-font-size-body);
+  line-height: var(--suoac-line-height-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Quem pediu menos movimento ao sistema operacional nao recebe a transicao de tema. */
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}

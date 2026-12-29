@@ -391,26 +391,43 @@ o protótipo; nesses casos, vale o que está aqui.
 | **Em lote, só "Registrar pagamento"**, quitando o saldo de cada um.                                                                 | "Mover de ônibus" depende da aba Ônibus, na Fatia 7 (SUC-11), e "Exportar" é da Fatia 8 (SUC-12).                                                                  |
 | **Inscrição com pagamento não pode ser removida** antes de os pagamentos serem removidos.                                           | Hoje a API apaga os pagamentos junto, sem aviso, e o valor recebido desaparece do financeiro. Muda no SUC-164.                                                     |
 | **Isenção, telefone e observações continuam** no cadastro. O protótipo não os mostra.                                               | São usados hoje, e o critério de corte (§6) exige paridade funcional. O desenho deles está no SUC-158.                                                             |
+| **A isenção pode mudar depois da inscrição**, com motivo obrigatório e só para quem não tem pagamento.                              | Hoje ela só é aceita na criação. Corrigir um engano exigia remover e inscrever de novo, com perda da poltrona. Muda no SUC-164.                                    |
+| **Tirar um dia é recusado** quando o valor já pago passa do novo total.                                                             | Hoje a API aceita, e o crédito só aparece no log. Remover antes um pagamento mantém o financeiro igual ao que foi recebido. Muda no SUC-164.                       |
 | **A planilha é lida no navegador**, em `.xlsx` ou `.csv`, e só nome e RG vão para a API.                                            | O arquivo pode ter outros dados pessoais, que o sistema não precisa receber. O `.xls` antigo fica de fora: é outro formato, e dá para salvar de novo como `.xlsx`. |
 
 O valor por dia é o do evento (`ticketPrice`), e não os R$ 40 fixos do protótipo.
 
-**Base de passageiros.** A aba passa a mostrar os inscritos do evento, mas a base continua disponível
-para buscar alguém, corrigir nome e RG e excluir um nome. Onde ela fica e como funciona a exclusão
-estão em discussão no SUC-158, que registra o resultado aqui e cria os cards da API e da tela. A
-fatia não termina sem eles.
+**Base de passageiros** (SUC-158). A aba tem duas visões, trocadas por um seletor ao lado do título: "Neste
+evento", com os inscritos, e "Cadastro geral", com todas as pessoas já cadastradas. A faixa do evento
+não muda entre elas. Sem evento ativo, o cadastro abre pelo menu da conta e pela tela Mais.
+
+- **Corrigir:** nome, RG e telefone. A congregação não é editável, e a pessoa só entra no cadastro ao
+  ser inscrita.
+- **Juntar:** quando o RG corrigido já é de outro cadastro da mesma congregação, a tela pergunta se é a
+  mesma pessoa. Inscrições, pagamentos e poltronas passam para o cadastro certo. Arquivar o errado,
+  que era a proposta inicial, falharia para quem já pagou no evento aberto. Se os dois estiverem no mesmo
+  evento, é preciso remover uma inscrição antes; em evento já encerrado ou cancelado, os pagamentos
+  são somados.
+- **Excluir:** apaga quem nunca foi inscrito. Quem só tem eventos encerrados ou cancelados sai do
+  cadastro e das buscas, o histórico fica, e uma nova inscrição com o mesmo RG traz o cadastro de
+  volta. Quando a rotina de retenção apagar o último evento, o cadastro excluído vai junto. Quem está
+  em evento que ainda não terminou não pode ser excluído.
+
+A API é o SUC-169 e a tela, o SUC-170. A fatia não termina sem eles. O desenho está na seção 18 do
+README do handoff.
 
 **API nova da fatia:** permissão por congregação nas rotas de passageiros (SUC-159, entregue), busca
-por RG, ordenação e totais na lista (SUC-160), cadastros anteriores (SUC-161), importação (SUC-162) e
-recusa ao remover inscrição com pagamento (SUC-164). As regras da importação e da remoção estão nos
-requisitos do backend (`SUOAC_REQUISITOS_v2.md`, seções 2.3.5 e 2.3.6) e não se repetem aqui.
+por RG, ordenação e totais na lista (SUC-160), cadastros anteriores (SUC-161), importação (SUC-162),
+regras de edição e remoção da inscrição (SUC-164) e cadastro geral (SUC-169). As regras da importação
+e da remoção estão nos requisitos do backend (`SUOAC_REQUISITOS_v2.md`, seções 2.3.5 e 2.3.6) e não se
+repetem aqui.
 
 **Decisões pendentes**, a cargo do usuário no início de cada card:
 
-- SUC-158: formato da base de passageiros.
 - SUC-161: o que fazer com o cadastro de quem mudou de congregação.
-- SUC-164: como mostrar o crédito ao tirar um dia de quem já pagou.
 - SUC-166: biblioteca que lê a planilha.
+- SUC-167: pagamento em lote com resultado parcial e sem data, como no desenho, ou tudo ou nada e com
+  data, como o card propõe.
 
 ---
 
