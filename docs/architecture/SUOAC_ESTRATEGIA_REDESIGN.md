@@ -203,7 +203,7 @@ Nomenclatura: prefixo `REDESIGN_` + nome da fatia.
 ```text
 REDESIGN_LOGIN            Fatia 1 — login, recuperação, convite, autocadastro (removida em SUC-34)
 REDESIGN_APP_SHELL        Fatia 2 — faixa do evento, abas, seletor, avatar
-REDESIGN_OVERVIEW         Fatia 3 — visão geral e ocupação dos ônibus
+REDESIGN_OVERVIEW         Fatia 3 — visão geral e ocupação dos ônibus (removida em SUC-155)
 REDESIGN_PASSENGERS       Fatia 4 — passageiros e importação de lista
 REDESIGN_FINANCIAL        Fatia 5
 REDESIGN_CONGREGATIONS    Fatia 6
@@ -268,6 +268,10 @@ O que muda nas regras acima:
   flag da aba ligadas. Sem o shell, vale a tela atual, seja qual for o valor da flag da aba.
 - **O kill switch tem dois níveis.** Desligar a flag da aba devolve só aquela aba à tela antiga;
   desligar a do shell devolve o sistema inteiro.
+- **Exceção: a Visão geral não tem mais flag própria** (29/12/2026, SUC-155). `REDESIGN_APP_SHELL`
+  já a segura fora de produção, então a segunda flag só multiplicava combinações. A tela antiga
+  continua para o shell antigo e é apagada no SUC-114, quando `dashboard-next` vira `dashboard`. O
+  custo é não poder devolver só o Início à tela antiga.
 - **O teto de duas flags (§4.2) não impede começar as fatias 3 a 9**, porque nenhuma delas está
   ligada em produção. Na ativação final ele é ultrapassado de propósito, uma única vez. Depois dela,
   a prioridade é cortar: nenhum trabalho novo de redesign começa antes dos cortes.
@@ -354,15 +358,15 @@ O handoff cobre a Visão geral nas três larguras: `SUOAC Dashboard v3.dc.html` 
 Início do `SUOAC Dashboard Mobile.dc.html` no celular e no tablet. Os estados que faltam estão no
 SUC-143.
 
-| Decisão                                                                        | Motivo                                                                                                                                 |
-| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| **Poltrona individual** por passageiro e dia, sem cotas por congregação.       | Os requisitos previam cotas e controle numérico. O redesign mostra quem está em cada poltrona, e as Fatias 4, 7 e 8 usam o mesmo dado. |
-| **"Adicionar ônibus" entra nesta fatia**, vindo da Fatia 7.                    | Sem ônibus cadastrado, a ocupação ficaria sempre vazia.                                                                                |
-| As **poltronas são alocadas pelo sistema**.                                    | A regra está nos requisitos do backend (`SUOAC_REQUISITOS_v2.md`, seção 2.7.5) e não se repete aqui.                                   |
-| **Inscrição sem vaga é aceita**, e o passageiro fica sem poltrona.             | Impedir a inscrição travaria as congregações enquanto o circuito contrata mais ônibus. O painel alerta.                                |
-| **Rastreamento em "Em breve"**, sem o modal "Quem compartilha a localização?". | Não existe envio de localização. Escolher o responsável agora prometeria algo que não funciona.                                        |
-| **"Enviar lembrete" e "Exportar" em "Em breve"**.                              | São das Fatias 9 (SUC-13) e 8 (SUC-12).                                                                                                |
-| **`REDESIGN_OVERVIEW` só tem efeito com o shell novo ligado.**                 | A Visão geral nova depende da faixa, do resumo e das abas do shell (§4.6).                                                             |
+| Decisão                                                                                                     | Motivo                                                                                                                                 |
+| ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Poltrona individual** por passageiro e dia, sem cotas por congregação.                                    | Os requisitos previam cotas e controle numérico. O redesign mostra quem está em cada poltrona, e as Fatias 4, 7 e 8 usam o mesmo dado. |
+| **"Adicionar ônibus" entra nesta fatia**, vindo da Fatia 7.                                                 | Sem ônibus cadastrado, a ocupação ficaria sempre vazia.                                                                                |
+| As **poltronas são alocadas pelo sistema**.                                                                 | A regra está nos requisitos do backend (`SUOAC_REQUISITOS_v2.md`, seção 2.7.5) e não se repete aqui.                                   |
+| **Inscrição sem vaga é aceita**, e o passageiro fica sem poltrona.                                          | Impedir a inscrição travaria as congregações enquanto o circuito contrata mais ônibus. O painel alerta.                                |
+| **Rastreamento em "Em breve"**, sem o modal "Quem compartilha a localização?".                              | Não existe envio de localização. Escolher o responsável agora prometeria algo que não funciona.                                        |
+| **"Enviar lembrete" e "Exportar" em "Em breve"**.                                                           | São das Fatias 9 (SUC-13) e 8 (SUC-12).                                                                                                |
+| **`REDESIGN_OVERVIEW` só tem efeito com o shell novo ligado.** Removida no SUC-155: vale a do shell (§4.6). | A Visão geral nova depende da faixa, do resumo e das abas do shell (§4.6).                                                             |
 
 A fatia também traz a **Visão geral dos papéis da congregação** (SUC-152), que o SUC-113 deixou para
 cá, e a **troca de poltrona** (SUC-150).
