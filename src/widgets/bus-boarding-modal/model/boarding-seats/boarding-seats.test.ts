@@ -18,6 +18,7 @@ describe("buildBoardingSeats", () => {
     expect(getSeat(14, LUCIA.eventPassengerId)).toMatchObject({
       kind: SEAT_KINDS.PASSENGER,
       label: "Lúcia F.",
+      accessibleName: "Poltrona 14, Lúcia F., Parcial",
       description: "Poltrona 14, Lúcia Ferreira, Parcial",
       isSelectable: true,
       isSelected: true,

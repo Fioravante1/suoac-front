@@ -82,7 +82,7 @@ export function BusPlan({ label, seats, isLocked = false, onSelect }: BusPlanPro
               data-seat={seat.number}
               data-kind={seat.kind}
               data-payment={seat.paymentStatus ?? undefined}
-              aria-label={seat.description}
+              aria-label={seat.accessibleName}
               title={seat.description}
               aria-pressed={seat.isSelectable ? seat.isSelected : undefined}
               disabled={!seat.isSelectable}
@@ -96,6 +96,7 @@ export function BusPlan({ label, seats, isLocked = false, onSelect }: BusPlanPro
                 {seat.paymentStatus && <PaymentMarker status={seat.paymentStatus} />}
                 {seat.number}
               </span>
+              {/* Separa o número do nome no texto do botão. O flex não desenha este espaço. */}{" "}
               <span className={styles.name}>{seat.label}</span>
             </button>
           ))}
