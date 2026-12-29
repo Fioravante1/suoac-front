@@ -27,8 +27,6 @@ export interface AuthenticateOptions {
   theme?: "light" | "dark";
   /** O valor da flag do shell novo; ligada por padrao, porque e o que esta suite testa. */
   appShell?: boolean;
-  /** O valor da flag da Visao geral nova; desligada por padrao, para `/dashboard` seguir na tela v1. */
-  overview?: boolean;
 }
 
 /**
@@ -40,7 +38,7 @@ export interface AuthenticateOptions {
 export async function authenticateContext(
   context: BrowserContext,
   { user, accessToken }: E2eUser,
-  { eventId, theme, appShell = true, overview = false }: AuthenticateOptions = {},
+  { eventId, theme, appShell = true }: AuthenticateOptions = {},
 ): Promise<void> {
   const cookie = (name: string, value: string) => ({ name, value, url: E2E_BASE_URL });
 
@@ -51,5 +49,5 @@ export async function authenticateContext(
     ...(eventId ? [cookie("suoac-event", `${user.id}:${eventId}`)] : []),
     ...(theme ? [cookie("suoac-theme", theme)] : []),
   ]);
-  await overrideFlags(context, { REDESIGN_APP_SHELL: appShell, REDESIGN_OVERVIEW: overview });
+  await overrideFlags(context, { REDESIGN_APP_SHELL: appShell });
 }

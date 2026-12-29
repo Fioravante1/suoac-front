@@ -35,7 +35,7 @@ describe("AppShellNext", () => {
 
   it("monta toda a casca dentro do provider da seleção", () => {
     render(
-      <AppShellNext isOverviewRedesigned={false}>
+      <AppShellNext>
         <p>Conteúdo v1</p>
       </AppShellNext>,
     );
@@ -55,10 +55,10 @@ describe("AppShellNext", () => {
     expect(provider).toContainElement(screen.getByTestId("panel-state"));
   });
 
-  it.each(["/dashboard", "/financial", "/passengers"])("contém só o conteúdo v1 de %s", (pathname) => {
+  it.each(["/congregations", "/financial", "/passengers"])("contém só o conteúdo v1 de %s", (pathname) => {
     mocks.pathname = pathname;
     render(
-      <AppShellNext isOverviewRedesigned={false}>
+      <AppShellNext>
         <p>Conteúdo v1</p>
       </AppShellNext>,
     );
@@ -70,7 +70,7 @@ describe("AppShellNext", () => {
   it("deixa Mais no tema escolhido", () => {
     mocks.pathname = "/more";
     render(
-      <AppShellNext isOverviewRedesigned={false}>
+      <AppShellNext>
         <p>Mais</p>
       </AppShellNext>,
     );
@@ -79,9 +79,9 @@ describe("AppShellNext", () => {
     expect(screen.queryByTestId("legacy")).not.toBeInTheDocument();
   });
 
-  it("tira só o Início da contenção com a Visão geral nova", () => {
+  it("tira o Início da contenção, e não as telas v1", () => {
     const { rerender } = render(
-      <AppShellNext isOverviewRedesigned>
+      <AppShellNext>
         <p>Conteúdo</p>
       </AppShellNext>,
     );
@@ -90,7 +90,7 @@ describe("AppShellNext", () => {
 
     mocks.pathname = "/financial";
     rerender(
-      <AppShellNext isOverviewRedesigned>
+      <AppShellNext>
         <p>Conteúdo</p>
       </AppShellNext>,
     );
@@ -100,7 +100,7 @@ describe("AppShellNext", () => {
   it("deixa estados alternativos fora da contenção e substitui o conteúdo v1", () => {
     mocks.alternative = true;
     render(
-      <AppShellNext isOverviewRedesigned={false}>
+      <AppShellNext>
         <p>Conteúdo v1</p>
       </AppShellNext>,
     );
@@ -111,8 +111,9 @@ describe("AppShellNext", () => {
   });
 
   it("dá aos estados alternativos o mesmo respiro do conteúdo v1", () => {
+    mocks.pathname = "/passengers";
     const { unmount } = render(
-      <AppShellNext isOverviewRedesigned={false}>
+      <AppShellNext>
         <p>Conteúdo v1</p>
       </AppShellNext>,
     );
@@ -121,7 +122,7 @@ describe("AppShellNext", () => {
 
     mocks.alternative = true;
     render(
-      <AppShellNext isOverviewRedesigned={false}>
+      <AppShellNext>
         <p>Conteúdo v1</p>
       </AppShellNext>,
     );

@@ -132,7 +132,7 @@ export async function openOverviewScenario(
 ): Promise<{ isDesktop: boolean }> {
   const isDesktop = width >= DESKTOP_MIN_WIDTH;
 
-  await authenticateContext(page.context(), e2eUser, { eventId, theme, overview: true });
+  await authenticateContext(page.context(), e2eUser, { eventId, theme });
   await page.setViewportSize({ width, height });
   await freezeClock(page);
   await page.goto("/dashboard");

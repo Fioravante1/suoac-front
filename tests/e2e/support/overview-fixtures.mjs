@@ -13,6 +13,10 @@ import {
   CONGREGATIONS,
   CONG_JARDIM_ID,
   CONG_VILA_ID,
+  EVENT_CLOSED_ID,
+  EVENT_E2E_CLOSE_ID,
+  EVENT_E2E_FINALIZE_ID,
+  EVENT_OPEN_ID,
   OVERVIEW_CONGREGATION_IDS,
   buildDashboard,
   buildEvent,
@@ -57,6 +61,12 @@ const WITH_BUSES = {
 };
 const WITHOUT_BUSES = { attendance: WITH_BUSES.attendance, buses: {} };
 
+/** Os 42 inscritos das duas congregações, com um ônibus por dia. */
+const TWO_CONGREGATIONS = {
+  attendance: { 1: [0, 42], 2: [4, 42], 3: [8, 42] },
+  buses: { 1: [42], 2: [38], 3: [34] },
+};
+
 const SCENARIOS = {
   [EVENT_OVERVIEW_ID]: WITH_BUSES,
   [EVENT_SEAT_SWAP_ID]: WITH_BUSES,
@@ -64,10 +74,12 @@ const SCENARIOS = {
   [EVENT_OCCUPANCY_DOWN_ID]: WITH_BUSES,
   [EVENT_ADD_BUSES_ID]: WITHOUT_BUSES,
   [EVENT_WITHOUT_BUSES_ID]: WITHOUT_BUSES,
-  [EVENT_CONGREGATION_ID]: {
-    attendance: { 1: [0, 42], 2: [4, 42], 3: [8, 42] },
-    buses: { 1: [42], 2: [38], 3: [34] },
-  },
+  [EVENT_CONGREGATION_ID]: TWO_CONGREGATIONS,
+  // Os eventos do shell: o Início deles também é a Visão geral nova.
+  [EVENT_OPEN_ID]: TWO_CONGREGATIONS,
+  [EVENT_CLOSED_ID]: TWO_CONGREGATIONS,
+  [EVENT_E2E_CLOSE_ID]: TWO_CONGREGATIONS,
+  [EVENT_E2E_FINALIZE_ID]: TWO_CONGREGATIONS,
 };
 
 function buildCircuitEvent(id, title, days) {
@@ -141,7 +153,7 @@ function toMoney(amount) {
   return amount.toFixed(2);
 }
 
-/** Os inscritos do evento, congregação por congregação. Vazio nos eventos que não são da Visão geral. */
+/** Os inscritos do evento, congregação por congregação. Vazio nos eventos sem Visão geral, como o rascunho. */
 export function buildRoster(event) {
   const scenario = SCENARIOS[event.id];
 
@@ -447,14 +459,18 @@ export function buildOverview(event, fleet) {
             },
           ]
         : []),
-      {
-        type: "REGISTRATION_DEADLINE",
-        severity: "warning",
-        registrationDeadline: event.registrationDeadline,
-        // De 07/10, o "hoje" fixo das specs, a 12/10.
-        daysRemaining: 5,
-        pendingListsCount: congregations.filter(({ listStatus }) => listStatus === "PENDING").length,
-      },
+      ...(event.status === "OPEN"
+        ? [
+            {
+              type: "REGISTRATION_DEADLINE",
+              severity: "warning",
+              registrationDeadline: event.registrationDeadline,
+              // De 07/10, o "hoje" fixo das specs, a 12/10.
+              daysRemaining: 5,
+              pendingListsCount: congregations.filter(({ listStatus }) => listStatus === "PENDING").length,
+            },
+          ]
+        : []),
       {
         type: "LOWEST_PAYMENT",
         severity: "warning",

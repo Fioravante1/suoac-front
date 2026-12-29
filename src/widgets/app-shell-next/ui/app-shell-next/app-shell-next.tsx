@@ -20,8 +20,6 @@ import styles from "./app-shell-next.module.css";
 
 type AppShellNextProps = Readonly<{
   children: ReactNode;
-  /** `/dashboard` serve a Visão geral nova. Vem do layout, porque a flag só é avaliada no servidor. */
-  isOverviewRedesigned: boolean;
 }>;
 
 /**
@@ -31,8 +29,8 @@ type AppShellNextProps = Readonly<{
  * O respiro do conteúdo é o do `main` do handoff, e vale para as telas v1 e para os estados
  * alternativos do Início. As telas redesenhadas trazem o próprio.
  */
-export function AppShellNext({ children, isOverviewRedesigned }: AppShellNextProps) {
-  const isRedesigned = isRedesignedRoute(usePathname(), { isOverviewRedesigned });
+export function AppShellNext({ children }: AppShellNextProps) {
+  const isRedesigned = isRedesignedRoute(usePathname());
 
   useOpenAtPageTop();
 

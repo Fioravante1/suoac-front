@@ -91,7 +91,8 @@ export const showPendingMenuItemsFlag = booleanFlag({
 });
 
 /**
- * Liga o shell novo da área autenticada no lugar do shell legado com sidebar.
+ * Liga o shell novo da área autenticada no lugar do shell legado com sidebar, e com ele a Visão geral
+ * nova em `/dashboard`, que depende do evento selecionado no shell (SUC-155).
  *
  * Criada em: 27/11/2026 (Fatia 2 — Shell do evento).
  * Critério de remoção: ligada em produção por um evento com inscrições abertas sem
@@ -99,23 +100,8 @@ export const showPendingMenuItemsFlag = booleanFlag({
  */
 export const redesignAppShellFlag = redesignFlag({
   key: "REDESIGN_APP_SHELL",
-  description: "Serve o shell novo da área autenticada (faixa, resumo, abas e navegação mobile/tablet).",
+  description:
+    "Serve o shell novo da área autenticada (faixa, resumo, abas e navegação mobile/tablet) e a Visão geral nova.",
   slice: "Fatia 2 — Shell",
   removalCard: "SUC-114",
-});
-
-/**
- * Liga a Visão geral nova em `/dashboard`, do circuito e da congregação, no lugar do dashboard atual.
- *
- * Só tem efeito com `REDESIGN_APP_SHELL` ligada: não a avalie sozinha, use `isOverviewRedesignEnabled`.
- *
- * Criada em: 28/12/2026 (Fatia 3 — Visão geral e ocupação dos ônibus).
- * Critério de remoção: ligada em produção, junto com o shell, por um evento com inscrições abertas sem
- * rollback e com paridade conferida; removida no SUC-155.
- */
-export const redesignOverviewFlag = redesignFlag({
-  key: "REDESIGN_OVERVIEW",
-  description: "Serve a Visão geral nova em /dashboard. Só tem efeito com REDESIGN_APP_SHELL ligada.",
-  slice: "Fatia 3 — Visão geral e ocupação dos ônibus",
-  removalCard: "SUC-155",
 });

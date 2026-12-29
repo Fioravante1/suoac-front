@@ -2,7 +2,7 @@ import type { IncomingMessage } from "node:http";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { buildRedesignFlagDescription, redesignAppShellFlag, redesignOverviewFlag } from "./feature-flags";
+import { buildRedesignFlagDescription, redesignAppShellFlag } from "./feature-flags";
 import { redesignAppShellFlag as exportedFlag } from "./index";
 
 const mocks = vi.hoisted(() => ({ decide: vi.fn() }));
@@ -50,20 +50,17 @@ describe("falha ao avaliar uma flag", () => {
     return { headers: {}, cookies: {} } as IncomingMessage & { cookies: Record<string, string> };
   }
 
-  it.each([
-    ["REDESIGN_APP_SHELL", redesignAppShellFlag],
-    ["REDESIGN_OVERVIEW", redesignOverviewFlag],
-  ])("deixa %s desligada, que é o que mantém a tela atual no ar", async (_, flag) => {
+  it("deixa o shell novo desligado, que é o que mantém a tela atual no ar", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => undefined);
     mocks.decide.mockRejectedValue(new Error("Vercel Flags fora do ar"));
 
-    await expect(flag(buildRequest())).resolves.toBe(false);
+    await expect(redesignAppShellFlag(buildRequest())).resolves.toBe(false);
     expect(mocks.decide).toHaveBeenCalledOnce();
   });
 
   it("segue o valor do provedor quando ele responde", async () => {
     mocks.decide.mockResolvedValue(true);
 
-    await expect(redesignOverviewFlag(buildRequest())).resolves.toBe(true);
+    await expect(redesignAppShellFlag(buildRequest())).resolves.toBe(true);
   });
 });

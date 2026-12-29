@@ -4,10 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import DashboardRoute from "./page";
 
-const mocks = vi.hoisted(() => ({ isEnabled: vi.fn() }));
+const mocks = vi.hoisted(() => ({ flag: vi.fn() }));
 vi.mock("@/shared/feature-flags", () => ({
-  isOverviewRedesignEnabled: mocks.isEnabled,
-  OverviewRedesignSync: ({ children, isRedesigned }: { children: ReactNode; isRedesigned: boolean }) => (
+  redesignAppShellFlag: mocks.flag,
+  ShellRedesignSync: ({ children, isRedesigned }: { children: ReactNode; isRedesigned: boolean }) => (
     <div data-testid="page-decision" data-redesigned={isRedesigned}>
       {children}
     </div>
@@ -16,13 +16,12 @@ vi.mock("@/shared/feature-flags", () => ({
 vi.mock("@/pages/dashboard", () => ({ DashboardPage: () => <p>Dashboard atual</p> }));
 vi.mock("@/pages/dashboard-next", () => ({ DashboardNextPage: () => <p>Visão geral nova</p> }));
 
-// As quatro combinações das flags estão em `overview-redesign.test.ts`, e a falha ao avaliar, em
-// `feature-flags.test.ts`: as duas terminam no `true` ou `false` que a fachada recebe aqui.
+// A falha ao avaliar a flag está em `feature-flags.test.ts`: ela termina no `false` que a fachada recebe aqui.
 describe("fachada de /dashboard", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it("mostra só o dashboard atual com a Visão geral nova desligada", async () => {
-    mocks.isEnabled.mockResolvedValue(false);
+  it("mostra só o dashboard atual com o shell novo desligado", async () => {
+    mocks.flag.mockResolvedValue(false);
     render(await DashboardRoute());
 
     expect(screen.getByText("Dashboard atual")).toBeInTheDocument();
@@ -30,8 +29,8 @@ describe("fachada de /dashboard", () => {
     expect(screen.getByTestId("page-decision")).toHaveAttribute("data-redesigned", "false");
   });
 
-  it("mostra só a Visão geral nova com ela ligada", async () => {
-    mocks.isEnabled.mockResolvedValue(true);
+  it("mostra só a Visão geral nova com o shell novo ligado", async () => {
+    mocks.flag.mockResolvedValue(true);
     render(await DashboardRoute());
 
     expect(screen.getByText("Visão geral nova")).toBeInTheDocument();
