@@ -4,11 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import PrivateLayout from "./layout";
 
-const mocks = vi.hoisted(() => ({ flag: vi.fn(), isOverviewEnabled: vi.fn() }));
+const mocks = vi.hoisted(() => ({ flag: vi.fn() }));
 vi.mock("@/shared/feature-flags", () => ({
   redesignAppShellFlag: mocks.flag,
-  isOverviewRedesignEnabled: mocks.isOverviewEnabled,
-  OverviewRedesignProvider: ({ children, isRedesigned }: { children: ReactNode; isRedesigned: boolean }) => (
+  ShellRedesignProvider: ({ children, isRedesigned }: { children: ReactNode; isRedesigned: boolean }) => (
     <div data-testid="layout-decision" data-redesigned={isRedesigned}>
       {children}
     </div>
@@ -22,18 +21,11 @@ vi.mock("@/widgets/app-shell", () => ({
   AppShell: ({ children }: { children: ReactNode }) => <main data-testid="old-shell">{children}</main>,
 }));
 vi.mock("@/widgets/app-shell-next", () => ({
-  AppShellNext: ({ children, isOverviewRedesigned }: { children: ReactNode; isOverviewRedesigned: boolean }) => (
-    <main data-testid="new-shell" data-overview={isOverviewRedesigned}>
-      {children}
-    </main>
-  ),
+  AppShellNext: ({ children }: { children: ReactNode }) => <main data-testid="new-shell">{children}</main>,
 }));
 
 describe("fachada do layout privado", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    mocks.isOverviewEnabled.mockResolvedValue(false);
-  });
+  beforeEach(() => vi.clearAllMocks());
 
   it("preserva o shell e a contenção existentes com a flag desligada", async () => {
     mocks.flag.mockResolvedValue(false);
@@ -56,25 +48,12 @@ describe("fachada do layout privado", () => {
     expect(screen.queryByTestId("legacy")).not.toBeInTheDocument();
   });
 
-  it.each([true, false])("avisa o shell novo se a Visão geral é a redesenhada: %s", async (isEnabled) => {
-    mocks.flag.mockResolvedValue(true);
-    mocks.isOverviewEnabled.mockResolvedValue(isEnabled);
-    render(await PrivateLayout({ children: <p>Tela privada</p> }));
-
-    expect(screen.getByTestId("new-shell")).toHaveAttribute("data-overview", String(isEnabled));
-  });
-
-  it.each([
-    { shell: false, overview: false },
-    { shell: true, overview: false },
-    { shell: true, overview: true },
-  ])("informa à página a decisão com que foi montado: $shell e $overview", async ({ shell, overview }) => {
-    mocks.flag.mockResolvedValue(shell);
-    mocks.isOverviewEnabled.mockResolvedValue(overview);
+  it.each([true, false])("informa à página a decisão com que foi montado: %s", async (isEnabled) => {
+    mocks.flag.mockResolvedValue(isEnabled);
     render(await PrivateLayout({ children: <p>Tela privada</p> }));
 
     const decision = screen.getByTestId("layout-decision");
-    expect(decision).toHaveAttribute("data-redesigned", String(overview));
+    expect(decision).toHaveAttribute("data-redesigned", String(isEnabled));
     expect(decision).toContainElement(screen.getByText("Tela privada"));
   });
 

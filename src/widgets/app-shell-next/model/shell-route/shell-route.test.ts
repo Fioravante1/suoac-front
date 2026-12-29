@@ -13,25 +13,14 @@ describe("rota sob um caminho", () => {
 });
 
 describe("contenção do conteúdo legado", () => {
-  it.each(["/more", "/more/profile"])("deixa %s no tema escolhido", (route) => {
-    expect(isRedesignedRoute(route, { isOverviewRedesigned: false })).toBe(true);
+  it.each(["/dashboard", "/more", "/more/profile"])("deixa %s no tema escolhido", (route) => {
+    expect(isRedesignedRoute(route)).toBe(true);
   });
 
-  it.each([null, "/dashboard", "/financial", "/passengers", "/moreish", "/team"])(
+  it.each([null, "/financial", "/passengers", "/congregations", "/moreish", "/team"])(
     "mantém %s contido em claro",
     (route) => {
-      expect(isRedesignedRoute(route, { isOverviewRedesigned: false })).toBe(false);
-    },
-  );
-
-  it("deixa /dashboard no tema escolhido com a Visão geral nova", () => {
-    expect(isRedesignedRoute("/dashboard", { isOverviewRedesigned: true })).toBe(true);
-  });
-
-  it.each([null, "/financial", "/passengers", "/congregations", "/team"])(
-    "a Visão geral nova não tira %s da contenção",
-    (route) => {
-      expect(isRedesignedRoute(route, { isOverviewRedesigned: true })).toBe(false);
+      expect(isRedesignedRoute(route)).toBe(false);
     },
   );
 });

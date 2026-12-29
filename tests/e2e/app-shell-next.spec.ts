@@ -35,6 +35,11 @@ async function openShell(page: Page, e2eUser: E2eUser, path: string, options: Au
   await page.goto(path);
 }
 
+/** O que só a Visão geral nova do circuito mostra. */
+function overviewScreen(page: Page) {
+  return page.getByRole("region", { name: "Precisa da sua atenção" });
+}
+
 /** O resumo do evento do desktop, identificado pelo titulo. */
 function eventSummary(page: Page, title: string) {
   return page.getByRole("region", { name: title });
@@ -54,14 +59,14 @@ test.describe("troca de evento", () => {
 
     await expect(eventSummary(page, "Congresso Regional 2026")).toBeVisible();
     await expect(page.getByText("Faltam 16 dias").filter({ visible: true })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Boa tarde, Marcos Oliveira!" })).toBeVisible();
+    await expect(overviewScreen(page)).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Seções do evento" })).toBeVisible();
 
     await switchEvent(page, "Assembleia de Circuito — Outono");
 
     await expect(eventSummary(page, "Assembleia de Circuito — Outono")).toBeVisible();
     await expect(page.getByRole("button", { name: "Reabrir inscrições" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Assembleia de Circuito — Outono", level: 3 })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Passageiros inscritos" })).toContainText("42");
 
     // A escolha vai para o cookie `suoac-event`: depois de recarregar, o evento continua o mesmo.
     await page.reload();
@@ -90,7 +95,10 @@ test.describe("troca de evento", () => {
     await openShell(page, CIRCUIT_COORDINATOR, "/dashboard");
     await switchEvent(page, "Assembleia Especial 2027");
 
-    const opener = page.getByRole("button", { name: "Adicionar ônibus", exact: true });
+    // Dentro do rascunho: ate a troca terminar, a Visao geral do evento anterior tem botoes com o mesmo nome.
+    const opener = page
+      .getByRole("region", { name: "Evento em rascunho" })
+      .getByRole("button", { name: "Adicionar ônibus", exact: true });
     await opener.click();
 
     const dialog = page.getByRole("dialog", { name: "Adicionar ônibus" });
@@ -155,7 +163,7 @@ test.describe("navegação do circuito", () => {
       {
         name: /^Visão geral/,
         path: "/dashboard",
-        screen: page.getByRole("heading", { name: "Boa tarde, Marcos Oliveira!" }),
+        screen: overviewScreen(page),
       },
       {
         name: /^Passageiros/,
@@ -230,7 +238,7 @@ test.describe("navegação do circuito", () => {
     await bottomNav.getByRole("link", { name: "Início" }).click();
     await expect(page).toHaveURL(`${E2E_BASE_URL}/dashboard`);
     await expect(bottomNav.getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("heading", { name: "Boa tarde, Marcos Oliveira!" })).toBeVisible();
+    await expect(overviewScreen(page)).toBeVisible();
   });
 });
 
@@ -348,12 +356,17 @@ test.describe("tema escuro", () => {
   test("a casca nova e os estados alternativos nascem no escuro, e a tela v1 fica contida no claro", async ({
     page,
   }) => {
-    await openShell(page, CIRCUIT_COORDINATOR, "/dashboard", { theme: "dark" });
+    await openShell(page, CIRCUIT_COORDINATOR, "/passengers", { theme: "dark" });
 
-    // Tela v1 (Visão geral): dentro da contenção, com o texto do tema claro.
-    const greeting = page.getByRole("heading", { name: "Boa tarde, Marcos Oliveira!" });
-    await expect(greeting).toBeVisible();
-    expect(await readTextToken(greeting)).toBe("#1e1f24");
+    // Tela v1 (Passageiros): dentro da contenção, com o texto do tema claro.
+    const legacyTitle = page.getByRole("heading", { level: 1, name: "Passageiros" });
+    await expect(legacyTitle).toBeVisible();
+    expect(await readTextToken(legacyTitle)).toBe("#1e1f24");
+
+    // A Visão geral já nasceu nos dois temas.
+    await page.goto("/dashboard");
+    await expect(overviewScreen(page)).toBeVisible();
+    expect(await readTextToken(overviewScreen(page))).toBe("#e9efed");
 
     // A casca nova usa o tema escolhido.
     expect(await readTextToken(page.getByRole("banner"))).toBe("#e9efed");

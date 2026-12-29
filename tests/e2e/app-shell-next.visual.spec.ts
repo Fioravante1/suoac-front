@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { clearAnimations } from "./support/animations";
 import { freezeClock } from "./support/clock";
 import {
   CIRCUIT_COORDINATOR,
@@ -23,7 +24,7 @@ import { THEMES, VIEWPORTS, fitViewportToContent, settleImages, waitForFrames } 
  * mesmo tempo, entao a baseline dele e a que mais precisa ser revisada imagem a imagem.
  *
  * Roda so pelo contêiner (`yarn test:visual`), como as demais baselines. O relogio e o fuso
- * ficam fixos (`freezeClock`): "Faltam 16 dias" e "Boa tarde" nao podem mudar de um dia para o
+ * ficam fixos (`freezeClock`): "Faltam 16 dias" nao pode mudar de um dia para o
  * outro. A animacao de entrada fica desligada pela configuracao do projeto visual.
  */
 test.use({ timezoneId: "America/Sao_Paulo" });
@@ -37,6 +38,8 @@ interface Scenario {
   e2eUser: E2eUser;
   /** Evento escolhido no seletor; sem ele, o painel abre no evento atual do circuito. */
   eventId?: string;
+  /** Mostra a Visao geral nova, e nao um estado alternativo do painel. */
+  hasOverview?: boolean;
   /**
    * O conteudo final do cenario, que so existe com tudo carregado: a captura nao pode pegar o meio
    * do carregamento. `isDesktop` diz se as abas, com os contadores, estao na tela.
@@ -44,10 +47,18 @@ interface Scenario {
   expectSettled: (page: Page, isDesktop: boolean) => Promise<void>;
 }
 
-/** O Inicio v1 pronto: a saudacao, que so sai com o dashboard carregado, e o valor esperado. */
-async function expectDashboard(page: Page, userName: string, expectedAmount: string): Promise<void> {
-  await expect(page.getByRole("heading", { name: `Boa tarde, ${userName}!` })).toBeVisible();
-  await expect(page.getByText(expectedAmount, { exact: true }).filter({ visible: true })).toBeVisible();
+/** A Visao geral do circuito pronta: cada bloco busca sozinho. */
+async function expectCircuitOverview(page: Page): Promise<void> {
+  await expect(page.getByRole("group", { name: "Passageiros inscritos" })).toContainText("42");
+  await expect(page.getByRole("region", { name: "Precisa da sua atenção" })).toBeVisible();
+  await expect(page.getByText("Vila Mariana").filter({ visible: true }).first()).toBeVisible();
+}
+
+/** A Visao geral da congregacao pronta, com a equipe, que chega por consulta propria. */
+async function expectCongregationOverview(page: Page): Promise<void> {
+  await expect(page.getByRole("group", { name: "Inscritos", exact: true })).toContainText("24");
+  await expect(page.getByRole("region", { name: "Equipe" })).toContainText("Carlos Lima");
+  await expect(page.getByRole("button", { name: "Finalizar lista" })).toBeVisible();
 }
 
 /** O contador de uma aba do desktop, que chega por consulta propria depois do resto da tela. */
@@ -60,10 +71,10 @@ async function expectTabCount(page: Page, tab: string, count: number): Promise<v
 const SCENARIOS: readonly Scenario[] = [
   {
     name: "circuito",
+    hasOverview: true,
     e2eUser: CIRCUIT_COORDINATOR,
     expectSettled: async (page, isDesktop) => {
-      await expectDashboard(page, "Marcos Oliveira", "R$ 1.680,00");
-      await expect(page.getByText("Vila Mariana").filter({ visible: true })).toBeVisible();
+      await expectCircuitOverview(page);
       if (!isDesktop) return;
       await expectTabCount(page, "Passageiros", 42);
       await expectTabCount(page, "Congregações", 2);
@@ -71,29 +82,29 @@ const SCENARIOS: readonly Scenario[] = [
   },
   {
     name: "coord-congregacao",
+    hasOverview: true,
     e2eUser: CONGREGATION_COORDINATOR,
     expectSettled: async (page, isDesktop) => {
-      await expectDashboard(page, "Ana Souza", "R$ 960,00");
-      await expect(page.getByRole("button", { name: "Finalizar lista" })).toBeVisible();
+      await expectCongregationOverview(page);
       if (isDesktop) await expectTabCount(page, "Passageiros", 24);
     },
   },
   {
     name: "assistente-congregacao",
+    hasOverview: true,
     e2eUser: CONGREGATION_ASSISTANT,
     expectSettled: async (page, isDesktop) => {
-      await expectDashboard(page, "Carlos Lima", "R$ 960,00");
-      await expect(page.getByRole("button", { name: "Finalizar lista" })).toBeVisible();
+      await expectCongregationOverview(page);
       if (isDesktop) await expectTabCount(page, "Passageiros", 24);
     },
   },
   {
     name: "encerrado",
+    hasOverview: true,
     e2eUser: CIRCUIT_COORDINATOR,
     eventId: EVENT_CLOSED_ID,
     expectSettled: async (page, isDesktop) => {
-      await expect(page.getByRole("heading", { name: "Assembleia de Circuito — Outono", level: 3 })).toBeVisible();
-      await expect(page.getByText("R$ 1.680,00", { exact: true }).filter({ visible: true })).toBeVisible();
+      await expectCircuitOverview(page);
       if (!isDesktop) return;
       await expectTabCount(page, "Passageiros", 42);
       await expectTabCount(page, "Congregações", 2);
@@ -157,6 +168,8 @@ for (const scenario of SCENARIOS) {
         await waitForSettledPanel(page, scenario, viewport.width);
         await settleImages(page);
         await fitViewportToContent(page, viewport.width);
+        // So os cartoes da Visao geral variam com a animacao de entrada; os outros estados ja sao estaveis.
+        if (scenario.hasOverview) await clearAnimations(page);
         await waitForFrames(page);
 
         await expect(page).toHaveScreenshot(`shell-${scenario.name}-${theme}-${viewport.name}.png`);

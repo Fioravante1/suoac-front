@@ -5,18 +5,18 @@ import { useRouter } from "next/navigation";
 
 import { SkeletonCardGrid } from "@/shared/ui/skeleton";
 
-import styles from "./overview-redesign-sync.module.css";
+import styles from "./shell-redesign-sync.module.css";
 
 const LayoutDecisionContext = createContext<boolean | null>(null);
 
-type OverviewRedesignProps = Readonly<{
-  /** O que `isOverviewRedesignEnabled` respondeu a quem monta este componente. */
+type ShellRedesignProps = Readonly<{
+  /** O que `redesignAppShellFlag` respondeu a quem monta este componente. */
   isRedesigned: boolean;
   children: ReactNode;
 }>;
 
 /** Guarda a decisão com que o layout privado foi montado, para a página conferir a dela. */
-export function OverviewRedesignProvider({ isRedesigned, children }: OverviewRedesignProps) {
+export function ShellRedesignProvider({ isRedesigned, children }: ShellRedesignProps) {
   return <LayoutDecisionContext value={isRedesigned}>{children}</LayoutDecisionContext>;
 }
 
@@ -27,7 +27,7 @@ export function OverviewRedesignProvider({ isRedesigned, children }: OverviewRed
  * aberta, a tela nova cairia no shell antigo, ou a v1 ficaria fora da contenção clara. O
  * `router.refresh()` busca os dois na mesma requisição, e eles voltam a concordar.
  */
-export function OverviewRedesignSync({ isRedesigned, children }: OverviewRedesignProps) {
+export function ShellRedesignSync({ isRedesigned, children }: ShellRedesignProps) {
   const router = useRouter();
   const isLayoutStale = useContext(LayoutDecisionContext) !== isRedesigned;
 

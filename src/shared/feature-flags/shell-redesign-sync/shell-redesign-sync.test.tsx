@@ -1,22 +1,22 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { OverviewRedesignProvider, OverviewRedesignSync } from "./overview-redesign-sync";
+import { ShellRedesignProvider, ShellRedesignSync } from "./shell-redesign-sync";
 
 const mocks = vi.hoisted(() => ({ router: { refresh: vi.fn() } }));
 vi.mock("next/navigation", () => ({ useRouter: () => mocks.router }));
 
 function tree(layout: boolean, page: boolean) {
   return (
-    <OverviewRedesignProvider isRedesigned={layout}>
-      <OverviewRedesignSync isRedesigned={page}>
+    <ShellRedesignProvider isRedesigned={layout}>
+      <ShellRedesignSync isRedesigned={page}>
         <p>Tela</p>
-      </OverviewRedesignSync>
-    </OverviewRedesignProvider>
+      </ShellRedesignSync>
+    </ShellRedesignProvider>
   );
 }
 
-describe("OverviewRedesignSync", () => {
+describe("ShellRedesignSync", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it.each([true, false])("mostra a página, sem atualizar, quando o layout também decidiu %s", (decision) => {

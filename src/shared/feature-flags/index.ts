@@ -1,3 +1,2 @@
-export { redesignAppShellFlag, redesignOverviewFlag, showPendingMenuItemsFlag, redesignFlag } from "./feature-flags";
-export { isOverviewRedesignEnabled } from "./overview-redesign";
-export { OverviewRedesignProvider, OverviewRedesignSync } from "./overview-redesign-sync";
+export { redesignAppShellFlag, showPendingMenuItemsFlag, redesignFlag } from "./feature-flags";
+export { ShellRedesignProvider, ShellRedesignSync } from "./shell-redesign-sync";

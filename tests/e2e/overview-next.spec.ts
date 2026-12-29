@@ -21,7 +21,7 @@ import { authenticateContext, type AuthenticateOptions } from "./support/session
 import { THEMES, VIEWPORTS, fitViewportToContent } from "./support/visual";
 
 /**
- * A Visão geral nova (SUC-154), atrás de `REDESIGN_OVERVIEW`: a ocupação, o embarque, o cadastro de
+ * A Visão geral nova (SUC-154), que vem com o shell novo (`REDESIGN_APP_SHELL`): a ocupação, o embarque, o cadastro de
  * ônibus, as pendências e a visão da congregação.
  *
  * Os dados vêm de `support/overview-fixtures.mjs`. Quem escreve usa um evento só seu e o devolve ao
@@ -39,7 +39,7 @@ async function openOverview(
   eventId: string,
   options: AuthenticateOptions = {},
 ): Promise<void> {
-  await authenticateContext(page.context(), e2eUser, { eventId, overview: true, ...options });
+  await authenticateContext(page.context(), e2eUser, { eventId, ...options });
   await freezeClock(page);
   await page.goto("/dashboard");
 }
@@ -291,8 +291,8 @@ test.describe("visão da congregação", () => {
   });
 });
 
-test("com REDESIGN_OVERVIEW desligada, o dashboard atual continua no ar", async ({ page }) => {
-  await openOverview(page, OVERVIEW_COORDINATOR, EVENT_OVERVIEW_ID, { overview: false });
+test("com REDESIGN_APP_SHELL desligada, o dashboard atual continua no ar", async ({ page }) => {
+  await openOverview(page, OVERVIEW_COORDINATOR, EVENT_OVERVIEW_ID, { appShell: false });
 
   await expect(page.getByRole("heading", { name: "Boa tarde, Marcos Oliveira!" })).toBeVisible();
   await expect(page.getByText("R$ 12.160,00", { exact: true }).filter({ visible: true })).toBeVisible();
