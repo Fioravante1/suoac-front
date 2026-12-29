@@ -126,7 +126,7 @@ describe("PanelTopBar", () => {
   it("leva o avatar à tela Mais", () => {
     render(<PanelTopBar />);
 
-    expect(screen.getByRole("link", { name: "Conta de Marcos Oliveira" })).toHaveAttribute("href", "/more");
+    expect(screen.getByRole("link", { name: "Conta de Marcos Oliveira, MO" })).toHaveAttribute("href", "/more");
     expect(screen.getByText("MO")).toBeInTheDocument();
   });
 

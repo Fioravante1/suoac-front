@@ -52,7 +52,7 @@ function mockSession(user: SessionUser | null, { isSigningOut = false } = {}) {
 }
 
 function openMenu() {
-  fireEvent.click(screen.getByRole("button", { name: "Conta de Marcos Oliveira" }));
+  fireEvent.click(screen.getByRole("button", { name: "Conta de Marcos Oliveira, MO" }));
 
   return screen.getByRole("group", { name: "Conta" });
 }
@@ -75,7 +75,7 @@ describe("AccountMenu", () => {
 
     render(<AccountMenu />);
 
-    const trigger = screen.getByRole("button", { name: "Conta de Marcos Oliveira" });
+    const trigger = screen.getByRole("button", { name: "Conta de Marcos Oliveira, MO" });
     expect(trigger).toHaveTextContent("MO");
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("group", { name: "Conta" })).not.toBeInTheDocument();
@@ -87,7 +87,10 @@ describe("AccountMenu", () => {
 
     const panel = openMenu();
 
-    expect(screen.getByRole("button", { name: "Conta de Marcos Oliveira" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Conta de Marcos Oliveira, MO" })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
     expect(within(panel).getByText("Marcos Oliveira")).toBeInTheDocument();
     expect(within(panel).getByText("marcos.oliveira@gmail.com")).toBeInTheDocument();
     expect(within(panel).getByText("Coordenador do arranjo de ônibus no circuito")).toBeInTheDocument();
@@ -167,7 +170,7 @@ describe("AccountMenu", () => {
     fireEvent.keyDown(within(panel).getByRole("button", { name: "Sair" }), { key: "Escape" });
 
     expect(screen.queryByRole("group", { name: "Conta" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Conta de Marcos Oliveira" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Conta de Marcos Oliveira, MO" })).toHaveFocus();
   });
 
   it("Esc fecha mesmo com o foco fora do menu, como no Safari depois de abrir com o mouse", () => {
@@ -178,7 +181,7 @@ describe("AccountMenu", () => {
     fireEvent.keyDown(document.body, { key: "Escape" });
 
     expect(screen.queryByRole("group", { name: "Conta" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Conta de Marcos Oliveira" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Conta de Marcos Oliveira, MO" })).toHaveFocus();
   });
 
   it("fecha ao clicar fora e continua aberto ao clicar dentro", () => {
