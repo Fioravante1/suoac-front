@@ -146,7 +146,7 @@ Request body:
 ```json
 {
   "email": "coordenador@suoac.dev",
-  "password": "Senha@123",
+  "password": "<senha da conta>",
   "rememberMe": false
 }
 ```
