@@ -228,6 +228,17 @@ describe("acceptInvitationAction", () => {
       expect(result).toEqual({ status: "error", message: expect.stringContaining("Muitas tentativas") });
     });
 
+    it("diz quanto falta quando a conta existente está em espera", async () => {
+      httpClientRaw.mockResolvedValue(jsonResponse(429, { code: "LOGIN_THROTTLED", retryAfterSeconds: 15 }));
+
+      const result = await acceptInvitationAction(INPUT);
+
+      expect(result).toEqual({
+        status: "error",
+        message: "Muitas tentativas. Aguarde 15 segundos e tente de novo.",
+      });
+    });
+
     it("não culpa o convite quando a falha é do serviço", async () => {
       httpClientRaw.mockResolvedValue(jsonResponse(500, { statusCode: 500 }));
 

@@ -30,6 +30,17 @@ test.describe("tela de entrada", () => {
     await expect(page.getByRole("heading", { name: "Entrar" })).toBeVisible();
   });
 
+  test("diz quanto falta quando a conta está em espera por excesso de erros", async ({ page }) => {
+    await page.goto("/login");
+
+    await page.getByLabel("E-mail").fill("em-espera@circuito.org");
+    await page.getByRole("textbox", { name: "Senha" }).fill("senha-qualquer");
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
+
+    await expect(page.getByText("Muitas tentativas. Aguarde 30 segundos e tente de novo.")).toBeVisible();
+    await expect(page).toHaveURL(`${E2E_BASE_URL}/login`);
+  });
+
   test("solicita a recuperação de senha e confirma o prazo do link", async ({ page, request }) => {
     await request.delete(`${E2E_API_BASE_URL}/__requests`);
     await page.goto("/login");

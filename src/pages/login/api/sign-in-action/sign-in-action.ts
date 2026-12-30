@@ -1,6 +1,7 @@
 "use server";
 
 import { httpClient, HttpError, endpoints } from "@/shared/api/http-client";
+import { rateLimitMessage } from "@/shared/api/rate-limit";
 import { createSession, toSessionLifetime } from "@/shared/auth/session";
 import { routes } from "@/shared/config";
 import { toInternalPath } from "@/shared/lib/navigation";
@@ -73,6 +74,10 @@ export async function signInAction({ returnUrl, ...credentials }: SignInInput): 
   } catch (error) {
     if (error instanceof HttpError && error.status === 401) {
       return { status: "error", message: "E-mail ou senha incorretos." };
+    }
+
+    if (error instanceof HttpError && error.status === 429) {
+      return { status: "error", message: rateLimitMessage(error.body) };
     }
 
     return { status: "error", message: GENERIC_ERROR };

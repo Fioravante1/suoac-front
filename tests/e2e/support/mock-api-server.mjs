@@ -175,6 +175,9 @@ function isCongregationToken(token) {
   return readCongregationScope(token) !== null;
 }
 
+/** Conta que a API responde como em espera por excesso de erros de senha. */
+const THROTTLED_LOGIN_EMAIL = "em-espera@circuito.org";
+
 /**
  * Quem pode entrar pela tela de login, pelo e-mail; qualquer senha serve. Os coordenadores de circuito
  * dividem o mesmo e-mail nas fixtures, e quem entra com ele e o primeiro, do circuito com evento aberto.
@@ -668,7 +671,14 @@ async function handleShellRoute(request, response, url) {
   }
 
   if (method === "POST" && path === "/auth/login") {
-    const account = findLoginAccount((await readJson(request))?.email);
+    const email = (await readJson(request))?.email;
+
+    if (email === THROTTLED_LOGIN_EMAIL) {
+      sendJson(response, 429, { statusCode: 429, code: "LOGIN_THROTTLED", retryAfterSeconds: 30 });
+      return true;
+    }
+
+    const account = findLoginAccount(email);
 
     if (!account) {
       sendJson(response, 401, { message: "Credenciais inválidas" });

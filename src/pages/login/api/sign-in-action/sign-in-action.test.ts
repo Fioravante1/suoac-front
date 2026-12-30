@@ -131,6 +131,28 @@ describe("signInAction", () => {
     expect(createSession).not.toHaveBeenCalled();
   });
 
+  it("diz quanto falta quando a conta está em espera por excesso de erros", async () => {
+    httpClient.mockRejectedValue(
+      new HttpError(429, "Too Many Requests", { code: "LOGIN_THROTTLED", retryAfterSeconds: 30 }),
+    );
+
+    const result = await signInAction(CREDENTIALS);
+
+    expect(result).toEqual({
+      status: "error",
+      message: "Muitas tentativas. Aguarde 30 segundos e tente de novo.",
+    });
+    expect(createSession).not.toHaveBeenCalled();
+  });
+
+  it("não culpa a conexão quando o limite por endereço estoura", async () => {
+    httpClient.mockRejectedValue(new HttpError(429, "Too Many Requests"));
+
+    const result = await signInAction(CREDENTIALS);
+
+    expect(result).toEqual({ status: "error", message: expect.stringContaining("Muitas tentativas") });
+  });
+
   it("oferece caminho de recuperação quando a falha não é de credencial", async () => {
     httpClient.mockRejectedValue(new Error("rede fora do ar"));
 
