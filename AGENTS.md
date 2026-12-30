@@ -80,6 +80,7 @@ o que vale igual no backend e no frontend. **Nao edite esses arquivos aqui** —
 | `jira.md`                              | sempre — rastreamento obrigatorio de cards no projeto `SUC`                                   |
 | `branches-e-prs.md`                    | sempre — nome de branch, template de PR e regra de so commitar quando pedido explicitamente   |
 | `commits.md`                           | sempre — Conventional Commits em portugues, organizacao por significado, sem trailer de IA    |
+| `segredos.md`                          | sempre — senha e segredo so do ambiente, sem valor reserva; o que entra no Git e publico      |
 | `idioma-do-codigo.md`                  | `**/*.{ts,tsx}`, `**/*.{js,mjs,cjs}` — identificadores em ingles, textos humanos em portugues |
 | `aninhamento-e-ternarios.md`           | `**/*.{ts,tsx}` — early returns obrigatorios, proibido `if` ou ternario aninhado              |
 | `lacos-e-iteracao.md`                  | `**/*.{ts,tsx}` — metodos de array/string e regex no lugar de `while` com contador            |
