@@ -34,13 +34,16 @@ const CHANGE_PASSWORD_PATH = "/change-password";
 
 let isRedirecting = false;
 
-type SessionRedirectListener = () => void;
+/** Por que a tela esta de saida: a sessao expirou, outra conta entrou ou a pessoa saiu em outra aba. */
+export type SessionRedirectReason = "expired" | "account-switched" | "signed-out";
+
+type SessionRedirectListener = (reason: SessionRedirectReason) => void;
 
 const listeners = new Set<SessionRedirectListener>();
 
 /**
- * Registra um listener notificado no instante em que o redirect de sessão
- * expirada é disparado, em qualquer caminho (query, mutation ou SessionGuard).
+ * Registra um listener notificado no instante em que a tela privada deixa de valer, com o motivo,
+ * em qualquer caminho (query, mutation, SessionGuard ou aviso de outra aba).
  * Permite exibir feedback visual enquanto a hard navigation carrega o login.
  * Retorna a função de unsubscribe.
  */
@@ -78,11 +81,34 @@ export function redirectToSessionExpired(): void {
   if (isRedirecting || typeof window === "undefined") return;
 
   isRedirecting = true;
-  listeners.forEach((listener) => listener());
+  listeners.forEach((listener) => listener("expired"));
 
   const returnUrl = window.location.pathname + window.location.search;
   const params = new URLSearchParams({ sessionExpired: "true", returnUrl });
   hardNavigate(`/login?${params.toString()}`);
+}
+
+/**
+ * Trava a tela e avisa quem mostra o motivo. O bloqueio vale na hora, sem esperar o React: ate o proximo
+ * documento abrir, um clique aqui sairia em nome da conta nova.
+ */
+function leaveScreen(reason: SessionRedirectReason, path: string): void {
+  if (isRedirecting || typeof window === "undefined") return;
+
+  isRedirecting = true;
+  document.body.inert = true;
+  listeners.forEach((listener) => listener(reason));
+  hardNavigate(path);
+}
+
+/** Recarrega a tela atual porque os cookies passaram a ser de outra conta (ver `AccountGuard`). */
+export function reloadAsCurrentAccount(): void {
+  leaveScreen("account-switched", window.location.pathname + window.location.search);
+}
+
+/** Leva a entrada porque a pessoa saiu em outra aba. Sem `returnUrl`: quem entrar pode ser outra conta. */
+export function leaveAfterSignOut(): void {
+  leaveScreen("signed-out", "/login");
 }
 
 /**
@@ -130,4 +156,5 @@ export function redirectOnAuthError(error: unknown): boolean {
 /** @internal Exported for testing only */
 export function resetSessionRedirect(): void {
   isRedirecting = false;
+  document.body.inert = false;
 }

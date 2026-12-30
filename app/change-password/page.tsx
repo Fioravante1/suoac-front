@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { ChangePasswordPage } from "@/pages/change-password";
+import { AccountGuard } from "@/shared/auth";
 import { LegacyThemeScope } from "@/shared/theme";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export default function Page() {
    */
   return (
     <LegacyThemeScope>
+      <AccountGuard />
       <ChangePasswordPage />
     </LegacyThemeScope>
   );

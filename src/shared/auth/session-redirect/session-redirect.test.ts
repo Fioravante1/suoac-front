@@ -1,10 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-import { SESSION_EXPIRED_MESSAGE, PASSWORD_CHANGE_REQUIRED_MESSAGE } from "../constants";
+import { SESSION_EXPIRED_DIGEST, SESSION_EXPIRED_MESSAGE, PASSWORD_CHANGE_REQUIRED_MESSAGE } from "../constants";
 
 import {
   isSessionExpiredError,
   redirectToSessionExpired,
+  reloadAsCurrentAccount,
+  leaveAfterSignOut,
   isPasswordChangeRequiredError,
   redirectToPasswordChangeRequired,
   redirectOnAuthError,
@@ -65,6 +67,43 @@ describe("redirectToSessionExpired", () => {
     redirectToSessionExpired();
 
     expect(mockLocationHref).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("conta trocada ou encerrada em outra aba", () => {
+  it("recarrega a tela atual, trava a página na hora e diz o motivo", () => {
+    const listener = vi.fn();
+    const unsubscribe = subscribeToSessionRedirect(listener);
+
+    reloadAsCurrentAccount();
+
+    expect(mockLocationHref).toHaveBeenCalledExactlyOnceWith("https://suoac.com/passengers?page=3");
+    expect(document.body.inert).toBe(true);
+    expect(listener).toHaveBeenCalledExactlyOnceWith("account-switched");
+    unsubscribe();
+  });
+
+  it("vai para a entrada quando a pessoa saiu, sem dizer que a sessão expirou", () => {
+    leaveAfterSignOut();
+
+    expect(mockLocationHref).toHaveBeenCalledExactlyOnceWith("https://suoac.com/login");
+  });
+
+  it("não recarrega duas vezes", () => {
+    reloadAsCurrentAccount();
+    reloadAsCurrentAccount();
+    leaveAfterSignOut();
+
+    expect(mockLocationHref).toHaveBeenCalledOnce();
+  });
+});
+
+describe("isSessionExpiredError em produção", () => {
+  it("reconhece pelo digest o erro cuja mensagem o Next trocou", () => {
+    const error = Object.assign(new Error("An error occurred"), { digest: SESSION_EXPIRED_DIGEST });
+
+    expect(isSessionExpiredError(error)).toBe(true);
+    expect(isSessionExpiredError(Object.assign(new Error("An error occurred"), { digest: "123" }))).toBe(false);
   });
 });
 

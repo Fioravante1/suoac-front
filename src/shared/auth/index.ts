@@ -1,5 +1,6 @@
 export { AuthProvider, useAuth } from "./auth-context";
 export { SessionGuard } from "./session-guard";
+export { AccountGuard, announceAccount } from "./account-sync";
 export { useAuthPermissions } from "./use-auth-permissions";
 export type { SessionUser, UserRole } from "./session";
 export { PASSWORD_CHANGE_REQUIRED_MESSAGE, SESSION_EXPIRED_MESSAGE } from "./constants";
