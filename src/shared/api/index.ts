@@ -1,3 +1,4 @@
+export type { ApiSchemas, DtoFor } from "./contract";
 export {
   keepPreviousData,
   useIsMutating,

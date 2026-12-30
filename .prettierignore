@@ -13,6 +13,10 @@ yarn.lock
 package-lock.json
 pnpm-lock.yaml
 
+# Contrato da API: copia do back e tipos gerados dela, comparados byte a byte
+src/shared/api/contract/openapi.json
+src/shared/api/contract/api-schema.ts
+
 # Skills de IA: documentacao de terceiros recebida como referencia, nao formatar
 .claude/skills/
 
