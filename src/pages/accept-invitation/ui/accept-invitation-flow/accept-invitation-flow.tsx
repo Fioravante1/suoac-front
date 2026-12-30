@@ -6,12 +6,20 @@ import { ChevronLeft, CircleAlert } from "lucide-react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import type { Invitation } from "@/entities/invitation";
-import { formatPhone, getFirstName, isPasswordCompliant, isRedirectRejection, useServerError } from "@/shared/lib";
+import {
+  formatPhone,
+  getFirstName,
+  hardNavigate,
+  isPasswordCompliant,
+  isRedirectRejection,
+  useServerError,
+} from "@/shared/lib";
 import { Spinner } from "@/shared/ui/spinner";
 
 import { acceptInvitationAction } from "../../api";
 import {
   DETAILS_STEP_FIELDS,
+  INVITATION_WELCOME_URL,
   acceptInvitationDetailsSchema,
   acceptInvitationSchema,
   type AcceptInvitationFormValues,
@@ -123,9 +131,10 @@ export function AcceptInvitationFlow({ token, invitation, onDeclined }: AcceptIn
         acceptedTerms: values.terms,
       });
     } catch (error) {
-      // Sucesso: a action redirecionou para as boas-vindas e a navegacao ja esta em curso.
+      // Sucesso: a sessao do convidado foi aberta. A recarga descarta o cache de quem usou esta aba antes.
       if (isRedirectRejection(error)) {
         setIsRedirecting(true);
+        hardNavigate(INVITATION_WELCOME_URL);
         return;
       }
 
