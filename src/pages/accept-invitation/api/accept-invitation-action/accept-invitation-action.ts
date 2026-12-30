@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { INVITATION_ERROR_CODES, type Invitation } from "@/entities/invitation";
+import type { ApiSchemas } from "@/shared/api";
 import { endpoints, httpClientRaw } from "@/shared/api/http-client";
 import { unavailableMessageOr } from "@/shared/api/request-timeout";
 import { rateLimitMessage } from "@/shared/api/rate-limit";
@@ -40,20 +41,7 @@ const INVALID_INPUT = "Revise os dados e a senha e tente novamente.";
 const NO_SESSION_ERROR =
   "Seu cadastro foi concluído, mas não conseguimos abrir o acesso agora. Entre pela tela de entrada com o seu e-mail e a senha que você criou.";
 
-interface AcceptResponseDto {
-  accessToken: string;
-  refreshToken: string;
-  user: {
-    id: string;
-    name: string;
-    email: string;
-    role: "CIRCUIT_COORDINATOR" | "CIRCUIT_ASSISTANT" | "CONGREGATION_COORDINATOR" | "CONGREGATION_ASSISTANT";
-    isActive: boolean;
-    circuitId: string;
-    congregationId: string | null;
-    mustChangePassword?: boolean;
-  };
-}
+type AcceptResponseDto = ApiSchemas["AuthResponse"];
 
 /**
  * Aceita o convite: cria o usuario com os dados confirmados e a senha, abre a

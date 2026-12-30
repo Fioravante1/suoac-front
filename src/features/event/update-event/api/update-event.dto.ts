@@ -6,20 +6,11 @@ import {
   type EventStatus,
   type EventUpdateField,
 } from "@/entities/event";
+import type { ApiSchemas } from "@/shared/api";
 
 import type { UpdateEventFormValues } from "../model";
 
-export type UpdateEventDto = Partial<{
-  title: string;
-  ticketPrice: number;
-  registrationDeadline: string;
-  paymentDeadline: string;
-  venue: string;
-  address: string | null;
-  city: string | null;
-  state: string | null;
-  observations: string;
-}>;
+export type UpdateEventDto = ApiSchemas["UpdateEventDto"];
 
 function hasEditableField(status: EventStatus, field: EventUpdateField): boolean {
   return EVENT_EDITABLE_FIELDS_BY_STATUS[status].includes(field);

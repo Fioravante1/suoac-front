@@ -1,23 +1,13 @@
-import { usesEventEndDate, type EventType } from "@/entities/event";
+import { usesEventEndDate } from "@/entities/event";
+import type { ApiSchemas } from "@/shared/api";
 
 import type { CreateEventFormValues } from "../model";
 
-export interface CreateEventDto {
-  title: string;
-  type: EventType;
-  ticketPrice: number;
-  registrationDeadline: string;
-  paymentDeadline: string;
-  venue: string;
-  address: string;
-  city: string;
-  state: string;
-  date: string;
-  endDate?: string;
-  departureTime: string;
-  returnTime: string;
-  observations?: string;
-}
+type EventBody = ApiSchemas["CreateEventDto"];
+
+/** O formato antigo da criacao: endereco completo e os dias por `date`, `endDate` e horarios. */
+export type CreateEventDto = EventBody &
+  Required<Pick<EventBody, "address" | "city" | "state" | "date" | "departureTime" | "returnTime">>;
 
 export function mapCreateEventFormToDto(values: CreateEventFormValues): CreateEventDto {
   const observations = values.observations?.trim();

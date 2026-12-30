@@ -1,42 +1,19 @@
-import type { EventType } from "@/entities/event";
+import type { ApiSchemas } from "@/shared/api";
 
 import { sortCongregationIds } from "../../model/event-congregations";
 import type { EventFieldChanges } from "../../model/event-form-plan";
 import type { EventFormValues } from "../../model/event-form-schema";
 
-export interface EventDayDto {
-  date: string;
-  departureTime: string;
-  returnTime: string;
-}
+export type EventDayDto = ApiSchemas["CreateEventDayDto"];
 
 /** `POST /circuits/:circuitId/events` com `days[]`; o local vai só como `venue`. */
-export interface CreateEventDto {
-  title: string;
-  type: EventType;
-  ticketPrice: number;
-  registrationDeadline: string;
-  paymentDeadline: string;
-  venue: string;
-  observations?: string;
-  allCongregations: boolean;
-  congregationIds?: string[];
-  days: EventDayDto[];
-}
+export type CreateEventDto = ApiSchemas["CreateEventDto"] &
+  Required<Pick<ApiSchemas["CreateEventDto"], "allCongregations" | "days">>;
 
 /** `PATCH /events/:id`: só o que mudou. A API não aceita `type`. */
-export type UpdateEventDto = Partial<{
-  title: string;
-  ticketPrice: number;
-  registrationDeadline: string;
-  paymentDeadline: string;
-  venue: string;
-  observations: string;
-  allCongregations: boolean;
-  congregationIds: string[];
-}>;
+export type UpdateEventDto = ApiSchemas["UpdateEventDto"];
 
-export type UpdateEventDayDto = Partial<{ departureTime: string; returnTime: string }>;
+export type UpdateEventDayDto = ApiSchemas["UpdateEventDayDto"];
 
 function toPrice(value: string): number {
   return Number(value.trim().replace(",", "."));
