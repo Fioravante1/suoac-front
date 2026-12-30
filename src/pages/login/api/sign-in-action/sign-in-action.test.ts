@@ -94,13 +94,25 @@ describe("signInAction", () => {
     expect(result).toEqual(expect.objectContaining({ redirectTo: "/passengers?page=3" }));
   });
 
-  it("recusa destino externo, para a tela de entrada não despachar ninguém para fora", async () => {
+  it("preserva a query e a âncora do destino", async () => {
     givenBackendAccepts();
 
-    const result = await signInAction({ ...CREDENTIALS, returnUrl: "//site-externo.com/phishing" });
+    const result = await signInAction({ ...CREDENTIALS, returnUrl: "/events/abc?page=2#inscritos" });
 
-    expect(result).toEqual(expect.objectContaining({ redirectTo: "/dashboard" }));
+    expect(result).toEqual(expect.objectContaining({ redirectTo: "/events/abc?page=2#inscritos" }));
   });
+
+  // A tabela completa de enderecos esta em `shared/lib/navigation/internal-path.test.ts`.
+  it.each(["https://site.example/a", "//site.example/a", "/\\site.example", "financial", ""])(
+    "leva ao painel quando o destino não é um caminho do próprio site: %j",
+    async (returnUrl) => {
+      givenBackendAccepts();
+
+      const result = await signInAction({ ...CREDENTIALS, returnUrl });
+
+      expect(result).toEqual(expect.objectContaining({ redirectTo: "/dashboard" }));
+    },
+  );
 
   it("manda trocar a senha provisória antes de qualquer outro destino", async () => {
     givenBackendAccepts("Fioravante", true);

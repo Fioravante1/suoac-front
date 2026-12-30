@@ -7,6 +7,13 @@ import type { ResetPasswordResult } from "../../api";
 
 const resetPasswordAction = vi.fn<(input: unknown) => Promise<ResetPasswordResult>>();
 
+const hardNavigate = vi.hoisted(() => vi.fn());
+
+vi.mock("@/shared/lib", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib")>()),
+  hardNavigate,
+}));
+
 vi.mock("../../api", () => ({
   resetPasswordAction: (input: unknown) => resetPasswordAction(input),
 }));
@@ -37,6 +44,7 @@ function enviar() {
 
 beforeEach(() => {
   resetPasswordAction.mockReset();
+  hardNavigate.mockReset();
 });
 
 describe("ResetPasswordForm", () => {
@@ -160,6 +168,7 @@ describe("ResetPasswordForm", () => {
     window.removeEventListener("unhandledrejection", capturar);
 
     expect(naoTratadas).toHaveLength(0);
+    expect(hardNavigate).toHaveBeenCalledExactlyOnceWith("/reset-password?status=sucesso");
   });
 
   it("barra senha fora da política antes de chamar o servidor", async () => {
@@ -294,6 +303,7 @@ describe("ResetPasswordForm", () => {
     window.removeEventListener("unhandledrejection", capturar);
 
     expect(naoTratadas).toHaveLength(0);
+    expect(hardNavigate).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Salvar nova senha" })).toBeEnabled();
   });
 });

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SignInResult } from "../../api";
 
 const signInAction = vi.fn<(input: unknown) => Promise<SignInResult>>();
-const push = vi.fn();
+const hardNavigate = vi.hoisted(() => vi.fn());
 let searchParams = new URLSearchParams();
 
 vi.mock("../../api", () => ({
@@ -12,8 +12,12 @@ vi.mock("../../api", () => ({
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
   useSearchParams: () => searchParams,
+}));
+
+vi.mock("@/shared/lib", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib")>()),
+  hardNavigate,
 }));
 
 const { SignInForm } = await import("./sign-in-form");
@@ -39,19 +43,19 @@ function givenSignInHangs() {
 
 beforeEach(() => {
   signInAction.mockReset();
-  push.mockReset();
+  hardNavigate.mockReset();
   searchParams = new URLSearchParams();
 });
 
 describe("SignInForm", () => {
-  it("entra no sistema e leva o usuário ao painel", async () => {
+  it("entra no sistema e abre o painel recarregando a página", async () => {
     signInAction.mockResolvedValue({ status: "success", firstName: "Fioravante", redirectTo: "/dashboard" });
 
     render(<SignInForm />);
     fillCredentials();
     fireEvent.click(getSubmit());
 
-    await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard"));
+    await waitFor(() => expect(hardNavigate).toHaveBeenCalledWith("/dashboard"));
     expect(signInAction).toHaveBeenCalledWith({ ...CREDENTIALS, returnUrl: null });
   });
 
@@ -76,7 +80,7 @@ describe("SignInForm", () => {
     expect(getSubmit()).toBeDisabled();
 
     release({ status: "success", firstName: "Fioravante", redirectTo: "/dashboard" });
-    await waitFor(() => expect(push).toHaveBeenCalled());
+    await waitFor(() => expect(hardNavigate).toHaveBeenCalled());
   });
 
   it("explica credencial inválida sem tirar o usuário da tela", async () => {
@@ -87,7 +91,7 @@ describe("SignInForm", () => {
     fireEvent.click(getSubmit());
 
     expect(await screen.findByRole("alert")).toHaveTextContent("E-mail ou senha incorretos.");
-    expect(push).not.toHaveBeenCalled();
+    expect(hardNavigate).not.toHaveBeenCalled();
     expect(getSubmit()).toBeEnabled();
   });
 
@@ -132,6 +136,28 @@ describe("SignInForm", () => {
     fireEvent.click(getSubmit());
 
     await waitFor(() => expect(signInAction).toHaveBeenCalledWith({ ...CREDENTIALS, returnUrl: "/financial" }));
+    await waitFor(() => expect(hardNavigate).toHaveBeenCalledExactlyOnceWith("/financial"));
+  });
+
+  it("no primeiro acesso, abre a troca de senha recarregando a página", async () => {
+    signInAction.mockResolvedValue({ status: "success", firstName: "Ana", redirectTo: "/change-password" });
+
+    render(<SignInForm />);
+    fillCredentials();
+    fireEvent.click(getSubmit());
+
+    await waitFor(() => expect(hardNavigate).toHaveBeenCalledExactlyOnceWith("/change-password"));
+  });
+
+  it("não sai da tela quando a entrada é recusada", async () => {
+    signInAction.mockResolvedValue({ status: "error", message: "E-mail ou senha incorretos." });
+
+    render(<SignInForm />);
+    fillCredentials();
+    fireEvent.click(getSubmit());
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("E-mail ou senha incorretos.");
+    expect(hardNavigate).not.toHaveBeenCalled();
   });
 
   it("deixa inertes os caminhos cujas telas ainda não existem", () => {

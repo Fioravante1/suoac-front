@@ -3,6 +3,7 @@
 import { httpClient, HttpError, endpoints } from "@/shared/api/http-client";
 import { createSession, toSessionLifetime } from "@/shared/auth/session";
 import { routes } from "@/shared/config";
+import { toInternalPath } from "@/shared/lib/navigation";
 
 import { signInSchema } from "../../model";
 import type { SignInResponseDto } from "./sign-in.dto";
@@ -67,7 +68,7 @@ export async function signInAction({ returnUrl, ...credentials }: SignInInput): 
       firstName: toFirstName(user.name),
       // Primeiro acesso ignora para onde o usuario queria ir: trocar a senha
       // provisoria vem antes de qualquer outra coisa.
-      redirectTo: user.mustChangePassword === true ? routes.changePassword : toSafeReturnUrl(returnUrl),
+      redirectTo: user.mustChangePassword === true ? routes.changePassword : resolveReturnPath(returnUrl),
     };
   } catch (error) {
     if (error instanceof HttpError && error.status === 401) {
@@ -82,12 +83,7 @@ function toFirstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? "";
 }
 
-/**
- * So aceita caminho interno. Sem isso, `?returnUrl=https://outro-site` faria a
- * propria tela de entrada despachar o usuario para fora depois de autenticar.
- */
-function toSafeReturnUrl(returnUrl: string | null | undefined): string {
-  if (!returnUrl?.startsWith("/") || returnUrl.startsWith("//")) return routes.dashboard;
-
-  return returnUrl;
+/** O destino vem da URL, e so um caminho deste site vale; qualquer outra coisa leva ao painel. */
+function resolveReturnPath(returnUrl: string | null | undefined): string {
+  return toInternalPath(returnUrl) ?? routes.dashboard;
 }

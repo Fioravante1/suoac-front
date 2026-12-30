@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { LayoutDashboard, CalendarDays, Building2, Users, Wallet, Settings } from "lucide-react";
 
 import { useAuthPermissions, filterNavItems, USER_ROLES, type NavItem } from "@/shared/auth";
-import { signOutAction } from "@/features/sign-in";
+import { SignOutForm } from "@/features/sign-in";
 import { routes } from "@/shared/config";
 
 import { LogoutButton } from "../logout-button";
@@ -78,10 +78,10 @@ export function DesktopSidebar({ showPendingItems = false }: DesktopSidebarProps
 
       <div className={styles.footer}>
         <span className={styles.userName}>{user?.name ?? "Usuário"}</span>
-        <form action={signOutAction}>
+        <SignOutForm>
           <LogoutButton variant="icon" />
           <LogoutOverlay />
-        </form>
+        </SignOutForm>
       </div>
     </aside>
   );

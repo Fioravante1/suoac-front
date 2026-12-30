@@ -7,7 +7,7 @@ import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
 
 /**
- * Botão de logout com feedback de loading. Lê o estado do `<form action={signOutAction}>`
+ * Botão de logout com feedback de loading. Lê o estado do `SignOutForm`
  * pai via `useFormStatus`, então precisa ser um Client Component renderizado dentro do form.
  */
 export function LogoutButton() {

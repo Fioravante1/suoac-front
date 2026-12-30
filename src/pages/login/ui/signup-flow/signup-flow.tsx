@@ -1,13 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, CircleAlert } from "lucide-react";
 import { FormProvider, useForm, type Path } from "react-hook-form";
 
 import { routes } from "@/shared/config";
-import { useServerError } from "@/shared/lib";
+import { hardNavigate, useServerError } from "@/shared/lib";
 import { Spinner } from "@/shared/ui/spinner";
 
 import { confirmCircuitSignupAction, submitCircuitSignupAction, type SignupConflict } from "../../api";
@@ -53,7 +52,6 @@ const ABANDON_WARNING = "Você tem um cadastro em andamento. Se sair agora, os d
  * sessão (SUC-32 / SUC-37).
  */
 export function SignupFlow({ onBack }: SignupFlowProps) {
-  const router = useRouter();
   /*
    * A etapa é estado de controle da tela, não valor de campo, então vive em
    * `useState`. Todo valor que o usuário digita fica em React Hook Form — é o
@@ -326,7 +324,8 @@ export function SignupFlow({ onBack }: SignupFlowProps) {
     }
 
     setIsRedirecting(true);
-    router.push(routes.dashboard);
+    // A confirmacao do codigo abriu a sessao: recarrega para nao levar o cache de outra conta ao painel.
+    hardNavigate(routes.dashboard);
   }
 
   /**

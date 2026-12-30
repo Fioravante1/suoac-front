@@ -30,6 +30,55 @@ features/register-payment/api/register-payment.mutation.ts
 shared/api/query-client.ts
 ```
 
+### Sessao e cache
+
+O `QueryClient`, o cache do roteador e o estado das telas vivem na memoria da pagina. A navegacao
+interna (`router.push`, `<Link>`, `redirect` de Server Action) preserva tudo isso; so a recarga
+descarta. Numa aba que troca de conta, o que sobrar aparece para quem entrou depois.
+
+**Fazer**
+
+- Descartar todo o cache ao trocar de conta: quem abre ou encerra sessao termina em `hardNavigate`, de
+  `@/shared/lib`. Vale para entrar, sair, aceitar convite, confirmar autocadastro, redefinir senha e
+  sessao expirada. Para sair, use `SignOutForm` ou `signOut`, de `@/features/sign-in`.
+- Quando a action que abre ou encerra a sessao precisa terminar em `redirect` (para o Next nao
+  re-renderizar a tela atual com a sessao ja trocada), reconhecer a rejeicao com `isRedirectRejection` e
+  chamar `hardNavigate` para o mesmo destino.
+- Em chave de query nova, incluir o que muda a resposta alem do id do recurso: usuario, circuito ou
+  congregacao. A recarga cobre a troca de conta; a chave cobre o resto da vida da pagina.
+- Validar endereco vindo da URL ou do corpo da requisicao com `toInternalPath`, de
+  `@/shared/lib/navigation`: ele interpreta com `new URL()`, compara a origem e devolve o caminho ja
+  interpretado. `null` quer dizer destino recusado, e quem chama escolhe o destino padrao.
+
+**Nao fazer**
+
+- Nao usar `router.push`, `router.replace` ou `<Link>` para entrar em uma sessao nova.
+- Nao trocar a recarga por `queryClient.clear()`: ele nao alcanca o cache do roteador nem o estado das
+  telas, e uma consulta em andamento volta a preencher o cache depois da limpeza.
+- Nao criar chave so com o id do evento quando a resposta depende do papel de quem pergunta.
+- Nao validar endereco com `startsWith` ou expressao regular: o navegador normaliza o texto antes de
+  segui-lo, e o que se checou deixa de ser o que ele abre.
+- Nao guardar dado de conta em `localStorage`, `sessionStorage` ou no Service Worker: a recarga nao os
+  limpa. Cookie que sobrevive a saida leva o id do dono e e conferido na leitura (`suoac-event`).
+
+```ts
+// Correto — a pagina recarrega, e o destino que veio da URL foi interpretado no servidor
+const redirectTo = toInternalPath(returnUrl) ?? routes.dashboard; // na Server Action
+hardNavigate(result.redirectTo); // no formulario
+
+// Errado — o cache da conta anterior continua na memoria, e o texto e conferido antes de interpretado
+const redirectTo = returnUrl.startsWith("/") ? returnUrl : routes.dashboard;
+router.push(result.redirectTo);
+```
+
+```ts
+// Correto — a resposta depende da congregacao, e a chave diz isso
+queryKey: ["event-passengers", eventId, { congregationId, page }];
+
+// Errado — duas pessoas que recebem respostas diferentes dividem a mesma entrada
+queryKey: ["event-passengers", eventId, page];
+```
+
 ### Invalidacao de cache e atualizacao do Dashboard
 
 - Toda mutation deve invalidar as queries cujo dado ela alterou. Apos `mutateAsync`/`mutate` com

@@ -59,3 +59,13 @@ export const CONGREGATION_ASSISTANT: E2eUser = {
   user: fixtures.USERS.congregationAssistant as SessionUser,
   accessToken: fixtures.TOKENS.congregationAssistant,
 };
+
+export const OTHER_CONGREGATION_COORDINATOR: E2eUser = {
+  user: fixtures.USERS.otherCongregationCoordinator as SessionUser,
+  accessToken: fixtures.TOKENS.otherCongregationCoordinator,
+};
+
+export const FIRST_ACCESS_USER: E2eUser = {
+  user: fixtures.USERS.firstAccess as SessionUser,
+  accessToken: fixtures.TOKENS.firstAccess,
+};

@@ -11,3 +11,4 @@ export { INVITATION_NOTICE_STATES } from "./invitation-lookup";
 export type { InvitationLookup, InvitationNoticeState, InvitationRejection } from "./invitation-lookup";
 export { welcomeSummarySchema } from "./welcome-summary";
 export type { WelcomeSummary } from "./welcome-summary";
+export { INVITATION_WELCOME_URL } from "./welcome-url";

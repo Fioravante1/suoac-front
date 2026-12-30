@@ -9,6 +9,13 @@ const acceptInvitationAction = vi.fn<(input: unknown) => Promise<AcceptInvitatio
 
 const declineInvitationAction = vi.fn<(input: unknown) => Promise<DeclineInvitationResult>>();
 
+const hardNavigate = vi.hoisted(() => vi.fn());
+
+vi.mock("@/shared/lib", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib")>()),
+  hardNavigate,
+}));
+
 vi.mock("../../api", () => ({
   acceptInvitationAction: (input: unknown) => acceptInvitationAction(input),
   declineInvitationAction: (input: unknown) => declineInvitationAction(input),
@@ -303,6 +310,7 @@ describe("AcceptInvitationFlow — envio", () => {
     await fillAndSubmit();
 
     await waitFor(() => expect(screen.getByRole("button", { name: /Ativando acesso/ })).toBeDisabled());
+    expect(hardNavigate).toHaveBeenCalledExactlyOnceWith("/accept-invitation?status=bem-vindo");
   });
 
   it("troca o formulário pelo aviso quando o convite deixou de servir", async () => {

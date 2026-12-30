@@ -1,1 +1,2 @@
-export { signOutAction } from "./api/sign-out-action";
+export { signOut } from "./lib/sign-out";
+export { SignOutForm } from "./ui/sign-out-form";

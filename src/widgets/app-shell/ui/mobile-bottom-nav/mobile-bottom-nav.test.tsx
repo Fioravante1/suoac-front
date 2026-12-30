@@ -16,7 +16,7 @@ vi.mock("@/shared/auth", async (importOriginal) => {
 });
 
 vi.mock("@/features/sign-in", () => ({
-  signOutAction: vi.fn(),
+  SignOutForm: ({ children }: { children: React.ReactNode }) => <form>{children}</form>,
 }));
 
 import { MobileBottomNav } from "./mobile-bottom-nav";

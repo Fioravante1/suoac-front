@@ -3,15 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const submitCircuitSignupAction = vi.hoisted(() => vi.fn());
 const confirmCircuitSignupAction = vi.hoisted(() => vi.fn());
-const routerPush = vi.hoisted(() => vi.fn());
+const hardNavigate = vi.hoisted(() => vi.fn());
 
 vi.mock("../../api", () => ({
   confirmCircuitSignupAction: (...args: unknown[]) => confirmCircuitSignupAction(...args),
   submitCircuitSignupAction: (...args: unknown[]) => submitCircuitSignupAction(...args),
 }));
 
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: routerPush }),
+vi.mock("@/shared/lib", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/lib")>()),
+  hardNavigate,
 }));
 
 import { SignupFlow } from "./signup-flow";
@@ -22,7 +23,7 @@ beforeEach(() => {
   submitCircuitSignupAction.mockResolvedValue({ status: "success", email: "joao@example.com" });
   confirmCircuitSignupAction.mockReset();
   confirmCircuitSignupAction.mockResolvedValue({ status: "success" });
-  routerPush.mockReset();
+  hardNavigate.mockReset();
 });
 
 afterEach(() => {
@@ -492,14 +493,14 @@ describe("SignupFlow", () => {
       expect(screen.getByText("1 cadastrada")).toBeInTheDocument();
       expect(screen.getByText("Criar o primeiro evento")).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: /Voltar|Corrigir e-mail/ })).not.toBeInTheDocument();
-      expect(routerPush).not.toHaveBeenCalled();
+      expect(hardNavigate).not.toHaveBeenCalled();
 
       const unloadEvent = new Event("beforeunload", { cancelable: true });
       window.dispatchEvent(unloadEvent);
       expect(unloadEvent.defaultPrevented).toBe(false);
 
       fireEvent.click(screen.getByRole("button", { name: "Ir para o painel" }));
-      expect(routerPush).toHaveBeenCalledWith("/dashboard");
+      expect(hardNavigate).toHaveBeenCalledWith("/dashboard");
     });
 
     it("deve exibir mensagem específica para código inválido (400) e destacar as caixas", async () => {
