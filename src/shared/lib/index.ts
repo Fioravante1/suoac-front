@@ -23,7 +23,7 @@ export {
 } from "./deadline";
 export type { DeadlineUrgency } from "./deadline";
 export { downloadResponseAsFile, parseContentDispositionFilename } from "./download";
-export { hardNavigate, isRedirectRejection } from "./navigation";
+export { hardNavigate, isRedirectRejection, toInternalPath } from "./navigation";
 export { calcPercentage, formatInteger } from "./number";
 export {
   containTabKey,
