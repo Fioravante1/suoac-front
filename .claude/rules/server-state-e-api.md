@@ -79,6 +79,63 @@ queryKey: ["event-passengers", eventId, { congregationId, page }];
 queryKey: ["event-passengers", eventId, page];
 ```
 
+### Renovacao da sessao e varias abas
+
+O mesmo usuario tem varias abas, que dividem os cookies: renovar, sair e trocar de conta afetam todas.
+O token de acesso vence em 15 minutos, e a API aceita cada token de renovacao **uma vez**: quando duas
+abas renovam juntas, uma e recusada sem que a sessao tenha acabado.
+
+Quem renova e o proxy (`renewSession`, de `@/shared/auth/session-renewal`), **antes** de a Server Action
+ou a exportacao rodar. Ele responde `307` para o mesmo endereco, e o navegador refaz a requisicao com os
+cookies que tiver naquele instante. Isso e necessario porque cada requisicao so enxerga os cookies que
+vieram nela: reler `cookies()` no servidor nunca traz os que outra aba acabou de receber. E e seguro
+porque nada rodou ainda.
+
+**Fazer**
+
+- Deixar a renovacao com o proxy. Rota nova que chama a API fora de `/api/events` entra no `matcher` do
+  `proxy.ts`.
+- Tratar recusa e falta de resposta como coisas diferentes: `refused` pode ser outra aba que renovou
+  antes, e `unavailable` nao diz nada sobre a sessao.
+- Tela privada nova fora do layout `(private)` monta o `AccountGuard`, de `@/shared/auth`: ele avisa as
+  outras abas da conta que entrou, recarrega a parada quando a conta muda e a leva a entrada quando a
+  pessoa sai. As telas do layout ja o tem, pelo `SessionGuard`.
+- Reconhecer erro de Server Action no navegador pelo `digest` (`isSessionExpiredError`,
+  `isApiUnavailableError`): em producao o Next troca a mensagem do erro lancado e preserva o `digest`.
+
+**Nao fazer**
+
+- Nao apagar os cookies de sessao na primeira recusa de renovacao: isso apaga os que a outra aba recebeu.
+  So `renewSession` conclui que a sessao acabou, depois da ultima tentativa.
+- Nao refazer requisicao com cookies que passaram a ser de outra conta: a pagina recarrega.
+- Nao mandar nada alem do id da conta no aviso entre abas nem no cookie `suoac-account`, e nao usar esse
+  cookie para autorizar: o navegador o le e pode altera-lo.
+- Nao repetir alteracao por conta propria. So a recusada com `401` antes de ter efeito pode ser refeita.
+
+### Tempo limite
+
+**Fazer**
+
+- Chamar a API sempre por `httpClient` ou `httpClientRaw`. O prazo e de 15 segundos para a chamada
+  inteira: cabecalho, corpo, renovacao e repeticao.
+- Passar `timeoutMs: EXPORT_TIMEOUT_MS` (60 segundos) na exportacao de PDF e planilha.
+- Na Server Action que troca a mensagem da API por uma propria, usar `unavailableMessageOr(error,
+mensagem)`: sem resposta, a alteracao pode ter sido salva, e a tela precisa dizer isso.
+
+**Nao fazer**
+
+- Nao chamar `fetch` para a API sem `signal` com prazo.
+- Nao repetir o que estourou o prazo: a consulta ja fez a pessoa esperar, e a alteracao pode ter sido
+  gravada.
+
+```ts
+// Correto — quem nao teve resposta e avisado para conferir antes de tentar de novo
+return { status: "error", message: unavailableMessageOr(error, GENERIC_ERROR) };
+
+// Errado — a senha pode ter mudado, e a mensagem manda repetir com a antiga
+return { status: "error", message: "Não foi possível alterar a senha. Tente novamente." };
+```
+
 ### Invalidacao de cache e atualizacao do Dashboard
 
 - Toda mutation deve invalidar as queries cujo dado ela alterou. Apos `mutateAsync`/`mutate` com
