@@ -40,6 +40,7 @@ vi.mock("next/navigation", () => ({
   redirect: (...args: unknown[]) => redirectMock(...args),
 }));
 
+import { API_UNAVAILABLE_DIGEST, WRITE_TIMEOUT_MESSAGE } from "@/shared/api/request-timeout";
 import { voluntaryChangePasswordAction } from "./voluntary-change-password-action";
 
 const validInput = {
@@ -199,6 +200,14 @@ describe("voluntaryChangePasswordAction", () => {
       ok: false,
       error: "Verifique os campos e tente novamente.",
     });
+  });
+
+  it("API sem resposta → não diz que a senha ficou igual", async () => {
+    httpClientMock.mockRejectedValue(
+      Object.assign(new HttpError(504, WRITE_TIMEOUT_MESSAGE), { digest: API_UNAVAILABLE_DIGEST }),
+    );
+
+    expect(await voluntaryChangePasswordAction(validInput)).toEqual({ ok: false, error: WRITE_TIMEOUT_MESSAGE });
   });
 
   it("erro de rede → mensagem genérica", async () => {

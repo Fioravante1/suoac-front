@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { API_UNAVAILABLE_DIGEST, WRITE_TIMEOUT_MESSAGE } from "@/shared/api/request-timeout";
+
 import { endpoints } from "@/shared/api/http-client";
 import { TERMS_VERSION } from "@/shared/config/terms";
 
@@ -192,6 +194,17 @@ describe("submitCircuitSignupAction", () => {
 
       expect(result).toMatchObject({ status: "error", conflicts: [] });
       expect(result.status === "error" && result.message).toMatch(/Não foi possível criar o circuito/);
+    });
+
+    it("não afirma que falhou quando a API não respondeu", async () => {
+      httpClientRaw.mockRejectedValueOnce(
+        Object.assign(new Error(WRITE_TIMEOUT_MESSAGE), { digest: API_UNAVAILABLE_DIGEST }),
+      );
+
+      expect(await submitCircuitSignupAction(buildInput())).toMatchObject({
+        status: "error",
+        message: WRITE_TIMEOUT_MESSAGE,
+      });
     });
 
     it("deve devolver erro genérico quando a requisição falha", async () => {

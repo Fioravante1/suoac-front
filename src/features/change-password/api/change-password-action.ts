@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { httpClient, HttpError, endpoints } from "@/shared/api/http-client";
+import { unavailableMessageOr } from "@/shared/api/request-timeout";
 import { createSession, toSessionLifetime } from "@/shared/auth/session";
 import { SESSION_EXPIRED_MESSAGE } from "@/shared/auth";
 import { routes } from "@/shared/config";
@@ -64,7 +65,7 @@ function mapChangePasswordError(error: unknown): ChangePasswordState {
     return { error: "Verifique os campos e tente novamente." };
   }
 
-  return { error: GENERIC_ERROR };
+  return { error: unavailableMessageOr(error, GENERIC_ERROR) };
 }
 
 export async function changePasswordAction(

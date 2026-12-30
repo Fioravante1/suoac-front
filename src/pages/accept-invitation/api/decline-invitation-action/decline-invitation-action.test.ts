@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { API_UNAVAILABLE_DIGEST, WRITE_TIMEOUT_MESSAGE } from "@/shared/api/request-timeout";
+
 import { endpoints } from "@/shared/api/http-client";
 
 const httpClientRaw = vi.fn();
@@ -105,6 +107,14 @@ describe("declineInvitationAction", () => {
       status: "error",
       message: expect.stringContaining("Não foi possível recusar o convite agora"),
     });
+  });
+
+  it("não afirma que falhou quando a API não respondeu", async () => {
+    httpClientRaw.mockRejectedValueOnce(
+      Object.assign(new Error(WRITE_TIMEOUT_MESSAGE), { digest: API_UNAVAILABLE_DIGEST }),
+    );
+
+    expect(await declineInvitationAction(INPUT)).toMatchObject({ status: "error", message: WRITE_TIMEOUT_MESSAGE });
   });
 
   it("trata a rede caída como falha recuperável", async () => {
