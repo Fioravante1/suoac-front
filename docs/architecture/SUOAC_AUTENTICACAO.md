@@ -36,7 +36,8 @@ recebendo os tokens do backend e armazenando-os em cookies httpOnly inacessiveis
 Resumo do modelo:
 
 - O **backend** autentica credenciais e retorna tokens + dados do usuario no body da resposta.
-- O **servidor Next.js** (Server Action) recebe essa resposta, cria cookies httpOnly e redireciona.
+- O **servidor Next.js** (Server Action) recebe essa resposta, cria cookies httpOnly e devolve o destino.
+- O **navegador** abre o destino recarregando a pagina, para nada da conta anterior ficar em memoria.
 - O **navegador** recebe os cookies automaticamente, mas nao tem acesso ao conteudo dos tokens.
 - O **proxy** (ex-middleware do Next.js 16) verifica a existencia do cookie para proteger rotas.
 
@@ -48,9 +49,9 @@ Navegador                    Servidor Next.js (BFF)                Backend API
    |                                |<-- { accessToken, user } --------|
    |                                |                                  |
    |                                |-- Set-Cookie: httpOnly --------->|
-   |<-- 303 redirect + cookies ----|                                  |
+   |<-- destino + cookies ---------|                                  |
    |                                |                                  |
-   |-- GET / (com cookies) -------->|                                  |
+   |-- recarga: GET destino ------->|                                  |
    |                                |-- le cookie, renderiza SSR ----->|
    |<-- HTML com dados do usuario --|                                  |
 ```
@@ -92,45 +93,49 @@ navegador e a API real. No SUOAC, o servidor Node.js do Next.js desempenha esse 
 ```txt
 1. Usuario preenche e-mail e senha no formulario
 2. React Hook Form valida client-side com Zod
-3. Se valido, onSubmit cria FormData e chama signInAction()
+3. Se valido, onSubmit chama signInAction() com as credenciais e o returnUrl da URL
 4. signInAction() roda no SERVIDOR (Server Action):
    a. Re-valida os dados com signInSchema.safeParse()
    b. Chama httpClient<SignInResponseDto>("/auth/login", { method: "POST", body })
    c. Backend retorna { accessToken, refreshToken, user }
    d. createSession() seta 3 cookies no navegador
-   e. redirect("/dashboard") com HTTP 303
-5. Proxy ve o cookie → permite acesso a "/dashboard"
-6. RootLayout renderiza AppProviders:
+   e. Devolve { status: "success", firstName, redirectTo }
+5. O formulario mostra "Bem-vindo, {nome}" e chama hardNavigate(redirectTo): a pagina recarrega
+6. Proxy ve o cookie → permite acesso ao destino
+7. RootLayout renderiza AppProviders:
    a. getSession() le o cookie suoac-user
    b. AuthProvider recebe os dados do usuario
-7. PrivateLayout renderiza AppShell (sidebar + bottom nav)
-8. DashboardPage usa useAuth() e exibe "Bem-vindo, {nome}!"
+8. PrivateLayout renderiza AppShell (sidebar + bottom nav)
+9. DashboardPage usa useAuth() e exibe "Bem-vindo, {nome}!"
 ```
 
 ### 3.2 Server Action: `signInAction`
 
-Arquivo: `src/features/sign-in/api/sign-in-action.ts`
+Arquivo: `src/pages/login/api/sign-in-action/sign-in-action.ts`
 
 ```ts
 "use server";
 
-export async function signInAction(_prevState: SignInState | undefined, formData: FormData): Promise<SignInState>;
+export async function signInAction(input: SignInInput): Promise<SignInResult>;
+
+type SignInResult = { status: "success"; firstName: string; redirectTo: string } | { status: "error"; message: string };
 ```
 
 Comportamento:
 
-1. Extrai `email` e `password` do `FormData`.
-2. Valida com `signInSchema.safeParse()` (reusa o mesmo schema do client).
-3. Chama `POST /auth/login` via `httpClient`.
-4. Em caso de sucesso, chama `createSession()` com os tokens e dados do usuario (incluindo a flag
-   `mustChangePassword`).
-5. Em caso de erro 401, retorna `{ error: "E-mail ou senha incorretos." }`.
-6. Em caso de erro inesperado, retorna `{ error: "Ocorreu um erro inesperado. Tente novamente." }`.
-7. O redirect e chamado **fora do try/catch** (o Next.js lanca internamente ao redirecionar, e
-   capturar essa excecao impediria o redirect):
-   - Se `user.mustChangePassword === true` → `redirect(routes.changePassword)` (`/change-password`),
-     ignorando o `returnUrl`.
-   - Caso contrario → `redirect(returnUrl seguro ?? routes.dashboard)`.
+1. Valida as credenciais com `signInSchema.safeParse()` (o mesmo schema do client).
+2. Chama `POST /auth/login` via `httpClient`.
+3. Em caso de sucesso, chama `createSession()` com os tokens e dados do usuario (incluindo a flag
+   `mustChangePassword`) e devolve o primeiro nome e o destino.
+4. Em caso de erro, devolve a mensagem para a tela: credencial recusada (401) ou falha inesperada.
+
+O destino (`redirectTo`) e decidido no servidor:
+
+- Se `user.mustChangePassword === true` → `/change-password`, ignorando o `returnUrl`.
+- Caso contrario → `toInternalPath(returnUrl)`, ou `/dashboard` quando ele e recusado.
+
+`toInternalPath` (`src/shared/lib/navigation`) interpreta o endereco com `new URL()`, compara a origem e
+devolve caminho, query e ancora da URL ja interpretada. So caminho do proprio site e aceito.
 
 ### 3.3 Contrato com o backend
 
@@ -180,7 +185,7 @@ Response body (401):
 }
 ```
 
-DTO no frontend: `src/features/sign-in/api/sign-in.dto.ts`
+DTO no frontend: `src/pages/login/api/sign-in-action/sign-in.dto.ts`
 
 ```ts
 import type { User } from "@/entities/user";
@@ -194,12 +199,26 @@ export interface SignInResponseDto {
 }
 ```
 
-### 3.4 Redirect 303
+### 3.4 Recarga da pagina depois da entrada
 
-O `redirect()` do Next.js dentro de uma Server Action retorna HTTP 303 (See Other). Isso instrui
-o navegador a fazer um GET na URL de destino, implementando o padrao PRG (Post-Redirect-Get).
-Se o usuario apertar F5 apos o login, o navegador repete o GET em `/` em vez de reenviar as
-credenciais.
+A action nao chama `redirect()`: a tela confirma a entrada pelo nome antes de sair, e o `redirect` faria
+uma navegacao interna, que preserva o cache do React Query, o do roteador e o estado das telas. O
+formulario usa `hardNavigate` (`src/shared/lib/navigation`), que recarrega a pagina e descarta tudo o
+que a conta anterior carregou naquela aba.
+
+A mesma regra vale para todo ponto que abre ou encerra sessao:
+
+| Ponto                               | Como recarrega                                                         |
+| ----------------------------------- | ---------------------------------------------------------------------- |
+| Entrada e desvio do primeiro acesso | `hardNavigate(redirectTo)` no `SignInForm`                             |
+| Confirmacao do autocadastro         | `hardNavigate` ao clicar em "Ir para o painel"                         |
+| Aceite de convite                   | `redirect` da action e `hardNavigate` para as boas-vindas              |
+| Redefinicao de senha pelo link      | `redirect` da action e `hardNavigate` para a confirmacao               |
+| Sair                                | `signOut` / `SignOutForm` (ver [4](#4-fluxo-de-logout))                |
+| Sessao expirada e troca obrigatoria | `redirectToSessionExpired` / `redirectToPasswordChangeRequired`        |
+| Troca de senha                      | nao recarrega: a sessao e renovada para a mesma conta, e o cache serve |
+
+As regras para codigo novo estao em `.claude/rules/server-state-e-api.md`, secao "Sessao e cache".
 
 ---
 
@@ -217,7 +236,7 @@ experiencia.
 Login (senha temporaria) ──► 200 + user.mustChangePassword: true
         │  (createSession persiste a flag no cookie suoac-user)
         ▼
-signInAction → redirect(/change-password)
+signInAction devolve /change-password → hardNavigate
         │  (qualquer outra rota e barrada pelo proxy / API responde 403)
         ▼
 ChangePasswordForm → changePasswordAction → POST /auth/change-password
@@ -234,7 +253,7 @@ Acesso liberado
 | Camada                | Papel                                                                                                                           |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `proxy.ts`            | Le `mustChangePassword` do cookie `suoac-user` e prende a navegacao em `/change-password` (cobre F5/URL forcada).               |
-| `signInAction`        | Apos login com a flag, redireciona direto para `/change-password`.                                                              |
+| `signInAction`        | Apos login com a flag, devolve `/change-password` como destino.                                                                 |
 | Rede de seguranca 403 | `httpClient` propaga o 403; `useServerError`/`query-client` detectam e redirecionam (chamadas de API em paginas ja carregadas). |
 
 ### 3.5.3 Server Action: `changePasswordAction`
@@ -298,14 +317,15 @@ disparadas em paginas ja carregadas ou apos rotacao de token.
 
 ```txt
 1. Usuario clica em "Sair"
-2. <form action={signOutAction}> submete ao servidor
-3. signOutAction() roda no SERVIDOR (Server Action):
+2. SignOutForm (shell antigo, troca de senha) ou useSignOut (shell novo) chama signOut()
+3. signOut() chama signOutAction() e, no fim, recarrega a pagina em "/login"
+4. signOutAction() roda no SERVIDOR (Server Action):
    a. Le o access token do cookie
    b. Chama POST /auth/logout com Authorization: Bearer {token} (best-effort)
    c. deleteSession() remove os 3 cookies
-   d. redirect("/login") com HTTP 303
-4. Proxy ve que nao ha cookie → permite acesso a "/login"
-5. Pagina de login e renderizada
+   d. redirect("/login")
+5. Proxy ve que nao ha cookie → permite acesso a "/login"
+6. Pagina de login e renderizada
 ```
 
 ### 4.2 Server Action: `signOutAction`
@@ -324,7 +344,11 @@ Comportamento:
 2. Se o token existir, chama `POST /auth/logout` com o header `Authorization: Bearer {token}`.
 3. A chamada ao backend e best-effort: se falhar (rede, token expirado), o erro e ignorado.
 4. `deleteSession()` remove os 3 cookies independentemente do resultado da chamada ao backend.
-5. `redirect(routes.login)` redireciona para a pagina de login.
+5. `redirect(routes.login)` evita que a tela privada seja re-renderizada sem sessao, o que o
+   `SessionGuard` anunciaria como sessao expirada.
+
+Quem chama e `signOut` (`src/features/sign-in/lib/sign-out.ts`), que conclui a saida com
+`hardNavigate(routes.login)`: a recarga descarta o que a conta carregou. Nao chame `signOutAction` direto.
 
 A limpeza local tem prioridade sobre a revogacao remota. Mesmo que o backend esteja indisponivel,
 o usuario consegue sair do sistema.
@@ -560,7 +584,7 @@ as camadas.
 
 ### 8.1 Schema Zod
 
-Arquivo: `src/features/sign-in/model/sign-in-schema.ts`
+Arquivo: `src/pages/login/model/sign-in-schema/sign-in-schema.ts`
 
 ```ts
 const signInSchema = z.object({
@@ -771,6 +795,8 @@ validado. Isso impede bypass da validacao por requisicoes forjadas.
 | Import acidental no client | `import "server-only"` causa erro de build                |
 | Token expirado             | (futuro) Refresh token rotation                           |
 | Token roubado via cookie   | httpOnly + secure + sameSite reduzem superficie de ataque |
+| Dados entre contas na aba  | Entrar e sair recarregam a pagina (`hardNavigate`)        |
+| Destino externo na entrada | `toInternalPath` valida a URL ja interpretada             |
 
 ---
 
@@ -822,16 +848,17 @@ src/entities/user/
 ```txt
 src/features/sign-in/
   api/
-    sign-in-action.ts       Server Action de login ("use server")
     sign-out-action.ts      Server Action de logout ("use server")
-    sign-in.dto.ts          DTO da resposta do backend
-  model/
-    sign-in-schema.ts       Schema Zod de validacao
+  lib/
+    sign-out.ts             signOut() — chama a action e recarrega em /login
   ui/
-    sign-in-form.tsx        Formulario de login ("use client")
-    sign-in-form.module.css
-    sign-in-form.test.tsx
-  index.ts                  Barrel — exporta SignInForm e signOutAction
+    sign-out-form.tsx       Formulario de saida ("use client")
+  index.ts                  Barrel — exporta signOut e SignOutForm
+
+src/pages/login/
+  api/sign-in-action/       Server Action de login ("use server") e DTO da resposta
+  model/                    Schema Zod de validacao
+  ui/sign-in-form/          Formulario de login ("use client")
 
 src/features/change-password/
   api/
@@ -1002,7 +1029,7 @@ O mesmo schema Zod e reutilizado em ambos os lados.
 
 ### 14.1 Testes do formulario
 
-Arquivo: `src/features/sign-in/ui/sign-in-form.test.tsx`
+Arquivo: `src/pages/login/ui/sign-in-form/sign-in-form.test.tsx`
 
 | Teste                                                 | Tipo         |
 | ----------------------------------------------------- | ------------ |
@@ -1011,8 +1038,12 @@ Arquivo: `src/features/sign-in/ui/sign-in-form.test.tsx`
 | Valida formato de e-mail                              | Validacao    |
 | Chama signInAction com dados validos                  | Integracao   |
 | Exibe erro do servidor quando a action retorna erro   | Erro         |
+| Abre o destino recarregando a pagina                  | Navegacao    |
 
-A Server Action e mockada via `vi.mock("../api/sign-in-action")` para isolar o teste do
+A troca de conta na mesma aba, a recarga e o destino recusado sao cobertos no navegador por
+`tests/e2e/session-navigation.spec.ts`.
+
+A Server Action e mockada via `vi.mock("../../api")` para isolar o teste do
 servidor e do backend.
 
 ### 14.2 Testes do HTTP client
