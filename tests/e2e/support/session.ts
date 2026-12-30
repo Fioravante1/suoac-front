@@ -37,7 +37,7 @@ export interface AuthenticateOptions {
  */
 export async function authenticateContext(
   context: BrowserContext,
-  { user, accessToken }: E2eUser,
+  { user, accessToken, refreshToken = `${accessToken}-refresh` }: E2eUser,
   { eventId, theme, appShell = true }: AuthenticateOptions = {},
 ): Promise<void> {
   const cookie = (name: string, value: string) => ({ name, value, url: E2E_BASE_URL });
@@ -45,7 +45,8 @@ export async function authenticateContext(
   await context.addCookies([
     cookie("suoac-user", signSessionForE2E(user)),
     cookie("suoac-access-token", accessToken),
-    cookie("suoac-refresh-token", `${accessToken}-refresh`),
+    cookie("suoac-refresh-token", refreshToken),
+    cookie("suoac-account", user.id),
     ...(eventId ? [cookie("suoac-event", `${user.id}:${eventId}`)] : []),
     ...(theme ? [cookie("suoac-theme", theme)] : []),
   ]);

@@ -14,6 +14,7 @@ import {
   EVENTS,
   EVENT_E2E_CLOSE_ID,
   EVENT_E2E_FINALIZE_ID,
+  EVENT_E2E_RENEWAL_ID,
   EVENT_OPEN_ID,
   TOKENS,
   buildCongregationStatus,
@@ -39,6 +40,7 @@ import {
   occupySeat,
   toEventPassengers,
 } from "./overview-fixtures.mjs";
+import { authorize, closeSession, openSession, readSessionReport, renewTokens } from "./session-store.mjs";
 
 const port = Number(process.env.E2E_API_PORT ?? "3101");
 const passwordResetRequests = [];
@@ -137,7 +139,10 @@ function statusForToken(token, endpoint) {
  * interrompido nao deixar sujeira para a proxima execucao.
  */
 const mutableEventStatuses = new Map([[EVENT_E2E_CLOSE_ID, { status: "OPEN", registrationClosedAt: null }]]);
-const mutableCongregationListStatuses = new Map([[EVENT_E2E_FINALIZE_ID, "PENDING"]]);
+const mutableCongregationListStatuses = new Map([
+  [EVENT_E2E_FINALIZE_ID, "PENDING"],
+  [EVENT_E2E_RENEWAL_ID, "PENDING"],
+]);
 /** Listas que alguem ja finalizou ou reabriu: so as que ninguem tocou voltam sem `id`. */
 const touchedLists = new Set();
 /**
@@ -152,7 +157,7 @@ let createdEventSeq = 100;
 
 function resetMutableState(id) {
   if (id === EVENT_E2E_CLOSE_ID) mutableEventStatuses.set(id, { status: "OPEN", registrationClosedAt: null });
-  if (id === EVENT_E2E_FINALIZE_ID) {
+  if (mutableCongregationListStatuses.has(id)) {
     mutableCongregationListStatuses.set(id, "PENDING");
     touchedLists.delete(id);
   }
@@ -247,9 +252,8 @@ function readListStatus(eventId) {
  * As rotas autenticadas do shell novo. Devolve `true` quando atendeu a requisicao.
  * A API real escopa pelo JWT; aqui o token faz o mesmo papel, de forma simples.
  */
-async function handleShellRoute(request, response, url) {
+async function handleShellRoute(request, response, url, token) {
   const { method } = request;
-  const token = readToken(request);
   const path = url.pathname;
   const match = (pattern) => path.match(pattern);
   let params;
@@ -787,7 +791,42 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  if (await handleShellRoute(request, response, url)) return;
+  if (request.method === "POST" && url.pathname === "/__sessions") {
+    sendJson(response, 201, openSession(await readJson(request)));
+    return;
+  }
+
+  const controlledSessionId = url.pathname.match(/^\/__sessions\/([^/]+)$/)?.[1];
+
+  if (request.method === "GET" && controlledSessionId) {
+    sendJson(response, 200, readSessionReport(controlledSessionId));
+    return;
+  }
+
+  if (request.method === "DELETE" && controlledSessionId) {
+    closeSession(controlledSessionId);
+    sendEmpty(response, 204);
+    return;
+  }
+
+  if (request.method === "POST" && url.pathname === "/auth/refresh") {
+    const renewed = await renewTokens((await readJson(request))?.refreshToken);
+
+    sendJson(response, renewed ? 200 : 401, renewed ?? { statusCode: 401, message: "Refresh token invalido" });
+    return;
+  }
+
+  const bearer = readToken(request);
+  const { token, isSilent } = authorize(bearer, request.method);
+
+  if (isSilent) return;
+
+  if (bearer !== null && token === null) {
+    sendJson(response, 401, { statusCode: 401, message: "Token de autenticacao invalido" });
+    return;
+  }
+
+  if (await handleShellRoute(request, response, url, token)) return;
 
   // O log diz qual rota faltou: tela sem rota simulada mostra erro ou esqueleto, e sem o
   // caminho a causa fica escondida.

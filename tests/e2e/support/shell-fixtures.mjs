@@ -31,6 +31,8 @@ export const EVENT_PAST_ID = "40000000-0000-4000-8000-000000000005";
 export const EVENT_E2E_CLOSE_ID = "40000000-0000-4000-8000-000000000010";
 /** Evento aberto so do teste que finaliza e reabre a lista da congregacao. */
 export const EVENT_E2E_FINALIZE_ID = "40000000-0000-4000-8000-000000000011";
+/** Fora da lista do circuito (`CIRCUIT_EVENT_IDS`): so `session-renewal.spec.ts` o abre, pelo cookie. */
+export const EVENT_E2E_RENEWAL_ID = "40000000-0000-4000-8000-000000000012";
 
 /** O instante que as specs fixam no relogio: 12:00 em Sao Paulo, 16 dias antes do evento aberto. */
 export const E2E_NOW = "2026-10-07T15:00:00Z";
@@ -321,6 +323,11 @@ export const EVENTS = {
   [EVENT_E2E_FINALIZE_ID]: buildEvent({
     id: EVENT_E2E_FINALIZE_ID,
     title: "Congresso de Primavera (lista)",
+    days: OPEN_DAYS,
+  }),
+  [EVENT_E2E_RENEWAL_ID]: buildEvent({
+    id: EVENT_E2E_RENEWAL_ID,
+    title: "Congresso de Primavera (renovação)",
     days: OPEN_DAYS,
   }),
 };
