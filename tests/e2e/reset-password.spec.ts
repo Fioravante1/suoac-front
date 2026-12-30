@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
+import { expectNewDocument, markDocument } from "./support/document";
 import { E2E_API_BASE_URL, E2E_BASE_URL } from "./support/environment";
 
 /**
@@ -49,6 +50,7 @@ test.describe("rota de redefinicao de senha", () => {
 
   test("redefine a senha e envia o token no corpo, nunca na query string", async ({ page, request }) => {
     await page.goto("/reset-password?token=token-valido");
+    await markDocument(page);
     await page.getByLabel("Nova senha", { exact: true }).fill("NovaSenha@123");
     await page.getByLabel("Confirme a nova senha", { exact: true }).fill("NovaSenha@123");
     await page.getByRole("button", { name: "Salvar nova senha" }).click();
@@ -60,6 +62,8 @@ test.describe("rota de redefinicao de senha", () => {
     // A confirmacao e uma rota propria, sem o token: ele ja foi consumido e nao
     // deve ficar no endereco nem no historico do navegador.
     await expect(page).toHaveURL(/\/reset-password\?status=sucesso$/);
+    // A sessao local terminou: a confirmacao abre em documento novo, sem o que estava em memoria.
+    await expectNewDocument(page);
 
     const enviado = await resetRecebidoPor(request, "token-valido");
 
