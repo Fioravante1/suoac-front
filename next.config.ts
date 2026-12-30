@@ -22,20 +22,21 @@ const securityHeaders = [
 ];
 
 /**
- * A rota de redefinicao carrega o token no proprio endereco.
+ * As rotas de redefinição de senha e de aceite de convite carregam o token no
+ * próprio endereço.
  *
- * O link chega por e-mail montado pelo backend como
- * `${FRONTEND_URL}/reset-password?token=…`, entao o token na URL e parte do
- * contrato e nao da para mover para outro lugar. O que da para fazer e impedir
- * que ele saia da pagina: com `strict-origin-when-cross-origin`, requisicao
+ * O link chega por e-mail montado pelo backend, como
+ * `${FRONTEND_URL}/reset-password?token=…`, então o token na URL é parte do
+ * contrato e não dá para mover para outro lugar. O que dá para fazer é impedir
+ * que ele saia da página: com `strict-origin-when-cross-origin`, requisição
  * **de mesma origem** leva a URL inteira no `Referer` — e toda imagem e todo
- * chunk de `/_next/static` que a pagina carrega e de mesma origem. O token
- * entraria no log de acesso do proprio servidor.
+ * chunk de `/_next/static` que a página carrega é de mesma origem. O token
+ * entraria no log de acesso do próprio servidor.
  *
- * `no-referrer` corta isso. Nada na tela depende de `Referer`: a protecao de
- * CSRF das Server Actions compara `Origin`, nao `Referer`.
+ * `no-referrer` corta isso. Nada nas telas depende de `Referer`: a proteção de
+ * CSRF das Server Actions compara `Origin`, não `Referer`.
  */
-const resetPasswordHeaders = [{ key: "Referrer-Policy", value: "no-referrer" }];
+const tokenPageHeaders = [{ key: "Referrer-Policy", value: "no-referrer" }];
 
 /**
  * O Service Worker nunca deve ficar em cache HTTP: o navegador precisa checar
@@ -61,7 +62,11 @@ const nextConfig: NextConfig = {
        */
       {
         source: "/reset-password",
-        headers: resetPasswordHeaders,
+        headers: tokenPageHeaders,
+      },
+      {
+        source: "/accept-invitation",
+        headers: tokenPageHeaders,
       },
       {
         source: "/sw.js",
