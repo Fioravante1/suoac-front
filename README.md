@@ -197,6 +197,9 @@ yarn lint:fix            # ESLint com autofix
 yarn format              # formata com Prettier
 yarn format:check        # checa formatação
 yarn typecheck           # TypeScript sem emit
+yarn api:sync            # atualiza o contrato da API (develop do suoac-back, ou o caminho informado) e gera os tipos
+yarn api:types           # gera os tipos a partir do contrato versionado
+yarn api:types:check     # confere se os tipos gerados estão em dia
 yarn test                # Vitest em watch mode
 yarn test:unit           # testes unitários em modo run
 yarn test:coverage       # cobertura de testes
@@ -308,7 +311,8 @@ visual
 ```
 
 - **lint** — ESLint + Prettier (`yarn lint` + `yarn format:check`)
-- **typecheck** — TypeScript (`yarn typecheck`)
+- **typecheck** — tipos gerados da API (`yarn api:types:check`) + TypeScript (`yarn typecheck`); avisa, sem falhar, quando o
+  contrato versionado difere da `develop` do `suoac-back`
 - **test** — Vitest com coverage (`yarn test:coverage`)
 - **architecture** — Steiger FSD (`yarn architecture:check`)
 - **e2e** — Playwright (`yarn test:e2e`), em paralelo aos demais
