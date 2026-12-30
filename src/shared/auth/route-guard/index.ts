@@ -1,1 +1,1 @@
-export { routeGuard } from "./route-guard";
+export { requiresSession, routeGuard } from "./route-guard";

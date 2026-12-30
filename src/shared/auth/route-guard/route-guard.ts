@@ -43,6 +43,11 @@ function isCircuitOnlyRoute(pathname: string): boolean {
   return CIRCUIT_ONLY_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
 }
 
+/** Tela privada: nem publica, nem aberta por link com token. */
+export function requiresSession(pathname: string): boolean {
+  return !PUBLIC_ROUTES.includes(pathname) && !TOKEN_LINK_ROUTES.includes(pathname);
+}
+
 /**
  * Gate de autenticação server-side (Next 16 Proxy). Roda antes de a rota ser
  * renderizada e centraliza os redirects de acesso:

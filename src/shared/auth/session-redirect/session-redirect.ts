@@ -28,7 +28,7 @@
  */
 import { hardNavigate } from "@/shared/lib/navigation";
 
-import { SESSION_EXPIRED_MESSAGE, PASSWORD_CHANGE_REQUIRED_MESSAGE } from "../constants";
+import { SESSION_EXPIRED_DIGEST, SESSION_EXPIRED_MESSAGE, PASSWORD_CHANGE_REQUIRED_MESSAGE } from "../constants";
 
 const CHANGE_PASSWORD_PATH = "/change-password";
 
@@ -56,10 +56,13 @@ export function subscribeToSessionRedirect(listener: SessionRedirectListener): (
  *
  * Aceita tanto um `Error` (caminho de query, que lança) quanto uma `string`
  * (caminho de mutation, que retorna `ActionResult.error`). A detecção por string
- * é confiável em produção porque vem de um valor de retorno — diferente de erros
- * lançados por Server Actions, cuja mensagem o Next.js sanitiza no build de prod.
+ * é confiável em produção porque vem de um valor de retorno. No erro lançado por uma
+ * Server Action, o Next.js troca a mensagem no build de prod e preserva o `digest`,
+ * que `HttpError` preenche.
  */
 export function isSessionExpiredError(error: unknown): boolean {
+  if (error instanceof Error && "digest" in error && error.digest === SESSION_EXPIRED_DIGEST) return true;
+
   const message = error instanceof Error ? error.message : error;
   return message === SESSION_EXPIRED_MESSAGE;
 }
