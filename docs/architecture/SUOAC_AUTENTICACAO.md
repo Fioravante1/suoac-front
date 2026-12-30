@@ -127,7 +127,8 @@ Comportamento:
 2. Chama `POST /auth/login` via `httpClient`.
 3. Em caso de sucesso, chama `createSession()` com os tokens e dados do usuario (incluindo a flag
    `mustChangePassword`) e devolve o primeiro nome e o destino.
-4. Em caso de erro, devolve a mensagem para a tela: credencial recusada (401) ou falha inesperada.
+4. Em caso de erro, devolve a mensagem para a tela: credencial recusada (401), espera por
+   excesso de erros (429, com o prazo de `retryAfterSeconds`) ou falha inesperada.
 
 O destino (`redirectTo`) e decidido no servidor:
 
@@ -184,6 +185,21 @@ Response body (401):
   "message": "Invalid credentials"
 }
 ```
+
+Response body (429), com erros seguidos de senha para o mesmo e-mail:
+
+```json
+{
+  "statusCode": 429,
+  "code": "LOGIN_THROTTLED",
+  "message": "Muitas tentativas de login. Aguarde antes de tentar novamente.",
+  "error": "Too Many Requests",
+  "retryAfterSeconds": 30
+}
+```
+
+A tela mostra a espera com `rateLimitMessage` (`src/shared/api/rate-limit`). O aceite de convite por quem ja tem
+conta responde igual. O limite por IP tambem responde 429, sem `code` nem prazo.
 
 DTO no frontend: `src/pages/login/api/sign-in-action/sign-in.dto.ts`
 
