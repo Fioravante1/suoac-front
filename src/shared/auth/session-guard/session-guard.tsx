@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from "react";
 
+import { AccountGuard } from "../account-sync";
 import { useAuth } from "../auth-context";
-import { redirectToSessionExpired, subscribeToSessionRedirect } from "../session-redirect";
+import { redirectToSessionExpired, subscribeToSessionRedirect, type SessionRedirectReason } from "../session-redirect";
 import { SessionExpiredOverlay } from "./session-expired-overlay";
 
 /**
  * Guarda de sessão para rotas privadas.
  *
  * Redireciona para `/login` sempre que a sessão deixa de existir enquanto o
- * usuário está numa rota privada — caso típico: a sessão expira durante o uso, o
- * `http-client` apaga os cookies ao falhar o refresh e o re-render volta com
+ * usuário está numa rota privada — caso típico: a sessão acaba durante o uso, o
+ * `http-client` apaga os cookies depois da última recusa e o re-render volta com
  * `user = null`, mas sem uma navegação que acione o proxy.
  *
  * Reage ao **estado** da sessão (`user === null`), não à mensagem de erro, então
@@ -23,16 +24,23 @@ import { SessionExpiredOverlay } from "./session-expired-overlay";
  * Enquanto a hard navigation para o login carrega, exibe o
  * `SessionExpiredOverlay` — disparado por qualquer caminho de redirect via
  * `subscribeToSessionRedirect`, para o usuário nunca ver a tela privada oca.
+ *
+ * O `AccountGuard` cobre a troca de conta e a saída feitas em outra aba.
  */
 export function SessionGuard() {
   const { isAuthenticated } = useAuth();
-  const [isRedirecting, setIsRedirecting] = useState(false);
+  const [leavingReason, setLeavingReason] = useState<SessionRedirectReason | null>(null);
 
-  useEffect(() => subscribeToSessionRedirect(() => setIsRedirecting(true)), []);
+  useEffect(() => subscribeToSessionRedirect(setLeavingReason), []);
 
   useEffect(() => {
     if (!isAuthenticated) redirectToSessionExpired();
   }, [isAuthenticated]);
 
-  return isRedirecting ? <SessionExpiredOverlay /> : null;
+  return (
+    <>
+      <AccountGuard />
+      {leavingReason !== null && <SessionExpiredOverlay reason={leavingReason} />}
+    </>
+  );
 }

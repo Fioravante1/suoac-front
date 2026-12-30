@@ -9,7 +9,7 @@ vi.mock("../session", () => ({
   getSession: () => getSessionMock(),
 }));
 
-import { routeGuard } from "./route-guard";
+import { requiresSession, routeGuard } from "./route-guard";
 import type { SessionUser } from "../session";
 
 const user: SessionUser = {
@@ -199,5 +199,15 @@ describe("routeGuard", () => {
     const res = await routeGuard(request("/change-password"));
 
     expect(res.headers.get("location")).toBe("http://localhost/dashboard");
+  });
+});
+
+describe("requiresSession", () => {
+  it.each(["/dashboard", "/events/1", "/change-password"])("exige sessão em %s", (pathname) => {
+    expect(requiresSession(pathname)).toBe(true);
+  });
+
+  it.each(["/login", "/ajuda", "/reset-password", "/accept-invitation"])("não exige sessão em %s", (pathname) => {
+    expect(requiresSession(pathname)).toBe(false);
   });
 });

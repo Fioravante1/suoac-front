@@ -3,6 +3,8 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SESSION_EXPIRED_MESSAGE, PASSWORD_CHANGE_REQUIRED_MESSAGE } from "@/shared/auth/constants";
 import { resetSessionRedirect } from "@/shared/auth/session-redirect";
 
+import { API_UNAVAILABLE_DIGEST } from "../request-timeout";
+
 import { createQueryClient } from "./query-client";
 
 const mockLocationHref = vi.fn();
@@ -122,6 +124,16 @@ describe("query-client retry", () => {
     if (typeof retryFn === "function") {
       const result = retryFn(0, new Error(PASSWORD_CHANGE_REQUIRED_MESSAGE));
       expect(result).toBe(false);
+    }
+  });
+
+  it("nao repete a consulta que ja esperou o prazo inteiro", () => {
+    const client = createQueryClient();
+    const retryFn = client.getDefaultOptions().queries?.retry;
+    const error = Object.assign(new Error("An error occurred"), { digest: API_UNAVAILABLE_DIGEST });
+
+    if (typeof retryFn === "function") {
+      expect(retryFn(0, error)).toBe(false);
     }
   });
 

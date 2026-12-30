@@ -1,6 +1,7 @@
 "use server";
 
 import { endpoints, httpClientRaw } from "@/shared/api/http-client";
+import { unavailableMessageOr } from "@/shared/api/request-timeout";
 import { createSession } from "@/shared/auth/session";
 
 import {
@@ -79,8 +80,8 @@ export async function confirmCircuitSignupAction(
     });
 
     return { status: "success" };
-  } catch {
-    return { status: "error", message: GENERIC_ERROR };
+  } catch (error) {
+    return { status: "error", message: unavailableMessageOr(error, GENERIC_ERROR) };
   }
 }
 

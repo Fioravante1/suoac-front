@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 
 import type { UserProfile } from "@/entities/user";
 import { endpoints, httpClient, HttpError } from "@/shared/api/http-client";
+import { unavailableMessageOr } from "@/shared/api/request-timeout";
 import { PASSWORD_CHANGE_REQUIRED_MESSAGE, SESSION_EXPIRED_MESSAGE } from "@/shared/auth";
 import { updateSessionUser } from "@/shared/auth/session";
 import { phoneDigits } from "@/shared/lib";
@@ -83,7 +84,7 @@ function mapError(error: unknown): UpdateMyProfileResult {
   }
 
   if (error.status !== 400) {
-    return { ok: false, error: SAVE_ERROR_MESSAGE };
+    return { ok: false, error: unavailableMessageOr(error, SAVE_ERROR_MESSAGE) };
   }
 
   const fields = readApiFieldErrors(error.body?.fields);

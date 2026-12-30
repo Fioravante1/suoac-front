@@ -4,9 +4,12 @@ import { render, screen, act } from "@testing-library/react";
 import { AuthProvider } from "../auth-context";
 import type { SessionUser } from "../session";
 import { USER_ROLES } from "../session/user-role";
-import { redirectToSessionExpired, resetSessionRedirect } from "../session-redirect";
+import { redirectToSessionExpired, reloadAsCurrentAccount, resetSessionRedirect } from "../session-redirect";
 
 import { SessionGuard } from "./session-guard";
+
+// O canal tem teste proprio: aqui, o do Node alcancaria outros arquivos de teste.
+vi.stubGlobal("BroadcastChannel", undefined);
 
 const mockLocationHref = vi.fn();
 
@@ -84,6 +87,20 @@ describe("SessionGuard", () => {
     });
 
     expect(screen.getByText("Sua sessão expirou")).toBeInTheDocument();
+  });
+
+  it("diz que outra conta entrou, em vez de sessão expirada", () => {
+    render(
+      <AuthProvider user={mockUser}>
+        <SessionGuard />
+      </AuthProvider>,
+    );
+
+    act(() => {
+      reloadAsCurrentAccount();
+    });
+
+    expect(screen.getByText("Outra conta entrou neste navegador")).toBeInTheDocument();
   });
 
   it("redireciona apenas uma vez", () => {

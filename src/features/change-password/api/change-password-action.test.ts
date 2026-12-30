@@ -40,6 +40,7 @@ vi.mock("next/navigation", () => ({
   redirect: (...args: unknown[]) => redirectMock(...args),
 }));
 
+import { API_UNAVAILABLE_DIGEST, WRITE_TIMEOUT_MESSAGE } from "@/shared/api/request-timeout";
 import { changePasswordAction } from "./change-password-action";
 
 function formDataOf(values: Record<string, string>): FormData {
@@ -168,6 +169,16 @@ describe("changePasswordAction", () => {
     const result = await changePasswordAction(undefined, formDataOf(validInput));
 
     expect(result).toEqual({ error: "Verifique os campos e tente novamente." });
+  });
+
+  it("não diz que a senha ficou igual quando a API não respondeu", async () => {
+    httpClientMock.mockRejectedValue(
+      Object.assign(new HttpError(504, WRITE_TIMEOUT_MESSAGE), { digest: API_UNAVAILABLE_DIGEST }),
+    );
+
+    const result = await changePasswordAction(undefined, formDataOf(validInput));
+
+    expect(result).toEqual({ error: WRITE_TIMEOUT_MESSAGE });
   });
 
   it("retorna erro genérico para falhas inesperadas", async () => {

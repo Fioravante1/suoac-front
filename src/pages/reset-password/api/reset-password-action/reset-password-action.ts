@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { endpoints, httpClient, HttpError } from "@/shared/api/http-client";
+import { unavailableMessageOr } from "@/shared/api/request-timeout";
 import { deleteSession } from "@/shared/auth/session";
 
 import { RESET_PASSWORD_SUCCESS_URL, resetPasswordSchema } from "../../model";
@@ -98,7 +99,7 @@ export async function resetPasswordAction(input: ResetPasswordInput): Promise<Re
      */
     if (error.status === 429) return { status: "error", message: RATE_LIMIT_ERROR };
 
-    return { status: "error", message: GENERIC_ERROR };
+    return { status: "error", message: unavailableMessageOr(error, GENERIC_ERROR) };
   }
 
   /*

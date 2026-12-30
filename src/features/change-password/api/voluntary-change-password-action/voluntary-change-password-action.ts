@@ -1,6 +1,7 @@
 "use server";
 
 import { httpClient, HttpError, endpoints } from "@/shared/api/http-client";
+import { unavailableMessageOr } from "@/shared/api/request-timeout";
 import { createSession, toSessionLifetime } from "@/shared/auth/session";
 import { SESSION_EXPIRED_MESSAGE } from "@/shared/auth";
 
@@ -93,7 +94,7 @@ function mapError(error: unknown): VoluntaryChangePasswordResult {
     return { ok: false, error: "Verifique os campos e tente novamente." };
   }
 
-  return { ok: false, error: GENERIC_ERROR };
+  return { ok: false, error: unavailableMessageOr(error, GENERIC_ERROR) };
 }
 
 /**

@@ -12,6 +12,7 @@ import {
 } from "@/entities/refund";
 import { CongregationRefundsModal } from "@/features/event/manage-refunds";
 import { useQuery } from "@/shared/api";
+import { redirectToSessionExpired } from "@/shared/auth";
 import { downloadResponseAsFile, formatCurrencyCompact, pluralize } from "@/shared/lib";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { useToast } from "@/shared/ui/toast";
@@ -46,6 +47,11 @@ export function PanelCancelledState({ event }: Readonly<{ event: Event }>) {
     setIsExporting(true);
     try {
       const response = await fetch(`/api/events/${event.id}/refunds/export?format=xlsx`);
+      if (response.status === 401) {
+        redirectToSessionExpired();
+        return;
+      }
+
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as { message?: string } | null;
         throw new Error(body?.message ?? "Não foi possível exportar a lista de devoluções.");

@@ -382,11 +382,12 @@ O gerenciamento de sessao e feito via cookies no servidor Next.js. O modulo resp
 `src/shared/auth/session/session.ts`, que importa `"server-only"` para impedir uso acidental no
 client.
 
-| Cookie                | httpOnly | Conteudo                 | Proposito                                 |
-| --------------------- | -------- | ------------------------ | ----------------------------------------- |
-| `suoac-access-token`  | sim      | JWT de acesso            | Autenticar requisicoes ao backend         |
-| `suoac-refresh-token` | sim      | JWT de refresh           | Renovar o access token (futuro)           |
-| `suoac-user`          | nao      | JSON com dados do perfil | Disponibilizar dados do usuario no client |
+| Cookie                | httpOnly | Conteudo                 | Proposito                                          |
+| --------------------- | -------- | ------------------------ | -------------------------------------------------- |
+| `suoac-access-token`  | sim      | JWT de acesso            | Autenticar requisicoes ao backend                  |
+| `suoac-refresh-token` | sim      | JWT de refresh           | Renovar o access token (ver 5.1.3)                 |
+| `suoac-user`          | nao      | JSON com dados do perfil | Disponibilizar dados do usuario no client          |
+| `suoac-account`       | nao      | So o id da conta         | A aba parada perceber a troca de conta (ver 5.1.4) |
 
 Configuracao dos cookies:
 
@@ -435,6 +436,49 @@ tokens como sempre.
   por isso ve o fluxo normal de sessao expirada.
 - Sessao aberta antes do SUC-77 nao tem linha no backend: o refresh dela da 401 uma unica vez e a
   pessoa entra de novo.
+
+#### 5.1.3 Renovacao com varias abas
+
+Cada requisicao so enxerga os cookies que o navegador mandou nela. Quando duas abas renovam juntas, a
+recusada nao tem como ler, no servidor, os cookies que a outra acabou de receber: so uma requisicao nova
+os traz. Por isso a renovacao acontece no proxy (`renewSession`), antes de a Server Action ou a
+exportacao rodar:
+
+```txt
+Server Action ou exportacao com o token de acesso vencido
+  ├─ API renova         → 307 para o mesmo endereco, com os cookies novos
+  ├─ API recusa         → espera (300 ms, depois 1 s) e 307 para o mesmo endereco
+  │    ├─ voltou com outro token, da mesma conta → a requisicao segue
+  │    ├─ voltou com os cookies de outra conta   → a pagina recarrega, sem chamar a API
+  │    └─ voltou com o mesmo token, na 3a vez    → sessao encerrada: apaga os cookies → /login
+  └─ API nao responde   → a tela avisa; a sessao fica como esta
+```
+
+O `307` faz o navegador reenviar metodo, corpo e cabecalhos. Como nada rodou ainda, nenhuma alteracao e
+feita duas vezes. A tentativa vai no parametro `_renewal` do endereco (resumos da conta e do token, nunca
+os valores), e o proxy o retira antes de a requisicao seguir.
+
+O `httpClient` ainda renova sozinho quando a API recusa um token que o proxy julgou valido. Se essa
+renovacao for recusada, os cookies ficam, e o navegador vai a `/login?sessionExpired=true`: ali o proxy
+confere a sessao e devolve a pessoa a pagina, ou encerra de vez.
+
+#### 5.1.4 Troca de conta em outra aba
+
+As abas dividem os cookies: quando outra conta entra, a aba parada mostraria uma conta e enviaria em nome
+da outra. O `AccountGuard` (`shared/auth/account-sync`), montado em toda tela privada, evita isso:
+
+| Situacao                                   | Como a aba parada descobre                  | O que ela faz      |
+| ------------------------------------------ | ------------------------------------------- | ------------------ |
+| Outra conta entrou                         | aviso pelo `BroadcastChannel`               | recarrega          |
+| A pessoa saiu                              | aviso pelo `BroadcastChannel`               | vai para `/login`  |
+| A mesma conta entrou de novo               | aviso com o mesmo id                        | nada               |
+| Estava congelada, ou o navegador sem canal | ao ficar visivel, compara o `suoac-account` | recarrega se mudou |
+
+O aviso leva so o id da conta e sai quando a tela privada monta, porque toda entrada termina numa tela
+recarregada. Nao ha laco: quem recarrega monta com a conta dos cookies e avisa o mesmo id. A pagina fica
+inerte (`inert`) no instante do aviso, para nenhum clique sair em nome da conta nova ate a recarga.
+
+O `suoac-account` nao autoriza nada: o servidor so o grava e apaga, junto dos outros.
 
 ### 5.2 Por que `suoac-user` nao e httpOnly
 
@@ -513,7 +557,7 @@ O proxy exclui rotas que nao precisam de protecao:
 
 ```ts
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api|.*\\.\\w+$).*)"],
+  matcher: ["/((?!_next/static|_next/image|api|.*\\.\\w+$).*)", "/api/events/:path*"],
 };
 ```
 
@@ -523,7 +567,7 @@ Rotas excluidas:
 | -------------- | -------------------------------------------- |
 | `_next/static` | Assets estaticos gerados pelo Next.js        |
 | `_next/image`  | Otimizacao de imagens do Next.js             |
-| `api`          | Route handlers (se houver no futuro)         |
+| `api`          | Respondem JSON; `/api/events` so e renovada  |
 | `.*\.\w+$`     | Qualquer arquivo com extensao (icones, etc.) |
 
 ### 6.3 Rotas publicas vs protegidas
@@ -674,6 +718,10 @@ class HttpError extends Error {
 O `httpClient` lanca `HttpError` para qualquer resposta com status nao-OK. A mensagem e extraida
 do campo `message` do body JSON do backend, com fallback para uma mensagem generica.
 
+Sem resposta em 15 segundos (60 na exportacao de arquivo), lanca `ApiUnavailableError`, um `HttpError` com
+mensagem propria. Numa alteracao, ela diz que nao se sabe se foi salva e pede para conferir antes de
+tentar de novo. Nada e repetido depois do prazo, nem pelo TanStack Query.
+
 ### 9.3 Exibicao no formulario
 
 ```txt
@@ -721,10 +769,11 @@ A tela `/change-password` distingue erro de campo (inline via `setError`) de err
 
 ### 9.5 Sessao expirada e redirects globais
 
-Quando o refresh falha, o `httpClient` lanca `HttpError(401, SESSION_EXPIRED_MESSAGE)` e apaga a
-sessao. A deteccao por **valor de retorno** (`ActionResult.error`/`SessionState.error`) e confiavel
-em producao — diferente de erros lancados por Server Actions, cuja mensagem o Next.js sanitiza no
-build. O modulo `shared/auth/session-redirect` centraliza a deteccao e o hard redirect:
+Quando a renovacao e recusada, o `httpClient` lanca `HttpError(401, SESSION_EXPIRED_MESSAGE)`. Os
+cookies so sao apagados quando o proxy conclui que a sessao acabou (ver 5.1.3). A deteccao por **valor
+de retorno** (`ActionResult.error`/`SessionState.error`) e confiavel em producao. No erro lancado por uma
+Server Action, o Next.js sanitiza a mensagem no build e preserva o `digest`, que `HttpError` preenche e
+`isSessionExpiredError` reconhece. O modulo `shared/auth/session-redirect` centraliza a deteccao e o hard redirect:
 
 | Sinal                              | Detector                        | Acao                                                      |
 | ---------------------------------- | ------------------------------- | --------------------------------------------------------- |
@@ -809,7 +858,7 @@ validado. Isso impede bypass da validacao por requisicoes forjadas.
 | Bypass de validacao        | Server Action revalida com Zod                            |
 | Exposicao da URL da API    | `API_BASE_URL` sem `NEXT_PUBLIC_` — so server-side        |
 | Import acidental no client | `import "server-only"` causa erro de build                |
-| Token expirado             | (futuro) Refresh token rotation                           |
+| Token expirado             | Renovacao com rotacao, no proxy (ver 5.1.3)               |
 | Token roubado via cookie   | httpOnly + secure + sameSite reduzem superficie de ataque |
 | Dados entre contas na aba  | Entrar e sair recarregam a pagina (`hardNavigate`)        |
 | Destino externo na entrada | `toInternalPath` valida a URL ja interpretada             |
@@ -829,6 +878,7 @@ src/shared/api/
     endpoints.ts          Mapa de endpoints { auth.login, auth.changePassword, ... }
     types.ts              ActionResult<T>, PaginatedResponse
     index.ts
+  request-timeout/        Prazos, mensagens e deteccao de API sem resposta (client-safe)
   query-client/
     query-client.ts       TanStack Query client; trata sessao expirada e troca de senha
     query-keys.ts
@@ -838,6 +888,9 @@ src/shared/api/
 src/shared/auth/
   session/                createSession/getSession/getAccessToken/getRefreshToken/... (import "server-only")
   refresh-session/        refreshSession() — rotation de tokens (import "server-only")
+  session-renewal/        renewSession() — renovacao no proxy, com varias abas (import "server-only")
+  renewal-outcome/        o que o proxy conta ao httpClient sobre a renovacao (import "server-only")
+  account-sync/           AccountGuard — troca de conta e saida em outra aba ("use client")
   session-redirect/       deteccao + hard redirect (sessao expirada e troca de senha)
   session-guard/          SessionGuard + SessionExpiredOverlay ("use client")
   auth-context/           AuthProvider + useAuth ("use client")
@@ -1109,13 +1162,13 @@ Os modulos `server-only` e `next/headers` (`cookies()`) sao mockados.
 
 ### 15.1 Ja implementado (desde a v1.0 deste doc)
 
-| Recurso                     | Onde                                                              |
-| --------------------------- | ----------------------------------------------------------------- |
-| Refresh token rotation      | `shared/auth/refresh-session` + retry de 401 no `httpClient`      |
-| Interceptor de 401 global   | `httpClient` tenta refresh e, se falhar, sinaliza sessao expirada |
-| Feedback de sessao expirada | `SessionGuard` + `SessionExpiredOverlay` + `session-redirect`     |
-| Troca de senha obrigatoria  | Secao 3.5 (proxy + `change-password` + rede de seguranca 403)     |
-| Hook de permissoes por role | `useAuthPermissions` (`shared/auth/use-auth-permissions`)         |
+| Recurso                     | Onde                                                                |
+| --------------------------- | ------------------------------------------------------------------- |
+| Refresh token rotation      | `shared/auth/session-renewal` (proxy) + reserva no `httpClient`     |
+| Interceptor de 401 global   | `httpClient` tenta refresh e, se recusado, sinaliza sessao expirada |
+| Feedback de sessao expirada | `SessionGuard` + `SessionExpiredOverlay` + `session-redirect`       |
+| Troca de senha obrigatoria  | Secao 3.5 (proxy + `change-password` + rede de seguranca 403)       |
+| Hook de permissoes por role | `useAuthPermissions` (`shared/auth/use-auth-permissions`)           |
 
 ### 15.2 Limitacoes atuais
 

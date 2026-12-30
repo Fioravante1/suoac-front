@@ -54,10 +54,10 @@ beforeEach(() => {
 });
 
 describe("createSession", () => {
-  it("seta 3 cookies com os valores corretos", async () => {
+  it("seta os cookies com os valores corretos", async () => {
     await createSession("access-token-123", "refresh-token-456", testUser);
 
-    expect(mockSet).toHaveBeenCalledTimes(3);
+    expect(mockSet).toHaveBeenCalledTimes(4);
 
     expect(mockSet).toHaveBeenCalledWith(
       "suoac-access-token",
@@ -99,13 +99,13 @@ describe("createSession — duração", () => {
   it("grava cookies de sessão, sem maxAge, no modo padrão: somem ao fechar o navegador", async () => {
     await createSession("a", "r", testUser);
 
-    expect(maxAgesOfCookies()).toEqual([undefined, undefined, undefined]);
+    expect(maxAgesOfCookies()).toEqual([undefined, undefined, undefined, undefined]);
   });
 
-  it("grava os três cookies com o tempo informado pelo backend na sessão estendida", async () => {
+  it("grava os cookies com o tempo informado pelo backend na sessão estendida", async () => {
     await createSession("a", "r", testUser, { extended: true, refreshExpiresIn: 2592000 });
 
-    expect(maxAgesOfCookies()).toEqual([2592000, 2592000, 2592000]);
+    expect(maxAgesOfCookies()).toEqual([2592000, 2592000, 2592000, 2592000]);
   });
 });
 
@@ -322,14 +322,27 @@ describe("getRefreshToken", () => {
   });
 });
 
+describe("cookie da conta", () => {
+  it("é o único legível no navegador, só com o id e com a duração da sessão", async () => {
+    await createSession("access", "refresh", testUser, { extended: true, refreshExpiresIn: 100 });
+
+    const readable = mockSet.mock.calls.filter(([, , options]) => options.httpOnly !== true);
+
+    expect(readable).toEqual([
+      ["suoac-account", "user-1", expect.objectContaining({ httpOnly: false, sameSite: "lax", maxAge: 100 })],
+    ]);
+  });
+});
+
 describe("deleteSession", () => {
-  it("limpa os 3 cookies", async () => {
+  it("limpa os cookies", async () => {
     await deleteSession();
 
-    expect(mockDelete).toHaveBeenCalledTimes(3);
+    expect(mockDelete).toHaveBeenCalledTimes(4);
     expect(mockDelete).toHaveBeenCalledWith("suoac-access-token");
     expect(mockDelete).toHaveBeenCalledWith("suoac-refresh-token");
     expect(mockDelete).toHaveBeenCalledWith("suoac-user");
+    expect(mockDelete).toHaveBeenCalledWith("suoac-account");
   });
 });
 

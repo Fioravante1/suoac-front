@@ -1,6 +1,7 @@
 "use server";
 
 import { endpoints, httpClientRaw } from "@/shared/api/http-client";
+import { unavailableMessageOr } from "@/shared/api/request-timeout";
 import { TERMS_VERSION } from "@/shared/config/terms";
 import { phoneDigits } from "@/shared/lib/phone";
 
@@ -59,8 +60,8 @@ export async function submitCircuitSignupAction(input: SignupFormValues): Promis
     }
 
     return await toFailure(response);
-  } catch {
-    return failure(GENERIC_ERROR);
+  } catch (error) {
+    return failure(unavailableMessageOr(error, GENERIC_ERROR));
   }
 }
 
