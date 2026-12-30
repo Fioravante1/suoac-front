@@ -16,7 +16,15 @@ vi.mock("@/shared/auth/refresh-session", () => ({
   refreshSession: (...args: unknown[]) => mockRefreshSession(...args),
 }));
 
-import { SESSION_EXPIRED_MESSAGE } from "@/shared/auth/constants";
+const mockReadRenewalOutcome = vi.fn();
+
+vi.mock("@/shared/auth/renewal-outcome", () => ({
+  readRenewalOutcome: () => mockReadRenewalOutcome(),
+}));
+
+import { SESSION_EXPIRED_DIGEST, SESSION_EXPIRED_MESSAGE } from "@/shared/auth/constants";
+
+import { API_UNAVAILABLE_DIGEST, RENEWAL_UNAVAILABLE_MESSAGE } from "../request-timeout";
 
 import { httpClient, httpClientRaw, HttpError } from "./http-client";
 
@@ -28,6 +36,7 @@ beforeEach(() => {
   vi.stubEnv("API_BASE_URL", "https://api.test.com");
   mockGetAccessToken.mockResolvedValue("test-token");
   mockDeleteSession.mockResolvedValue(undefined);
+  mockReadRenewalOutcome.mockResolvedValue(null);
 });
 
 describe("httpClient", () => {
@@ -43,6 +52,7 @@ describe("httpClient", () => {
     expect(fetchMock).toHaveBeenCalledWith("https://api.test.com/users/1", {
       method: "GET",
       headers: { Authorization: "Bearer test-token" },
+      signal: expect.any(AbortSignal),
     });
     expect(result).toEqual(data);
   });
@@ -61,6 +71,7 @@ describe("httpClient", () => {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: "Bearer test-token" },
       body: JSON.stringify(body),
+      signal: expect.any(AbortSignal),
     });
     expect(result).toEqual(responseData);
   });
@@ -170,7 +181,7 @@ describe("httpClient", () => {
         json: () => Promise.resolve(retryData),
       });
 
-    mockRefreshSession.mockResolvedValue("new-access-token");
+    mockRefreshSession.mockResolvedValue({ status: "renewed", accessToken: "new-access-token" });
 
     const result = await httpClient("/protected");
 
@@ -179,6 +190,7 @@ describe("httpClient", () => {
     expect(fetchMock).toHaveBeenLastCalledWith("https://api.test.com/protected", {
       method: "GET",
       headers: { Authorization: "Bearer new-access-token" },
+      signal: expect.any(AbortSignal),
     });
     expect(result).toEqual(retryData);
     expect(mockDeleteSession).not.toHaveBeenCalled();
@@ -197,7 +209,7 @@ describe("httpClient", () => {
         json: () => Promise.resolve({ message: "Forbidden" }),
       });
 
-    mockRefreshSession.mockResolvedValue("new-access-token");
+    mockRefreshSession.mockResolvedValue({ status: "renewed", accessToken: "new-access-token" });
 
     try {
       await httpClient("/protected");
@@ -257,7 +269,7 @@ describe("httpClient", () => {
     fetchMock
       .mockResolvedValueOnce({ ok: false, status: 401, json: () => Promise.resolve({ message: "Unauthorized" }) })
       .mockResolvedValueOnce({ ok: false, status: 401, json: () => Promise.resolve(body) });
-    mockRefreshSession.mockResolvedValue("new-access-token");
+    mockRefreshSession.mockResolvedValue({ status: "renewed", accessToken: "new-access-token" });
 
     await expect(httpClient("/auth/change-password", { method: "POST", body: {} })).rejects.toMatchObject({
       status: 401,
@@ -274,14 +286,14 @@ describe("httpClient", () => {
     await expect(httpClient("/fail")).rejects.toMatchObject({ status: 429, body });
   });
 
-  it("401 com token → refresh null → deleta sessao e lanca HttpError 401", async () => {
+  it("401 com token → renovacao recusada → lanca HttpError 401 sem apagar os cookies", async () => {
     fetchMock.mockResolvedValue({
       ok: false,
       status: 401,
       json: () => Promise.resolve({ message: "Token expired" }),
     });
 
-    mockRefreshSession.mockResolvedValue(null);
+    mockRefreshSession.mockResolvedValue({ status: "refused" });
 
     try {
       await httpClient("/protected");
@@ -291,7 +303,7 @@ describe("httpClient", () => {
       expect((error as HttpError).message).toBe(SESSION_EXPIRED_MESSAGE);
     }
 
-    expect(mockDeleteSession).toHaveBeenCalledOnce();
+    expect(mockDeleteSession).not.toHaveBeenCalled();
   });
 
   it("401 sem token → lanca HttpError sem tentar refresh e sem deletar sessao", async () => {
@@ -344,6 +356,7 @@ describe("httpClient", () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token: "t" }),
+      signal: expect.any(AbortSignal),
     });
   });
 
@@ -390,7 +403,7 @@ describe("httpClientRaw", () => {
   it("401 com token → refresh ok → retry e retorna o novo Response", async () => {
     const retry = { ok: true, status: 200 };
     fetchMock.mockResolvedValueOnce({ ok: false, status: 401 }).mockResolvedValueOnce(retry);
-    mockRefreshSession.mockResolvedValue("new-access-token");
+    mockRefreshSession.mockResolvedValue({ status: "renewed", accessToken: "new-access-token" });
 
     const result = await httpClientRaw("/export.pdf");
 
@@ -399,15 +412,15 @@ describe("httpClientRaw", () => {
     expect(mockDeleteSession).not.toHaveBeenCalled();
   });
 
-  it("401 com token → refresh null → deleta sessao e lanca HttpError 401", async () => {
+  it("401 com token → renovacao recusada → lanca HttpError 401 sem apagar os cookies", async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 401 });
-    mockRefreshSession.mockResolvedValue(null);
+    mockRefreshSession.mockResolvedValue({ status: "refused" });
 
     await expect(httpClientRaw("/export.pdf")).rejects.toMatchObject({
       status: 401,
       message: SESSION_EXPIRED_MESSAGE,
     });
-    expect(mockDeleteSession).toHaveBeenCalledOnce();
+    expect(mockDeleteSession).not.toHaveBeenCalled();
   });
 
   it("401 sem token → deleta sessao e lanca HttpError 401", async () => {
@@ -430,6 +443,58 @@ describe("httpClientRaw", () => {
     expect(result).toBe(response);
     expect(mockGetAccessToken).not.toHaveBeenCalled();
     expect(mockRefreshSession).not.toHaveBeenCalled();
+    expect(mockDeleteSession).not.toHaveBeenCalled();
+  });
+});
+
+describe.each([
+  ["httpClient", httpClient],
+  ["httpClientRaw", httpClientRaw],
+])("%s e a renovacao da sessao", (_name, request) => {
+  it("API sem resposta na renovacao → avisa que nada mudou, sem encerrar a sessao", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 401, json: () => Promise.resolve({}) });
+    mockRefreshSession.mockResolvedValue({ status: "unavailable" });
+
+    await expect(request("/payments", { method: "POST", body: {} })).rejects.toMatchObject({
+      status: 503,
+      message: RENEWAL_UNAVAILABLE_MESSAGE,
+      digest: API_UNAVAILABLE_DIGEST,
+    });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(mockDeleteSession).not.toHaveBeenCalled();
+  });
+
+  it("proxy deu a sessao por encerrada → apaga os cookies e nem chama a API", async () => {
+    mockReadRenewalOutcome.mockResolvedValue("ended");
+
+    await expect(request("/protected")).rejects.toMatchObject({ status: 401, digest: SESSION_EXPIRED_DIGEST });
+    expect(mockDeleteSession).toHaveBeenCalledOnce();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("cookies passaram a ser de outra conta → nao chama a API nem apaga a sessao dela", async () => {
+    mockReadRenewalOutcome.mockResolvedValue("other-account");
+
+    await expect(request("/protected")).rejects.toMatchObject({ status: 401, message: SESSION_EXPIRED_MESSAGE });
+    expect(mockDeleteSession).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("proxy nao conseguiu renovar → avisa sem chamar a API nem apagar a sessao", async () => {
+    mockReadRenewalOutcome.mockResolvedValue("unavailable");
+
+    await expect(request("/protected")).rejects.toMatchObject({ status: 503, message: RENEWAL_UNAVAILABLE_MESSAGE });
+    expect(mockDeleteSession).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("anonymous → ignora o resultado da renovacao", async () => {
+    mockReadRenewalOutcome.mockResolvedValue("ended");
+    fetchMock.mockResolvedValue({ ok: true, status: 204 });
+
+    await request("/public", { anonymous: true });
+
+    expect(fetchMock).toHaveBeenCalledOnce();
     expect(mockDeleteSession).not.toHaveBeenCalled();
   });
 });

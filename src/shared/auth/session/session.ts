@@ -2,6 +2,8 @@ import "server-only";
 
 import { cookies } from "next/headers";
 
+import { ACCOUNT_COOKIE } from "../constants";
+
 import { signSession, unsignSession } from "./session-signature";
 import type { UserRole } from "./user-role";
 
@@ -71,7 +73,7 @@ function cookieOptions(lifetime: SessionLifetime): {
   maxAge?: number;
 } {
   return {
-    // Todos os cookies de sessão são httpOnly: tokens nunca devem ser lidos por JS,
+    // Todos os cookies de sessão são httpOnly, menos o que só leva o id da conta (`ACCOUNT_COOKIE`): tokens nunca devem ser lidos por JS,
     // e o cookie de usuário chega ao client via prop do AuthProvider (server-side),
     // sem precisar de leitura no navegador.
     httpOnly: true,
@@ -138,6 +140,7 @@ export async function createSession(
   cookieStore.set(ACCESS_TOKEN_COOKIE, accessToken, options);
   cookieStore.set(REFRESH_TOKEN_COOKIE, refreshToken, options);
   cookieStore.set(USER_COOKIE, signedUser, options);
+  cookieStore.set(ACCOUNT_COOKIE, user.id, { ...options, httpOnly: false });
 }
 
 function stripSessionMetadata(stored: StoredSession): SessionUser {
@@ -215,6 +218,7 @@ export async function deleteSession(): Promise<void> {
   cookieStore.delete(ACCESS_TOKEN_COOKIE);
   cookieStore.delete(REFRESH_TOKEN_COOKIE);
   cookieStore.delete(USER_COOKIE);
+  cookieStore.delete(ACCOUNT_COOKIE);
 }
 
 export async function hasSession(): Promise<boolean> {

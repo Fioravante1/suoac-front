@@ -40,6 +40,14 @@ describe("downloadResponseAsFile", () => {
     revokeObjectURL.mockClear();
   });
 
+  it("avisa quando a conexão cai no meio do arquivo, em vez de salvar um pedaço", async () => {
+    const response = { blob: () => Promise.reject(new TypeError("network error")), headers: new Headers() };
+
+    await expect(downloadResponseAsFile(response as unknown as Response, "x.pdf")).rejects.toThrow(
+      "O arquivo não chegou inteiro. Tente exportar de novo.",
+    );
+  });
+
   it("baixa o blob usando o nome do Content-Disposition", async () => {
     const response = new Response(new Blob(["%PDF-1.4"], { type: "application/pdf" }), {
       headers: { "Content-Disposition": 'attachment; filename="inscritos-1.pdf"' },

@@ -35,7 +35,7 @@ beforeEach(() => {
 });
 
 describe("refreshSession", () => {
-  it("retorna novo access token quando refresh retorna 200", async () => {
+  it("devolve o novo access token quando refresh retorna 200", async () => {
     mockGetRefreshToken.mockResolvedValue("refresh-token-123");
 
     const responseData = {
@@ -51,11 +51,12 @@ describe("refreshSession", () => {
 
     const result = await refreshSession();
 
-    expect(result).toBe("new-access-token");
+    expect(result).toEqual({ status: "renewed", accessToken: "new-access-token" });
     expect(fetchMock).toHaveBeenCalledWith("https://api.test.com/auth/refresh", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken: "refresh-token-123" }),
+      signal: expect.any(AbortSignal),
     });
     expect(mockCreateSession).toHaveBeenCalledWith("new-access-token", "new-refresh-token", testUser, {
       extended: false,
@@ -63,16 +64,16 @@ describe("refreshSession", () => {
     });
   });
 
-  it("retorna null quando nao ha refresh token", async () => {
+  it("devolve refused quando nao ha refresh token", async () => {
     mockGetRefreshToken.mockResolvedValue(null);
 
     const result = await refreshSession();
 
-    expect(result).toBeNull();
+    expect(result).toEqual({ status: "refused" });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("retorna null quando backend retorna 401", async () => {
+  it("devolve refused quando backend retorna 401", async () => {
     mockGetRefreshToken.mockResolvedValue("expired-refresh-token");
 
     fetchMock.mockResolvedValue({
@@ -82,27 +83,41 @@ describe("refreshSession", () => {
 
     const result = await refreshSession();
 
-    expect(result).toBeNull();
+    expect(result).toEqual({ status: "refused" });
     expect(mockCreateSession).not.toHaveBeenCalled();
   });
 
-  it("retorna null quando fetch lanca excecao", async () => {
+  it("devolve unavailable quando fetch lanca excecao", async () => {
     mockGetRefreshToken.mockResolvedValue("refresh-token-123");
 
     fetchMock.mockRejectedValue(new Error("Network error"));
 
     const result = await refreshSession();
 
-    expect(result).toBeNull();
+    expect(result).toEqual({ status: "unavailable" });
   });
 
-  it("retorna null quando API_BASE_URL nao esta configurada", async () => {
+  it("devolve unavailable quando API_BASE_URL nao esta configurada", async () => {
     vi.stubEnv("API_BASE_URL", "");
     mockGetRefreshToken.mockResolvedValue("refresh-token-123");
 
     const result = await refreshSession();
 
-    expect(result).toBeNull();
+    expect(result).toEqual({ status: "unavailable" });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it.each([500, 503, 429])("nao confunde %i da API com sessao encerrada", async (status) => {
+    mockGetRefreshToken.mockResolvedValue("refresh-token-123");
+    fetchMock.mockResolvedValue({ ok: false, status });
+
+    expect(await refreshSession()).toEqual({ status: "unavailable" });
+  });
+
+  it("obedece ao prazo de quem chamou", async () => {
+    mockGetRefreshToken.mockResolvedValue("refresh-token-123");
+    fetchMock.mockImplementation((_url: string, { signal }: RequestInit) => Promise.reject(signal?.reason));
+
+    expect(await refreshSession(AbortSignal.abort())).toEqual({ status: "unavailable" });
   });
 });

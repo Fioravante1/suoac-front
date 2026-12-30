@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 
 import { REFUND_STATUSES, refundsListOptions, type CongregationRefundSummary, type Refund } from "@/entities/refund";
 import { queryKeys, useMutation, useQuery, useQueryClient } from "@/shared/api";
+import { useAuthPermissions } from "@/shared/auth";
 import { formatCurrency, formatDate, getTodayDateString, useServerError } from "@/shared/lib";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { ModalNext } from "@/shared/ui/modal-next";
@@ -28,6 +29,7 @@ type CongregationRefundsModalProps = Readonly<{
 export function CongregationRefundsModal({ eventId, congregation, onClose }: CongregationRefundsModalProps) {
   const queryClient = useQueryClient();
   const toast = useToast();
+  const { isCircuitUser } = useAuthPermissions();
   const { serverError, clearServerError, showServerError } = useServerError();
   const [refundToDelete, setRefundToDelete] = useState<Refund | null>(null);
 
@@ -250,19 +252,24 @@ export function CongregationRefundsModal({ eventId, congregation, onClose }: Con
                         </strong>
                         {refund.observations && <small>{refund.observations}</small>}
                       </div>
-                      <button
-                        type="button"
-                        className={styles.removeButton}
-                        disabled={deleteMutation.isPending}
-                        onClick={() => setRefundToDelete(refund)}
-                        aria-label={`Estornar devolução de ${formatCurrency(refund.amount)}`}
-                      >
-                        <Trash2 size={14} aria-hidden="true" />
-                        <span>Estornar</span>
-                      </button>
+                      {isCircuitUser && (
+                        <button
+                          type="button"
+                          className={styles.removeButton}
+                          disabled={deleteMutation.isPending}
+                          onClick={() => setRefundToDelete(refund)}
+                          aria-label={`Estornar devolução de ${formatCurrency(refund.amount)}`}
+                        >
+                          <Trash2 size={14} aria-hidden="true" />
+                          <span>Estornar</span>
+                        </button>
+                      )}
                     </li>
                   ))}
                 </ul>
+              )}
+              {!isCircuitUser && refundsQuery.isSuccess && refundsQuery.data.length > 0 && (
+                <p className={styles.empty}>Só o circuito pode estornar uma devolução.</p>
               )}
             </div>
           </div>

@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   toastError: vi.fn(),
   registerRefundAction: vi.fn(),
   deleteRefundAction: vi.fn(),
+  isCircuitUser: true,
 }));
 
 vi.mock("@/shared/api", async (importOriginal) => {
@@ -41,6 +42,11 @@ vi.mock("@/shared/api", async (importOriginal) => {
   };
 });
 
+vi.mock("@/shared/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/auth")>()),
+  useAuthPermissions: () => ({ isCircuitUser: mocks.isCircuitUser }),
+}));
+
 vi.mock("@/shared/ui/toast", () => ({
   useToast: () => ({ success: mocks.toastSuccess, error: mocks.toastError }),
 }));
@@ -67,6 +73,7 @@ const congregation: CongregationRefundSummary = {
 describe("CongregationRefundsModal", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.isCircuitUser = true;
     mocks.query.mockReturnValue({
       isPending: false,
       isSuccess: true,
@@ -124,6 +131,17 @@ describe("CongregationRefundsModal", () => {
       expect(mocks.deleteRefundAction).toHaveBeenCalledWith("r1");
     });
     expect(mocks.toastSuccess).toHaveBeenCalledWith("Devolução estornada.");
+  });
+
+  it("não oferece o estorno a papel de congregação e explica por quê", () => {
+    mocks.isCircuitUser = false;
+
+    render(<CongregationRefundsModal eventId="e1" congregation={congregation} onClose={vi.fn()} />);
+
+    expect(screen.getByText("Lote 1")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Estornar devolução/ })).not.toBeInTheDocument();
+    expect(screen.getByText("Só o circuito pode estornar uma devolução.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Registrar devolução" })).toBeInTheDocument();
   });
 
   it("exibe erro ao carregar o histórico e permite tentar novamente", () => {

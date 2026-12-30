@@ -1,6 +1,7 @@
 import "server-only";
 
 import { endpoints, httpClientRaw, HttpError } from "@/shared/api/http-client";
+import { EXPORT_TIMEOUT_MS } from "@/shared/api/request-timeout";
 import { getSession } from "@/shared/auth/session";
 
 import { EXPORT_FORMAT_CONTENT_TYPES, parseExportFormat } from "../../model/export-format";
@@ -64,7 +65,7 @@ export async function exportEventPassengersResponse({
   const path = query ? `${basePath}?${query}` : basePath;
 
   try {
-    const upstream = await httpClientRaw(path);
+    const upstream = await httpClientRaw(path, { timeoutMs: EXPORT_TIMEOUT_MS });
 
     if (!upstream.ok) {
       const text = await upstream.text();

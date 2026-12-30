@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { API_UNAVAILABLE_DIGEST, WRITE_TIMEOUT_MESSAGE } from "@/shared/api/request-timeout";
+
 import { endpoints, HttpError } from "@/shared/api/http-client";
 
 const httpClient = vi.fn();
@@ -142,6 +144,14 @@ describe("resetPasswordAction", () => {
       status: "error",
       message: "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.",
     });
+  });
+
+  it("não afirma que falhou quando a API não respondeu", async () => {
+    httpClient.mockRejectedValueOnce(
+      Object.assign(new HttpError(504, WRITE_TIMEOUT_MESSAGE), { digest: API_UNAVAILABLE_DIGEST }),
+    );
+
+    expect(await resetPasswordAction(entradaValida)).toMatchObject({ status: "error", message: WRITE_TIMEOUT_MESSAGE });
   });
 
   it("oferece nova tentativa quando a falha é do serviço", async () => {

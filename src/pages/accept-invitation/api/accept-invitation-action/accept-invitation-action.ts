@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 
 import { INVITATION_ERROR_CODES, type Invitation } from "@/entities/invitation";
 import { endpoints, httpClientRaw } from "@/shared/api/http-client";
+import { unavailableMessageOr } from "@/shared/api/request-timeout";
 import { rateLimitMessage } from "@/shared/api/rate-limit";
 import { createSession } from "@/shared/auth/session";
 import { TERMS_VERSION } from "@/shared/config/terms";
@@ -150,8 +151,8 @@ async function postAcceptance(
         termsVersion: TERMS_VERSION,
       },
     });
-  } catch {
-    return { status: "error", message: GENERIC_ERROR };
+  } catch (error) {
+    return { status: "error", message: unavailableMessageOr(error, GENERIC_ERROR) };
   }
 
   if (response.ok) {

@@ -1,6 +1,7 @@
 "use server";
 
 import { endpoints, httpClientRaw } from "@/shared/api/http-client";
+import { unavailableMessageOr } from "@/shared/api/request-timeout";
 
 import { isDeclineReason, type DeclineReason, type InvitationRejection } from "../../model";
 import { readInvitationFailure, rejectionOf } from "../invitation-failure";
@@ -50,8 +51,8 @@ export async function declineInvitationAction(input: DeclineInvitationInput): Pr
       anonymous: true,
       body: { reason: input.reason },
     });
-  } catch {
-    return { status: "error", message: GENERIC_ERROR };
+  } catch (error) {
+    return { status: "error", message: unavailableMessageOr(error, GENERIC_ERROR) };
   }
 
   if (response.ok) {

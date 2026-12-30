@@ -17,6 +17,7 @@ export const {
   EVENT_CANCELLED_ID,
   EVENT_E2E_CLOSE_ID,
   EVENT_E2E_FINALIZE_ID,
+  EVENT_E2E_RENEWAL_ID,
 } = fixtures;
 
 export const {
@@ -32,6 +33,8 @@ export const {
 export interface E2eUser {
   user: SessionUser;
   accessToken: string;
+  /** Ausente, vale o token fixo da conta, que a API simulada sempre renova. */
+  refreshToken?: string;
 }
 
 export const CIRCUIT_COORDINATOR: E2eUser = {

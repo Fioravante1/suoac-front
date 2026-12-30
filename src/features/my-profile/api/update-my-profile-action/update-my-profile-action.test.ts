@@ -35,6 +35,7 @@ vi.mock("@/shared/auth/session", () => ({
 }));
 
 import type { UserProfile } from "@/entities/user";
+import { API_UNAVAILABLE_DIGEST, WRITE_TIMEOUT_MESSAGE } from "@/shared/api/request-timeout";
 import { PASSWORD_CHANGE_REQUIRED_MESSAGE, SESSION_EXPIRED_MESSAGE, USER_ROLES } from "@/shared/auth";
 
 import { updateMyProfileAction } from "./update-my-profile-action";
@@ -148,6 +149,17 @@ describe("updateMyProfileAction", () => {
     expect(await updateMyProfileAction({ name: "Marcos", phone: "" })).toEqual({
       ok: false,
       error: PASSWORD_CHANGE_REQUIRED_MESSAGE,
+    });
+  });
+
+  it("não afirma que nada foi salvo quando a API não respondeu", async () => {
+    httpClientMock.mockRejectedValueOnce(
+      Object.assign(new HttpError(504, WRITE_TIMEOUT_MESSAGE), { digest: API_UNAVAILABLE_DIGEST }),
+    );
+
+    expect(await updateMyProfileAction({ name: "Marcos", phone: "" })).toEqual({
+      ok: false,
+      error: WRITE_TIMEOUT_MESSAGE,
     });
   });
 
