@@ -228,6 +228,14 @@ describe("acceptInvitationAction", () => {
       expect(result).toEqual({ status: "error", message: expect.stringContaining("Muitas tentativas") });
     });
 
+    it("pede a senha atual quando o e-mail já tem conta e a senha não confere", async () => {
+      httpClientRaw.mockResolvedValue(jsonResponse(401, { code: "INVITATION_EXISTING_ACCOUNT_PASSWORD_INVALID" }));
+
+      const result = await acceptInvitationAction(INPUT);
+
+      expect(result).toEqual({ status: "error", message: expect.stringContaining("senha atual") });
+    });
+
     it("diz quanto falta quando a conta existente está em espera", async () => {
       httpClientRaw.mockResolvedValue(jsonResponse(429, { code: "LOGIN_THROTTLED", retryAfterSeconds: 15 }));
 
