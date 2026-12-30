@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EVENT_STATUSES, EVENT_TYPES, type Event } from "@/entities/event";
@@ -8,11 +8,17 @@ const mocks = vi.hoisted(() => ({
   query: vi.fn(),
   retry: vi.fn(),
   toast: vi.fn(),
+  redirectToSessionExpired: vi.fn(),
 }));
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/api")>()),
   useQuery: mocks.query,
+}));
+
+vi.mock("@/shared/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/auth")>()),
+  redirectToSessionExpired: mocks.redirectToSessionExpired,
 }));
 
 vi.mock("@/shared/ui/toast", () => ({
@@ -114,6 +120,17 @@ describe("PanelCancelledState", () => {
 
     fireEvent.click(screen.getByText("Cambuí"));
     expect(screen.getByRole("dialog")).toHaveTextContent("Cambuí");
+  });
+
+  it("leva à entrada quando a sessão acaba na exportação", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 401 }));
+    render(<PanelCancelledState event={event} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Exportar lista" }));
+
+    await waitFor(() => expect(mocks.redirectToSessionExpired).toHaveBeenCalledOnce());
+    expect(mocks.toast).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
   });
 
   it("explica a ausência de congregações", () => {

@@ -65,7 +65,7 @@ describe("exportRefundsResponse", () => {
 
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Disposition")).toBe('attachment; filename="devolucoes-e1.xlsx"');
-    expect(mocks.httpClientRaw).toHaveBeenCalledWith("/events/e1/refunds/export?format=xlsx");
+    expect(mocks.httpClientRaw).toHaveBeenCalledWith("/events/e1/refunds/export?format=xlsx", { timeoutMs: 60_000 });
   });
 
   it("normaliza erro JSON do backend", async () => {

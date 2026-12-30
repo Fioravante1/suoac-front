@@ -63,6 +63,7 @@ describe("exportEventPassengersResponse", () => {
 
     expect(httpClientRawMock).toHaveBeenCalledWith(
       "/circuits/circuit-1/events/evt-1/passengers/export.pdf?congregationId=cong-9&variant=carrier",
+      { timeoutMs: 60_000 },
     );
   });
 
@@ -71,7 +72,9 @@ describe("exportEventPassengersResponse", () => {
 
     await exportEventPassengersResponse({ eventId: "evt-1", format: "xlsx" });
 
-    expect(httpClientRawMock).toHaveBeenCalledWith("/circuits/circuit-1/events/evt-1/passengers/export.xlsx");
+    expect(httpClientRawMock).toHaveBeenCalledWith("/circuits/circuit-1/events/evt-1/passengers/export.xlsx", {
+      timeoutMs: 60_000,
+    });
   });
 
   it("usa o Content-Type de planilha no fallback quando o backend não envia (xlsx)", async () => {

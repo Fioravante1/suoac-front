@@ -1,6 +1,7 @@
 import "server-only";
 
 import { endpoints, httpClientRaw, HttpError } from "@/shared/api/http-client";
+import { EXPORT_TIMEOUT_MS } from "@/shared/api/request-timeout";
 import { getSession } from "@/shared/auth/session";
 
 type RefundExportFormat = "xlsx" | "pdf";
@@ -42,7 +43,7 @@ export async function exportRefundsResponse(params: { eventId: string; format?: 
   const path = endpoints.refunds.export(params.eventId, format);
 
   try {
-    const upstream = await httpClientRaw(path);
+    const upstream = await httpClientRaw(path, { timeoutMs: EXPORT_TIMEOUT_MS });
 
     if (!upstream.ok) {
       const text = await upstream.text();
