@@ -2,8 +2,7 @@
 
 import { useTransition } from "react";
 
-import { signOutAction } from "@/features/sign-in";
-import { isRedirectRejection } from "@/shared/lib";
+import { signOut as endSession } from "@/features/sign-in";
 import { useToast } from "@/shared/ui/toast";
 
 const SIGN_OUT_FAILED = "Não foi possível sair. Verifique sua conexão e tente de novo.";
@@ -15,12 +14,11 @@ export interface SignOutState {
 }
 
 /**
- * Sai da conta pela mesma Server Action do shell antigo, mas sem deixar a falha de rede
- * derrubar a tela: quem estava no painel continua nele, com a mensagem do motivo.
+ * Sai da conta pelo mesmo caminho do shell antigo, mas sem deixar a falha de rede derrubar a
+ * tela: quem estava no painel continua nele, com a mensagem do motivo.
  *
- * Quando a saída dá certo, a action redireciona para a entrada, e a chamada rejeita depois
- * de o roteador já ter aplicado a navegação (`isRedirectRejection`). Essa rejeição é o
- * sucesso; só o que sobra é falha de fato.
+ * Quando a saída dá certo, a página recarrega na tela de entrada e a chamada não termina
+ * (`signOut`, em `features/sign-in`): `isSigningOut` segue ligado até lá.
  */
 export function useSignOut(): SignOutState {
   const [isSigningOut, startTransition] = useTransition();
@@ -31,10 +29,8 @@ export function useSignOut(): SignOutState {
 
     startTransition(async () => {
       try {
-        await signOutAction();
-      } catch (error) {
-        if (isRedirectRejection(error)) return;
-
+        await endSession();
+      } catch {
         toast.error(SIGN_OUT_FAILED);
       }
     });

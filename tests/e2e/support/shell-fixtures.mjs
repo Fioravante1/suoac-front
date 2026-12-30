@@ -42,6 +42,8 @@ export const TOKENS = {
   overviewCoordinator: "e2e-circuit-overview",
   congregationCoordinator: "e2e-cong-coord",
   congregationAssistant: "e2e-cong-assist",
+  otherCongregationCoordinator: "e2e-cong-other",
+  firstAccess: "e2e-first-access",
 };
 
 export const USERS = {
@@ -89,6 +91,27 @@ export const USERS = {
     isActive: true,
     circuitId: CIRCUIT_ID,
     congregationId: CONG_JARDIM_ID,
+  },
+  /** Da outra congregacao: nenhum inscrito dela aparece na primeira pagina que o circuito ve. */
+  otherCongregationCoordinator: {
+    id: "30000000-0000-4000-8000-000000000006",
+    name: "Beatriz Rocha",
+    email: "beatriz.rocha@suoac.test",
+    role: "CONGREGATION_COORDINATOR",
+    isActive: true,
+    circuitId: CIRCUIT_ID,
+    congregationId: CONG_VILA_ID,
+  },
+  /** Entra com a senha provisoria e precisa troca-la antes de qualquer outra tela. */
+  firstAccess: {
+    id: "30000000-0000-4000-8000-000000000007",
+    name: "Daniel Costa",
+    email: "daniel.costa@suoac.test",
+    role: "CONGREGATION_ASSISTANT",
+    isActive: true,
+    circuitId: CIRCUIT_ID,
+    congregationId: CONG_VILA_ID,
+    mustChangePassword: true,
   },
 };
 

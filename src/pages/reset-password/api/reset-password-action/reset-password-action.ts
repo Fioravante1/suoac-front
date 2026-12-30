@@ -4,9 +4,8 @@ import { redirect } from "next/navigation";
 
 import { endpoints, httpClient, HttpError } from "@/shared/api/http-client";
 import { deleteSession } from "@/shared/auth/session";
-import { routes } from "@/shared/config";
 
-import { resetPasswordSchema } from "../../model";
+import { RESET_PASSWORD_SUCCESS_URL, resetPasswordSchema } from "../../model";
 import type { TokenState } from "../../model";
 
 export interface ResetPasswordInput {
@@ -27,9 +26,6 @@ export type ResetPasswordResult =
 const GENERIC_ERROR = "Não foi possível redefinir a senha agora. Verifique sua conexão e tente novamente.";
 const INVALID_INPUT = "Revise a senha e a confirmação.";
 const RATE_LIMIT_ERROR = "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
-
-/** Mesma rota, sem token: a confirmacao nao precisa dele e nao deve carrega-lo. */
-const RESET_PASSWORD_SUCCESS_URL = `${routes.resetPassword}?status=sucesso`;
 
 /**
  * Redefine a senha com o token do link.

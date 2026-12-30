@@ -17,7 +17,7 @@ const ICON_SIZE: Record<LogoutButtonVariant, number> = {
 };
 
 /**
- * Botão de logout. Lê o estado do `<form action={signOutAction}>` pai via `useFormStatus`
+ * Botão de logout. Lê o estado do `SignOutForm` pai via `useFormStatus`
  * apenas para se desabilitar durante o submit (evita duplo clique). O feedback visual de
  * carregamento é dado pelo `LogoutOverlay`, em tela cheia.
  *

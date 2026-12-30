@@ -172,13 +172,25 @@ function readToken(request) {
 }
 
 function isCongregationToken(token) {
-  return token === TOKENS.congregationCoordinator || token === TOKENS.congregationAssistant;
+  return readCongregationScope(token) !== null;
+}
+
+/** Conta que a API responde como em espera por excesso de erros de senha. */
+const THROTTLED_LOGIN_EMAIL = "em-espera@circuito.org";
+
+/**
+ * Quem pode entrar pela tela de login, pelo e-mail; qualquer senha serve. Os coordenadores de circuito
+ * dividem o mesmo e-mail nas fixtures, e quem entra com ele e o primeiro, do circuito com evento aberto.
+ */
+function findLoginAccount(email) {
+  return Object.entries(USERS).find(([, user]) => user.email === email);
 }
 
 /** A congregacao do usuario, para os tokens de congregacao; `null` para o circuito, que ve todas. */
 function readCongregationScope(token) {
   if (token === TOKENS.congregationCoordinator) return USERS.congregationCoordinator.congregationId;
   if (token === TOKENS.congregationAssistant) return USERS.congregationAssistant.congregationId;
+  if (token === TOKENS.otherCongregationCoordinator) return USERS.otherCongregationCoordinator.congregationId;
 
   return null;
 }
@@ -655,6 +667,33 @@ async function handleShellRoute(request, response, url) {
       200,
       buildCongregationStatus(eventId, congregationId, readListStatus(eventId), touchedLists.has(eventId)),
     );
+    return true;
+  }
+
+  if (method === "POST" && path === "/auth/login") {
+    const email = (await readJson(request))?.email;
+
+    if (email === THROTTLED_LOGIN_EMAIL) {
+      sendJson(response, 429, { statusCode: 429, code: "LOGIN_THROTTLED", retryAfterSeconds: 30 });
+      return true;
+    }
+
+    const account = findLoginAccount(email);
+
+    if (!account) {
+      sendJson(response, 401, { message: "Credenciais inválidas" });
+      return true;
+    }
+
+    const [key, user] = account;
+
+    sendJson(response, 200, {
+      accessToken: TOKENS[key],
+      refreshToken: `${TOKENS[key]}-refresh`,
+      extendedSession: false,
+      refreshExpiresIn: 604800,
+      user,
+    });
     return true;
   }
 

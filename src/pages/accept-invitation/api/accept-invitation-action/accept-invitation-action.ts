@@ -2,13 +2,13 @@
 
 import { redirect } from "next/navigation";
 
-import type { Invitation } from "@/entities/invitation";
+import { INVITATION_ERROR_CODES, type Invitation } from "@/entities/invitation";
 import { endpoints, httpClientRaw } from "@/shared/api/http-client";
+import { rateLimitMessage } from "@/shared/api/rate-limit";
 import { createSession } from "@/shared/auth/session";
-import { routes } from "@/shared/config";
 import { TERMS_VERSION } from "@/shared/config/terms";
 
-import { acceptInvitationPayloadSchema, type InvitationRejection } from "../../model";
+import { INVITATION_WELCOME_URL, acceptInvitationPayloadSchema, type InvitationRejection } from "../../model";
 import { readInvitationFailure, rejectionOf } from "../invitation-failure";
 import { loadInvitation } from "../load-invitation-action";
 import { saveWelcomeSummary } from "../welcome-cookie";
@@ -33,13 +33,11 @@ export type AcceptInvitationResult =
   | { status: "error"; message: string };
 
 const GENERIC_ERROR = "Não foi possível concluir o cadastro agora. Verifique sua conexão e tente novamente.";
+const EXISTING_ACCOUNT_PASSWORD_ERROR =
+  "Este e-mail já tem conta no SUOAC. Informe a senha atual dela para aceitar o convite.";
 const INVALID_INPUT = "Revise os dados e a senha e tente novamente.";
-const RATE_LIMIT_ERROR = "Muitas tentativas em pouco tempo. Aguarde alguns minutos e tente novamente.";
 const NO_SESSION_ERROR =
   "Seu cadastro foi concluído, mas não conseguimos abrir o acesso agora. Entre pela tela de entrada com o seu e-mail e a senha que você criou.";
-
-/** Mesma rota, sem token: o convite foi consumido e a URL nao deve carrega-lo. */
-const WELCOME_URL = `${routes.acceptInvitation}?status=bem-vindo`;
 
 interface AcceptResponseDto {
   accessToken: string;
@@ -132,7 +130,7 @@ export async function acceptInvitationAction(input: AcceptInvitationInput): Prom
     // diante de um erro falso, e reenviar so resultaria em "convite ja usado".
   }
 
-  redirect(WELCOME_URL);
+  redirect(INVITATION_WELCOME_URL);
 }
 
 async function postAcceptance(
@@ -161,10 +159,16 @@ async function postAcceptance(
   }
 
   if (response.status === 429) {
-    return { status: "error", message: RATE_LIMIT_ERROR };
+    return { status: "error", message: rateLimitMessage(await response.json().catch(() => null)) };
   }
 
-  const rejection = rejectionOf(await readInvitationFailure(response));
+  const failure = await readInvitationFailure(response);
+
+  if (failure.code === INVITATION_ERROR_CODES.EXISTING_ACCOUNT_PASSWORD_INVALID) {
+    return { status: "error", message: EXISTING_ACCOUNT_PASSWORD_ERROR };
+  }
+
+  const rejection = rejectionOf(failure);
 
   if (rejection) {
     return { status: "rejected", rejection };

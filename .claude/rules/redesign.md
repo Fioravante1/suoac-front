@@ -44,6 +44,8 @@ qualquer coisa do redesign. O que segue e o resumo operacional.
 ### Feature flags do redesign
 
 - Uma flag por fatia, prefixo `REDESIGN_`, declarada com o helper `booleanFlag` e `defaultValue: false`.
+  - **Excecao: Visao geral e Passageiros nao tem flag propria.** `REDESIGN_APP_SHELL` escolhe a tela
+    (estrategia, §4.6). Nao crie flag para elas.
 - O PR que cria a flag cria tambem o card de remocao dela.
 - Teto de **2 flags `REDESIGN_*` ligadas em producao** sem corte pendente. Na terceira, a prioridade
   passa a ser cortar, nao construir. Excecao unica: a ativacao final, em que o shell e as abas ligam

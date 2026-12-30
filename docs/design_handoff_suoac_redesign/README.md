@@ -187,8 +187,9 @@ Fundo da página fora do app: `#e4e9e7`. Links: `#1f6e5a`, hover `#174e40`.
 - `meu-perfil/` — tela Meu perfil e como se chega a ela, em desktop, celular e tablet (seção 14). Pasta própria pelo mesmo motivo.
 - `pagamentos-da-congregacao/` — aba Pagamentos dos papéis da congregação (seção 15) e remoção de um pagamento na ficha do passageiro (seção 16), em desktop, celular e tablet. Pasta própria pelo mesmo motivo.
 - `ocupacao-dos-onibus/` — estados da ocupação na Visão geral, embarque do ônibus e troca de poltrona (seção 17), em desktop, celular e tablet. Pasta própria pelo mesmo motivo.
+- `passageiros/` — aba Passageiros: Cadastro geral, estados da lista e da ficha, inscrição, pagamento em lote e importação (seção 18), em desktop, celular e tablet. Pasta própria pelo mesmo motivo.
 - `assets/` — logos.
-- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13) as 26 a 37, de Meu perfil (seção 14), as 38 a 55, dos Pagamentos da congregação (seção 15), as 56 a 67, da remoção de pagamento (seção 16), e as 68 a 103, da ocupação dos ônibus (seção 17), em tamanho real e nos dois temas.
+- `screenshots/` — capturas de referência (tema escuro, reduzidas para caber na tela; alguns textos quebram linha só por causa da redução — o HTML é a referência final): visão geral, ocupação, passageiros, importar lista, financeiro, congregações, ônibus, listas e exportações, novo passageiro, login, cadastro do circuito, nova senha e aceite de convite (dados, senha, aceito). As capturas 18 a 25 são da escolha das congregações (seção 13) as 26 a 37, de Meu perfil (seção 14), as 38 a 55, dos Pagamentos da congregação (seção 15), as 56 a 67, da remoção de pagamento (seção 16), as 68 a 103, da ocupação dos ônibus (seção 17), e as 104 a 208, da aba Passageiros (seção 18), em tamanho real e nos dois temas.
 
 
 ### 10. Dashboard em celular e tablet
@@ -467,4 +468,58 @@ Origem: canvas "SUOAC Telas novas" do claude.ai, página "SUC-143 · Ocupação 
 **No protótipo**
 - Os nomes e os números são ilustrativos.
 - Adicionar ônibus, Registrar pagamento, Encerrar inscrições, Ver pendentes e Ver congregação não abrem nada.
+- Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.
+
+### 18. Passageiros: Cadastro geral, inscrição e importação (SUC-158)
+Origem: canvas "SUOAC Telas novas" do claude.ai, páginas "SUC-158 · Cadastro de passageiros" e "SUC-158 · Passageiros do evento". Completa a aba Passageiros (seções 2 e 10) e o modal "Novo passageiro". Parte do `SUOAC Dashboard v3.dc.html` no desktop e do `SUOAC Dashboard Mobile.dc.html` no celular e no tablet. Onde esta seção divergir deles, vale esta. Arquivos em `passageiros/`:
+- `Cadastro-Desktop.dc.html`, `Cadastro-Celular.dc.html` e `Cadastro-Tablet.dc.html` — as bases do Cadastro geral. Aceitam os ajustes `tela`, `papel` (`circuito` ou `congregacao`) e `tema` (`claro` ou `escuro`).
+- `Passageiros-Desktop.dc.html`, `Passageiros-Celular.dc.html` e `Passageiros-Tablet.dc.html` — as bases dos inscritos do evento. Aceitam `tela`, `papel` (`circuito`, `congregacao` ou `assistente`), `estado` (`aberto`, `finalizada` ou `prazo-encerrado`) e `tema`.
+- Os outros arquivos só importam uma base com os ajustes fixos. Os valores de `tela` estão em `data-props`, no fim de cada base. O tablet só tem arquivo próprio para os estados em que o layout muda; os demais abrem pela base.
+- Capturas 104 a 149 (desktop), 150 a 193 (celular) e 194 a 208 (tablet). As que terminam em `-escuro` estão no tema escuro.
+
+**Duas visões na mesma aba**
+- A faixa do evento não muda. Um seletor ao lado do título, **Neste evento | Cadastro geral**, troca só o miolo e fica visível nas duas visões e em todos os estados.
+- "Neste evento" tem os inscritos: pagamento, dias, ônibus e importação. "Cadastro geral" tem a pessoa e os eventos dela.
+- Menu da conta e tela Mais também levam ao cadastro. Sem evento ativo, a faixa fica só com o topo, e são eles o caminho.
+- "Ver inscrição" abre "Neste evento" com o nome já buscado. Busca sem resultado no evento oferece procurar no Cadastro geral.
+
+**Cadastro geral**
+- Editar nome, RG e telefone. A congregação não é editável e não há botão "Novo": a pessoa entra quando é inscrita.
+- **Juntar cadastros:** ao corrigir para um RG de outra pessoa da mesma congregação, a tela pergunta se é a mesma. Ao confirmar, inscrições, pagamentos e poltronas passam para o cadastro certo. Se os dois estiverem no mesmo evento e ele ainda não terminou, é preciso remover uma das inscrições antes.
+- **Excluir** é um botão só, com o resultado explicado antes: quem nunca foi inscrito é apagado; quem só tem eventos encerrados ou cancelados sai do cadastro, e o histórico fica; quem está em evento que ainda não terminou não pode ser excluído.
+- RG inscrito no mesmo evento por outra congregação: o papel da congregação não vê qual é.
+
+**Lista e ficha dos inscritos**
+- Filtro novo **Sem poltrona**, com a contagem. Na linha, o dia sem lugar aparece como "Sem lugar".
+- A ficha ganha telefone e observações. No isento, o cartão de pagamento mostra o motivo.
+- **Trocar poltrona** e "Escolher lugar" só aparecem para os papéis do circuito.
+- Sem inscritos: ações **Importar lista** e **Cadastrar passageiro**.
+- **Lista finalizada:** só consulta, com o aviso de quem reabre. **Prazo de inscrição encerrado:** a congregação não altera inscrições, mas ainda registra pagamentos.
+
+**Cadastrar e editar inscrição**
+- O cadastro ganha telefone, observações e a situação **Isento**, com motivo obrigatório.
+- A edição separa "Neste evento" (dias, cobrança e observações) de "Cadastro da pessoa" (nome, RG e telefone, que valem para todos os eventos). No celular, abre em tela cheia.
+- **Tirar um dia** é recusado quando o valor já pago passa do novo total. A mensagem pede para remover antes um pagamento.
+- **Isentar ou voltar a cobrar** é possível depois da inscrição, só para quem não tem pagamento.
+- **Remover inscrição** com pagamento não é permitido: a janela lista os pagamentos e leva até eles.
+
+**Pagamento em lote**
+- Só **Registrar pagamento**, que quita o saldo de cada um. "Mover de ônibus" (SUC-11) e "Exportar" (SUC-12) saem da barra de seleção do protótipo.
+- A confirmação mostra o total, cada pessoa com o seu saldo e a forma de pagamento. Pagos e isentos ficam de fora, com aviso.
+- No celular e no tablet, a seleção começa pelo menu "…".
+- **Em aberto (SUC-167):** o desenho mostra resultado parcial ("4 de 5 pagamentos registrados") e não tem a data do pagamento. O SUC-167 propõe tudo ou nada, com data. Não implemente o resultado parcial antes da decisão.
+
+**Importar lista**
+1. **Arquivo:** `.xlsx` ou `.csv`, com as colunas Nome e RG e até 500 linhas. O `.xls` que o protótipo citava não vale. Erros desenhados: arquivo que não é planilha, sem as colunas, vazio e grande demais.
+2. **Conferência:** congregação (só para o circuito), dias para todos e cada linha com a situação. RG incompleto e nome faltando são corrigidos na própria linha ou ficam de fora. Já inscrito e RG repetido são ignorados. Já cadastrado mantém o nome do cadastro.
+- **Faltar lugar avisa e não bloqueia**, ao contrário do protótipo.
+- É tudo ou nada: se falhar, ninguém é inscrito e a conferência continua como estava.
+- Depois de importar, a lista abre pelos inscritos recentemente.
+
+**API nova da Fatia 4:** cadastro geral (SUC-169), mudança de isenção e recusa ao tirar um dia já pago (SUC-164), além dos cards SUC-160 a SUC-162 e SUC-167.
+
+**No protótipo**
+- Os nomes e os números são ilustrativos, e R$ 40 por dia também: vale o valor do evento.
+- Exportar, Baixar modelo, Ver no ônibus, Trocar poltrona e Registrar pagamento de uma pessoa não abrem nada ou só mostram um aviso.
+- As duas famílias são arquivos separados: em `Passageiros-*`, o seletor não leva ao Cadastro geral.
 - Os arquivos abrem fora do canvas do mesmo jeito que os da seção 13.

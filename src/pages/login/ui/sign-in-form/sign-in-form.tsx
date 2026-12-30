@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, Check, ChevronRight, CircleAlert, Lock, Mail, Plus } from "lucide-react";
 
-import { useServerError } from "@/shared/lib";
+import { hardNavigate, useServerError } from "@/shared/lib";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { PasswordFieldNext } from "@/shared/ui/password-field-next";
 import { TextFieldNext } from "@/shared/ui/text-field-next";
@@ -34,7 +34,6 @@ interface SignInFormProps {
 const SUBMIT_FAILED = "Não foi possível entrar agora. Tente novamente.";
 
 export function SignInForm({ onForgotPassword, onSignUp }: SignInFormProps) {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const sessionExpired = searchParams?.get("sessionExpired") === "true";
   const returnUrl = searchParams?.get("returnUrl") ?? null;
@@ -84,7 +83,8 @@ export function SignInForm({ onForgotPassword, onSignUp }: SignInFormProps) {
     }
 
     setGreeting(result.firstName);
-    router.push(result.redirectTo);
+    // Recarrega a pagina: o cache em memoria pode ter dados da conta que usou esta aba antes.
+    hardNavigate(result.redirectTo);
   }
 
   return (

@@ -10,6 +10,7 @@ import { routes } from "@/shared/config";
 import {
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  hardNavigate,
   isPasswordCompliant,
   isRedirectRejection,
   usePasswordTruncationNotice,
@@ -20,7 +21,12 @@ import { PasswordStrengthMeter } from "@/shared/ui/password-strength-meter";
 import { Spinner } from "@/shared/ui/spinner";
 
 import { resetPasswordAction, type ResetPasswordResult } from "../../api";
-import { resetPasswordSchema, type ResetPasswordFormValues, type TokenState } from "../../model";
+import {
+  RESET_PASSWORD_SUCCESS_URL,
+  resetPasswordSchema,
+  type ResetPasswordFormValues,
+  type TokenState,
+} from "../../model";
 import { TokenNotice } from "../token-notice";
 
 import styles from "./reset-password-form.module.css";
@@ -117,9 +123,10 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
     try {
       result = await resetPasswordAction({ token, ...values });
     } catch (error) {
-      // Sucesso: a action redirecionou e a navegacao ja esta em curso.
+      // Sucesso: a sessao local foi encerrada. A recarga descarta o cache da conta que estava aberta.
       if (isRedirectRejection(error)) {
         setIsRedirecting(true);
+        hardNavigate(RESET_PASSWORD_SUCCESS_URL);
         return;
       }
 
