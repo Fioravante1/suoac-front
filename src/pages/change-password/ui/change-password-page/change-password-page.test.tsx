@@ -6,7 +6,7 @@ vi.mock("@/features/change-password", () => ({
 }));
 
 vi.mock("@/features/sign-in", () => ({
-  signOutAction: vi.fn(),
+  SignOutForm: ({ children }: { children: React.ReactNode }) => <form>{children}</form>,
 }));
 
 import { ChangePasswordPage } from "./change-password-page";

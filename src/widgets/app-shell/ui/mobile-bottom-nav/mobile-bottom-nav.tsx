@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { LayoutDashboard, CalendarDays, Users, Wallet } from "lucide-react";
 
 import { useAuthPermissions, filterNavItems, type NavItem } from "@/shared/auth";
-import { signOutAction } from "@/features/sign-in";
+import { SignOutForm } from "@/features/sign-in";
 import { routes } from "@/shared/config";
 
 import { LogoutButton } from "../logout-button";
@@ -43,10 +43,10 @@ export function MobileBottomNav({ showPendingItems = false }: MobileBottomNavPro
           </Link>
         );
       })}
-      <form action={signOutAction} className={styles.navItem}>
+      <SignOutForm className={styles.navItem}>
         <LogoutButton variant="stacked" />
         <LogoutOverlay />
-      </form>
+      </SignOutForm>
     </nav>
   );
 }

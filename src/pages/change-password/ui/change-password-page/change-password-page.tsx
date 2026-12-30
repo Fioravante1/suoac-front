@@ -2,7 +2,7 @@ import Image from "next/image";
 import { KeyRound, Lock, ShieldCheck } from "lucide-react";
 
 import { ChangePasswordForm } from "@/features/change-password";
-import { signOutAction } from "@/features/sign-in";
+import { SignOutForm } from "@/features/sign-in";
 
 import { LogoutButton } from "../logout-button";
 import styles from "./change-password-page.module.css";
@@ -67,9 +67,9 @@ export function ChangePasswordPage() {
 
           <ChangePasswordForm />
 
-          <form action={signOutAction} className={styles.logoutForm}>
+          <SignOutForm className={styles.logoutForm}>
             <LogoutButton />
-          </form>
+          </SignOutForm>
         </div>
       </main>
     </div>
