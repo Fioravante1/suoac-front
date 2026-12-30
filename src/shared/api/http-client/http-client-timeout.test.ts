@@ -15,12 +15,13 @@ import { API_UNAVAILABLE_DIGEST, READ_TIMEOUT_MESSAGE, WRITE_TIMEOUT_MESSAGE } f
 
 import { httpClient, httpClientRaw } from "./http-client";
 
+/** Folga para a requisicao chegar ao servidor com a maquina ocupada: antes disso, o prazo provaria outra coisa. */
+const TIMEOUT_MS = 500;
+
 /*
  * Um servidor de verdade, porque o prazo atravessa o `fetch`: um `fetch` simulado provaria so que o
  * `signal` foi passado, e nao que ele interrompe a espera pelo cabecalho e pelo corpo.
  */
-const TIMEOUT_MS = 100;
-
 let server: Server;
 let requests: number;
 let respond: (response: ServerResponse) => void;
