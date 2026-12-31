@@ -101,6 +101,7 @@ yarn run check
 Esse comando executa:
 
 ```bash
+yarn api:types:check
 yarn typecheck
 yarn lint
 yarn architecture:check

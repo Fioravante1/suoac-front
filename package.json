@@ -21,7 +21,10 @@
     "test:all": "yarn test:unit && yarn test:e2e",
     "architecture:check": "steiger ./src",
     "typecheck": "tsc --noEmit",
-    "check": "yarn typecheck && yarn lint && yarn architecture:check && yarn test:unit && yarn format:check",
+    "api:sync": "bash scripts/sync-openapi.sh",
+    "api:types": "openapi-typescript src/shared/api/contract/openapi.json -o src/shared/api/contract/api-schema.ts",
+    "api:types:check": "yarn --silent api:types --check",
+    "check": "yarn api:types:check && yarn typecheck && yarn lint && yarn architecture:check && yarn test:unit && yarn format:check",
     "validate": "yarn run check"
   },
   "dependencies": {
@@ -55,6 +58,7 @@
     "eslint-config-prettier": "10.1.8",
     "eslint-plugin-boundaries": "6.0.2",
     "jsdom": "29.1.1",
+    "openapi-typescript": "7.13.0",
     "prettier": "3.8.3",
     "steiger": "0.5.12",
     "typescript": "^5",

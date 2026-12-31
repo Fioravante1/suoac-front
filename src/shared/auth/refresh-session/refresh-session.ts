@@ -1,18 +1,12 @@
 import "server-only";
 
+import type { ApiSchemas } from "@/shared/api";
 import { endpoints, getBffOriginHeaders } from "@/shared/api/http-client";
 import { DEFAULT_TIMEOUT_MS } from "@/shared/api/request-timeout";
 
 import { createSession, getRefreshToken, toSessionLifetime } from "../session";
-import type { SessionUser } from "../session";
 
-interface RefreshResponseDto {
-  accessToken: string;
-  refreshToken: string;
-  extendedSession?: boolean;
-  refreshExpiresIn?: number;
-  user: SessionUser;
-}
+type RefreshResponseDto = ApiSchemas["AuthResponse"];
 
 /**
  * - `renewed`: os cookies novos ja estao gravados;

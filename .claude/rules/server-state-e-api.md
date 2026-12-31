@@ -200,9 +200,41 @@ await httpClient(endpoints.auth.login, { method: "POST", body });
 HttpMethod.POST; // desnecessario
 ```
 
+### Contrato da API
+
+`src/shared/api/contract/` guarda a copia do OpenAPI do back (`openapi.json`) e os tipos gerados dela
+(`api-schema.ts`). `yarn api:sync` atualiza os dois a partir da `develop` do back; com um caminho
+(`yarn api:sync ../suoac-back/docs/openapi.json`), a partir de um contrato ainda nao publicado.
+
+**Fazer**
+
+- Mudou a API: exportar o contrato no back, rodar `yarn api:sync` e levar os dois arquivos no mesmo commit do codigo
+  que usa a mudanca. O CI acusa tipo gerado que nao corresponde a copia; copia atras da `develop` do back so gera aviso.
+- Importar o DTO gerado, por `ApiSchemas` num `*.dto.ts`, e mapear para o model da entidade. Se os formatos sao iguais,
+  `DtoFor<Model, Dto>` dispensa o mapper e quebra o typecheck quando a API deixa de atender ao model.
+- Resposta que aparece como `Record<string, never>` ainda nao esta descrita no back: descrever la primeiro
+  (`swagger.md` do back). Ate hoje estao descritos sessao, usuarios, eventos, dias e inscritos.
+
+**Nao fazer**
+
+- Nao escrever a mao o formato de uma resposta da API.
+- Nao editar `openapi.json` nem `api-schema.ts`.
+- Nao usar `ApiSchemas` em componente: la chega o model.
+
+```ts
+// Correto
+export type EventDto = DtoFor<Event, ApiSchemas["EventWithDaysResponse"]>;
+
+// Errado — a API muda e nada acusa
+export interface EventDto {
+  id: string;
+  title: string;
+}
+```
+
 ### DTOs, Models e Valores de Dominio
 
-- DTO e a forma do backend.
+- DTO e a forma do backend, e vem dos tipos gerados (ver "Contrato da API").
 - Model e a forma usada no frontend.
 - DTOs e mappers devem ficar perto do request que os consome.
 - Nao espalhe tipos de backend por componentes.

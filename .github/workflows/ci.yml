@@ -39,7 +39,13 @@ jobs:
           node-version-file: .nvmrc
           cache: yarn
       - run: yarn install --frozen-lockfile
+      # Acusa tipo gerado que nao corresponde ao contrato versionado aqui.
+      - run: yarn api:types:check
       - run: yarn typecheck
+      # So avisa: a develop do back pode ter mudado por um PR alheio a este.
+      - name: Comparar o contrato com a develop do back
+        continue-on-error: true
+        run: bash scripts/sync-openapi.sh --drift
 
   test:
     name: Unit Tests
