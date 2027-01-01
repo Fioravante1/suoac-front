@@ -35,4 +35,10 @@ describe("removeEventDayAction", () => {
       status: 422,
     });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    httpClientMock.mockRejectedValue("rede");
+
+    expect(await removeEventDayAction("day-1")).toEqual({ success: false, error: "Não foi possível remover o dia." });
+  });
 });

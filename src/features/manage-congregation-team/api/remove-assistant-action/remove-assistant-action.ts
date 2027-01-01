@@ -1,18 +1,14 @@
 "use server";
 
-import type { ActionResult } from "@/shared/api";
+import { actionId, type ActionResult } from "@/shared/api";
 import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
 
-export async function removeAssistantAction(congregationId: string): Promise<ActionResult<void>> {
-  if (!congregationId) return { success: false, error: "Congregação inválida." };
-
-  try {
-    await httpClient<void>(endpoints.congregationTeam.removeAssistant(congregationId), { method: "DELETE" });
-
-    return { success: true, data: undefined };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Não foi possível remover o acesso do assistente.";
-
-    return { success: false, error: message };
-  }
+export async function removeAssistantAction(congregationId: string): Promise<ActionResult> {
+  return runAction({
+    schema: actionId("Congregação inválida."),
+    input: congregationId,
+    handler: (id) => httpClient<void>(endpoints.congregationTeam.removeAssistant(id), { method: "DELETE" }),
+    failureMessage: "Não foi possível remover o acesso do assistente.",
+  });
 }

@@ -56,4 +56,13 @@ describe("updateEventPassengerDaysAction", () => {
 
     expect(result).toEqual({ success: false, error: "Evento não está OPEN" });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    httpClientMock.mockRejectedValue("rede");
+
+    expect(await updateEventPassengerDaysAction("ep-1", ["day-1"])).toEqual({
+      success: false,
+      error: "Não foi possível atualizar os dias.",
+    });
+  });
 });

@@ -48,4 +48,13 @@ describe("updateEventDayAction", () => {
       status: 422,
     });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    httpClientMock.mockRejectedValue("rede");
+
+    expect(await updateEventDayAction("day-1", { returnTime: "19:00" })).toEqual({
+      success: false,
+      error: "Não foi possível atualizar os horários.",
+    });
+  });
 });

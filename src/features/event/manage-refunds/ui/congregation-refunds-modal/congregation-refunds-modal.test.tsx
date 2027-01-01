@@ -51,10 +51,8 @@ vi.mock("@/shared/ui/toast", () => ({
   useToast: () => ({ success: mocks.toastSuccess, error: mocks.toastError }),
 }));
 
-vi.mock("../../api", () => ({
-  registerRefundAction: mocks.registerRefundAction,
-  deleteRefundAction: mocks.deleteRefundAction,
-}));
+vi.mock("../../api/register-refund-action", () => ({ registerRefundAction: mocks.registerRefundAction }));
+vi.mock("../../api/delete-refund-action", () => ({ deleteRefundAction: mocks.deleteRefundAction }));
 
 import { CongregationRefundsModal } from "./congregation-refunds-modal";
 

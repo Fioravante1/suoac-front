@@ -1,4 +1,4 @@
-import { queryKeys, useMutation, useQueryClient } from "@/shared/api";
+import { invalidateSeatMoved, useMutation, useQueryClient } from "@/shared/api";
 
 import type { MoveSeatInput } from "../model";
 
@@ -14,13 +14,6 @@ export function useMovePassengerSeatMutation() {
 
   return useMutation({
     mutationFn: (input: MoveSeatInput) => movePassengerSeatAction(input),
-    onSuccess: async (result) => {
-      if (result.success) {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.eventPassengers.all });
-        void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-      }
-
-      await queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
-    },
+    onSuccess: (result) => invalidateSeatMoved(queryClient, { moved: result.success }),
   });
 }

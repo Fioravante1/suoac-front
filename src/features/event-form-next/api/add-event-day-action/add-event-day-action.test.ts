@@ -39,4 +39,26 @@ describe("addEventDayAction", () => {
       status: 409,
     });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    httpClientMock.mockRejectedValue("rede");
+
+    expect(await addEventDayAction("event-1", day)).toEqual({
+      success: false,
+      error: "Não foi possível acrescentar o dia.",
+    });
+  });
+
+  it.each([undefined, { date: "2026-10-10", departureTime: "6h", returnTime: "18:00" }])(
+    "recusa o corpo inválido sem chamar a API: %j",
+    async (payload) => {
+      httpClientMock.mockClear();
+
+      expect(await addEventDayAction("event-1", payload as never)).toEqual({
+        success: false,
+        error: "Revise os campos destacados e tente novamente.",
+      });
+      expect(httpClientMock).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -72,7 +72,7 @@ export function CloseRegistrationsDialog({ event, open, onClose }: CloseRegistra
     const result = await closeMutation.mutateAsync();
 
     if (!result.success) {
-      showServerError(result.error, "Não foi possível encerrar as inscrições.");
+      showServerError(result, "Não foi possível encerrar as inscrições.");
       return;
     }
 

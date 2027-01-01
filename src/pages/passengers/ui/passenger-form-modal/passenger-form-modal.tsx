@@ -47,7 +47,7 @@ export function PassengerFormModal({ open, onClose, onSubmit, passenger }: Passe
     const result = await onSubmit(values);
 
     if (!result.success) {
-      showServerError(result.error);
+      showServerError(result);
       return;
     }
 

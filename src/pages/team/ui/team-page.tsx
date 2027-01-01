@@ -8,23 +8,22 @@ import { useForm } from "react-hook-form";
 import {
   TEAM_PERMISSIONS,
   congregationTeamOptions,
-  promoteAssistantAction,
   promoteAssistantSchema,
-  removeAssistantAction,
-  resendAssistantInvitationAction,
-  revokeAssistantInvitationAction,
   toPromoteAssistantPayload,
+  usePromoteAssistantMutation,
+  useRemoveAssistantMutation,
+  useResendAssistantInvitationMutation,
+  useRevokeAssistantInvitationMutation,
   type PromoteAssistantFormValues,
 } from "@/features/manage-congregation-team";
-import { queryKeys, useMutation, useQuery, useQueryClient } from "@/shared/api";
-import { USER_ROLE_LABELS, redirectOnAuthError, useAuth, useAuthPermissions } from "@/shared/auth";
+import { useQuery } from "@/shared/api";
+import { USER_ROLE_LABELS, useAuth, useAuthPermissions } from "@/shared/auth";
 import { routes } from "@/shared/config";
 import { formatInstantDate, formatPhone, getInitials, useServerError } from "@/shared/lib";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { PhoneFieldNext } from "@/shared/ui/phone-field-next";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
-import { useToast } from "@/shared/ui/toast";
 
 import styles from "./team-page.module.css";
 
@@ -34,8 +33,6 @@ export function TeamPage() {
   const { user } = useAuth();
   const { isCongregationCoordinator } = useAuthPermissions();
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const toast = useToast();
   const { serverError, clearServerError, showServerError } = useServerError();
   const [confirmTarget, setConfirmTarget] = useState<ConfirmTarget>(null);
 
@@ -62,79 +59,21 @@ export function TeamPage() {
     defaultValues: { name: "", email: "", phone: "" },
   });
 
-  function invalidateTeam() {
-    void queryClient.invalidateQueries({ queryKey: queryKeys.congregationTeam.all });
-  }
-
-  function handleActionError(error: unknown, fallback: string) {
-    const message = error instanceof Error ? error.message : fallback;
-    if (redirectOnAuthError(message)) return;
-    setConfirmTarget(null);
-    toast.error(message);
-  }
-
-  const promoteMutation = useMutation({
-    mutationFn: async (values: PromoteAssistantFormValues) => {
-      const result = await promoteAssistantAction(congregationId, toPromoteAssistantPayload(values));
-      if (!result.success) throw new Error(result.error);
-      return result.data;
-    },
-    onSuccess: () => {
+  const promoteMutation = usePromoteAssistantMutation(congregationId, {
+    onPromoted: () => {
       clearServerError();
       reset({ name: "", email: "", phone: "" });
-      invalidateTeam();
-      toast.success("Convite de acesso enviado ao assistente.");
     },
-    onError: (error) => {
-      const message = error instanceof Error ? error.message : null;
-      showServerError(message, "Não foi possível enviar o convite ao assistente.");
-    },
+    onFailure: (failure) => showServerError(failure, "Não foi possível enviar o convite ao assistente."),
   });
 
-  const resendMutation = useMutation({
-    mutationFn: async () => {
-      const result = await resendAssistantInvitationAction(congregationId);
-      if (!result.success) throw new Error(result.error);
-      return result.data;
-    },
-    onSuccess: () => {
-      invalidateTeam();
-      toast.success("Convite reenviado ao assistente.");
-    },
-    onError: (error) => {
-      handleActionError(error, "Não foi possível reenviar o convite.");
-    },
-  });
+  function closeConfirm() {
+    setConfirmTarget(null);
+  }
 
-  const revokeMutation = useMutation({
-    mutationFn: async () => {
-      const result = await revokeAssistantInvitationAction(congregationId);
-      if (!result.success) throw new Error(result.error);
-    },
-    onSuccess: () => {
-      setConfirmTarget(null);
-      invalidateTeam();
-      toast.success("Convite cancelado.");
-    },
-    onError: (error) => {
-      handleActionError(error, "Não foi possível cancelar o convite.");
-    },
-  });
-
-  const removeMutation = useMutation({
-    mutationFn: async () => {
-      const result = await removeAssistantAction(congregationId);
-      if (!result.success) throw new Error(result.error);
-    },
-    onSuccess: () => {
-      setConfirmTarget(null);
-      invalidateTeam();
-      toast.success("Acesso do assistente removido.");
-    },
-    onError: (error) => {
-      handleActionError(error, "Não foi possível remover o acesso do assistente.");
-    },
-  });
+  const resendMutation = useResendAssistantInvitationMutation(congregationId);
+  const revokeMutation = useRevokeAssistantInvitationMutation(congregationId, { onFinished: closeConfirm });
+  const removeMutation = useRemoveAssistantMutation(congregationId, { onFinished: closeConfirm });
 
   if (!isCongregationCoordinator) return null;
 
@@ -147,7 +86,7 @@ export function TeamPage() {
 
   const onSubmit = handleSubmit((values) => {
     clearServerError();
-    promoteMutation.mutate(values);
+    promoteMutation.mutate(toPromoteAssistantPayload(values));
   });
 
   const confirmLoading = confirmTarget === "remove-assistant" ? removeMutation.isPending : revokeMutation.isPending;
@@ -358,7 +297,7 @@ export function TeamPage() {
 
       <ConfirmDialog
         open={confirmTarget !== null}
-        onClose={() => setConfirmTarget(null)}
+        onClose={closeConfirm}
         onConfirm={() => {
           if (confirmTarget === "remove-assistant") removeMutation.mutate();
           if (confirmTarget === "revoke-invitation") revokeMutation.mutate();

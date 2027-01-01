@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { actionDateTime } from "@/shared/api";
+
 const RG_REGEX = /^[\d.\-xX]{5,14}$/;
 
 const enrollPassengerBaseSchema = z.object({
@@ -116,22 +118,30 @@ export const enrollPassengerSchema = createEnrollPassengerSchema({ requiresCongr
 
 export type EnrollPassengerFormValues = z.infer<typeof enrollPassengerSchema>;
 
-export interface EnrollPassengerPayload {
-  passengerId?: string;
-  name?: string;
-  rg?: string;
-  phone?: string;
+/**
+ * O corpo que a ação aceita: só o que o formulário já impede. O resto, como o nome longo demais, segue
+ * para a API recusar com a mensagem dela.
+ */
+export const enrollPassengerPayloadSchema = z.object({
+  passengerId: z.string().optional(),
+  name: z.string().min(2).optional(),
+  rg: z.string().regex(RG_REGEX).optional(),
+  phone: z.string().optional(),
   /** Só no passageiro novo, e só quando quem inscreve é do circuito. */
-  congregationId?: string;
-  dayIds?: string[];
-  observations?: string;
-  exemptionReason?: string;
-  payment?: {
-    amount: number;
-    paidAt: string;
-    observations?: string;
-  };
-}
+  congregationId: z.string().optional(),
+  dayIds: z.array(z.string()).optional(),
+  observations: enrollPassengerBaseSchema.shape.observations,
+  exemptionReason: enrollPassengerBaseSchema.shape.exemptionReason,
+  payment: z
+    .object({
+      amount: enrollPassengerBaseSchema.shape.paymentAmount.unwrap(),
+      paidAt: actionDateTime(),
+      observations: z.string().max(500).optional(),
+    })
+    .optional(),
+});
+
+export type EnrollPassengerPayload = z.infer<typeof enrollPassengerPayloadSchema>;
 
 function fillPassengerPayload(payload: EnrollPassengerPayload, values: EnrollPassengerFormValues) {
   if (values.mode === "existing") {

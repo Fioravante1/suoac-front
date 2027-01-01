@@ -38,4 +38,13 @@ describe("removeEventPassengerAction", () => {
 
     expect(result).toEqual({ success: false, error: "Evento não está OPEN" });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    httpClientMock.mockRejectedValue("rede");
+
+    expect(await removeEventPassengerAction("ep-1")).toEqual({
+      success: false,
+      error: "Não foi possível remover a inscrição.",
+    });
+  });
 });

@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { updatePassengerAction } from "@/features/update-passenger";
+import { updatePassengerAction } from "@/features/update-passenger/api/update-passenger-action";
 import { queryKeys } from "@/shared/api";
 
 import { PassengersPage } from "./passengers-page";
@@ -62,15 +62,15 @@ vi.mock("@/entities/congregation/api", () => ({
   }),
 }));
 
-vi.mock("@/features/create-passenger", () => ({
+vi.mock("@/features/create-passenger/api/create-passenger-action", () => ({
   createPassengerAction: vi.fn(),
 }));
 
-vi.mock("@/features/update-passenger", () => ({
+vi.mock("@/features/update-passenger/api/update-passenger-action", () => ({
   updatePassengerAction: vi.fn(),
 }));
 
-vi.mock("@/features/delete-passenger", () => ({
+vi.mock("@/features/delete-passenger/api/delete-passenger-action", () => ({
   deletePassengerAction: vi.fn(),
 }));
 

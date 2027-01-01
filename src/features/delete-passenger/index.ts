@@ -1,1 +1,1 @@
-export { deletePassengerAction } from "./api";
+export { deletePassengerAction, useDeletePassengerMutation } from "./api";

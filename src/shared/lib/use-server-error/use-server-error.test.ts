@@ -1,7 +1,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 
-import { SESSION_EXPIRED_MESSAGE, PASSWORD_CHANGE_REQUIRED_MESSAGE } from "@/shared/auth/constants";
+import {
+  PASSWORD_CHANGE_REQUIRED_MESSAGE,
+  SESSION_EXPIRED_CODE,
+  SESSION_EXPIRED_MESSAGE,
+} from "@/shared/auth/constants";
 import { resetSessionRedirect } from "@/shared/auth/session-redirect";
 
 import { useServerError } from "./use-server-error";
@@ -89,5 +93,22 @@ describe("useServerError", () => {
 
     expect(mockLocationHref).toHaveBeenCalledWith("https://suoac.com/change-password");
     expect(result.current.serverError).toBeNull();
+  });
+
+  it("exibe a mensagem da falha de uma ação", () => {
+    const { result } = renderHook(() => useServerError());
+
+    act(() => result.current.showServerError({ error: "Saldo excedido.", code: "REFUND_EXCEEDED" }));
+
+    expect(result.current.serverError).toBe("Saldo excedido.");
+  });
+
+  it("leva ao login pelo código da falha, sem exibir mensagem", () => {
+    const { result } = renderHook(() => useServerError());
+
+    act(() => result.current.showServerError({ error: "qualquer texto", code: SESSION_EXPIRED_CODE }));
+
+    expect(result.current.serverError).toBeNull();
+    expect(mockLocationHref).toHaveBeenCalledWith(expect.stringContaining("/login?sessionExpired=true"));
   });
 });

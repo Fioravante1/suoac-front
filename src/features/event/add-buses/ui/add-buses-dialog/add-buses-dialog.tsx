@@ -128,7 +128,7 @@ export function AddBusesDialog({ eventId, onClose, initialDayId, returnFocusRef 
     const result = await addBuses.mutateAsync(toAddBusesPayload({ ...values, eventDayIds: selectedDayIds }));
 
     if (!result.success) {
-      showServerError(result.error, "Não foi possível adicionar os ônibus.");
+      showServerError(result, "Não foi possível adicionar os ônibus.");
       return;
     }
 

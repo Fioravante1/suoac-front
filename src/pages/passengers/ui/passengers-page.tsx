@@ -7,11 +7,11 @@ import { congregationSelectOptions } from "@/entities/congregation/api";
 import type { Passenger, PassengerFormValues } from "@/entities/passenger";
 import { passengerListByCircuitOptions, passengerListOptions } from "@/entities/passenger/api";
 
-import { createPassengerAction } from "@/features/create-passenger";
-import { deletePassengerAction } from "@/features/delete-passenger";
-import { updatePassengerAction } from "@/features/update-passenger";
+import { useCreatePassengerMutation } from "@/features/create-passenger";
+import { useDeletePassengerMutation } from "@/features/delete-passenger";
+import { useUpdatePassengerMutation } from "@/features/update-passenger";
 
-import { useMutation, useQuery, useQueryClient, queryKeys } from "@/shared/api";
+import { useQuery } from "@/shared/api";
 import { isCircuitRole, useAuth } from "@/shared/auth";
 import { useDebouncedValue, useModal, usePagination } from "@/shared/lib";
 import { Button } from "@/shared/ui/button";
@@ -22,7 +22,6 @@ import { PageHeader } from "@/shared/ui/page-header";
 import { Pagination } from "@/shared/ui/pagination";
 import { SkeletonTableRows } from "@/shared/ui/skeleton";
 import { TextField } from "@/shared/ui/text-field";
-import { useToast } from "@/shared/ui/toast";
 import { Tooltip } from "@/shared/ui/tooltip";
 
 import { PassengerFormModal } from "./passenger-form-modal";
@@ -38,8 +37,6 @@ export function PassengersPage() {
   const { user } = useAuth();
   const { page, setPage } = usePagination();
 
-  const queryClient = useQueryClient();
-  const toast = useToast();
   const formModal = useModal<Passenger>();
   const deleteModal = useModal<Passenger>();
   const circuitId = user?.circuitId ?? "";
@@ -80,47 +77,12 @@ export function PassengersPage() {
 
   const passengerQuery = canSelectCongregation ? circuitPassengerQuery : congregationPassengerQuery;
 
-  const createMutation = useMutation({
-    mutationFn: (values: PassengerFormValues) => createPassengerAction(activeCongregationId, values),
-    onSuccess: (result) => {
-      if (!result.success) return;
-
-      queryClient.invalidateQueries({ queryKey: queryKeys.passengers.all });
-      formModal.close();
-      toast.success("Passageiro cadastrado com sucesso.");
-    },
+  const createMutation = useCreatePassengerMutation({
+    congregationId: activeCongregationId,
+    onSaved: formModal.close,
   });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, values }: { id: string; values: PassengerFormValues }) => updatePassengerAction(id, values),
-    onSuccess: (result) => {
-      if (!result.success) return;
-
-      queryClient.invalidateQueries({ queryKey: queryKeys.passengers.all });
-      // A lista de quem está sem poltrona mostra o nome do cadastro.
-      queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
-      // A Visão geral lista os inscritos pelo nome.
-      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-      formModal.close();
-      toast.success("Passageiro atualizado com sucesso.");
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => deletePassengerAction(id),
-    onSuccess: (result, id) => {
-      if (result.success) {
-        queryClient.invalidateQueries({ queryKey: queryKeys.passengers.all });
-        toast.success("Passageiro excluído.");
-      } else {
-        toast.error(result.error, {
-          action: { label: "Tentar novamente", onClick: () => deleteMutation.mutate(id) },
-        });
-      }
-
-      deleteModal.close();
-    },
-  });
+  const updateMutation = useUpdatePassengerMutation({ onSaved: formModal.close });
+  const deleteMutation = useDeletePassengerMutation({ onFinished: deleteModal.close });
 
   async function handleFormSubmit(values: PassengerFormValues) {
     if (formModal.item) {

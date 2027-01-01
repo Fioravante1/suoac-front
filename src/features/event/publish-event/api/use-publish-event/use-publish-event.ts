@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { eventDetailOptions, type Event } from "@/entities/event";
-import { queryKeys, useIsMutating, useMutation, useQueryClient } from "@/shared/api";
+import { invalidateEventStatusChanged, useIsMutating, useMutation, useQueryClient } from "@/shared/api";
 import { redirectOnAuthError } from "@/shared/auth";
 import { useToast } from "@/shared/ui/toast";
 
@@ -22,17 +22,9 @@ export function usePublishEvent(eventId: string) {
   const queryClient = useQueryClient();
   const toast = useToast();
 
-  function refreshEvent() {
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.events.all,
-      predicate: (query) => query.queryKey[2] !== queryKeys.events.selected("")[2],
-    });
-    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-  }
-
   const { mutate } = useMutation({
     mutationKey,
-    onSettled: refreshEvent,
+    onSettled: () => invalidateEventStatusChanged(queryClient),
     networkMode: "always",
     mutationFn: () => publishEventAction(eventId).catch(() => ({ success: false as const, error: FAILURE_MESSAGE })),
     onSuccess: (result) => {

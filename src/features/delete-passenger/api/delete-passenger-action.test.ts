@@ -44,4 +44,13 @@ describe("deletePassengerAction", () => {
       error: "Não é possível remover um passageiro que possui inscrições em eventos",
     });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    httpClientMock.mockRejectedValue("rede");
+
+    expect(await deletePassengerAction("p-1")).toEqual({
+      success: false,
+      error: "Não foi possível excluir o passageiro.",
+    });
+  });
 });

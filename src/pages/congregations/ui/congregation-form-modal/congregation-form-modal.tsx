@@ -55,7 +55,7 @@ export function CongregationFormModal({ open, onClose, onSubmit, congregation }:
     const result = await onSubmit(values);
 
     if (!result.success) {
-      showServerError(result.error);
+      showServerError(result);
       return;
     }
 

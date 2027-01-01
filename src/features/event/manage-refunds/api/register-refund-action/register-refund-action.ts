@@ -1,27 +1,28 @@
 "use server";
 
-import type { Refund } from "@/entities/refund";
-import type { ActionResult } from "@/shared/api";
-import { endpoints, httpClient } from "@/shared/api/http-client";
+import { z } from "zod";
 
-import type { CreateRefundPayload } from "../../model";
+import type { Refund } from "@/entities/refund";
+import { actionId, actionPayload, type ActionResult } from "@/shared/api";
+import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
+
+import { createRefundPayloadSchema, type CreateRefundPayload } from "../../model";
+
+const registerRefundInput = z.object({
+  eventId: actionId("Evento inválido."),
+  payload: actionPayload(createRefundPayloadSchema),
+});
 
 export async function registerRefundAction(
   eventId: string,
   payload: CreateRefundPayload,
 ): Promise<ActionResult<Refund>> {
-  if (!eventId) return { success: false, error: "Evento inválido." };
-
-  try {
-    const data = await httpClient<Refund>(endpoints.refunds.create(eventId), {
-      method: "POST",
-      body: payload as unknown as Record<string, unknown>,
-    });
-
-    return { success: true, data };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Não foi possível registrar a devolução.";
-
-    return { success: false, error: message };
-  }
+  return runAction({
+    schema: registerRefundInput,
+    input: { eventId, payload },
+    handler: (input) =>
+      httpClient<Refund>(endpoints.refunds.create(input.eventId), { method: "POST", body: input.payload }),
+    failureMessage: "Não foi possível registrar a devolução.",
+  });
 }

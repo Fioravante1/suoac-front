@@ -33,4 +33,13 @@ describe("cancelEventAction", () => {
 
     expect(await cancelEventAction("event-1")).toEqual({ success: false, error: "Sem permissão.", status: 403 });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    httpClientMock.mockRejectedValue("rede");
+
+    expect(await cancelEventAction("event-1")).toEqual({
+      success: false,
+      error: "Não foi possível cancelar o evento.",
+    });
+  });
 });

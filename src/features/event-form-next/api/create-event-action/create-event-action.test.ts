@@ -91,4 +91,13 @@ describe("createEventAction", () => {
       field: "days",
     });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    httpClientMock.mockRejectedValue("rede");
+
+    expect(await createEventAction("circuit-1", values)).toEqual({
+      success: false,
+      error: "Não foi possível criar o evento.",
+    });
+  });
 });

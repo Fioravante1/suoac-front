@@ -1,4 +1,4 @@
-import { queryKeys, useMutation, useQueryClient, type ActionResult } from "@/shared/api";
+import { invalidateBusesAdded, useMutation, useQueryClient, type ActionResult } from "@/shared/api";
 import { pluralize } from "@/shared/lib";
 import { useToast } from "@/shared/ui/toast";
 
@@ -16,12 +16,6 @@ export function useAddBusesMutation(eventId: string) {
   const queryClient = useQueryClient();
   const toast = useToast();
 
-  function invalidateQueries() {
-    void queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.eventPassengers.all });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-  }
-
   return useMutation({
     // Sem rede, o modo padrão guardaria o envio para depois; com `always`, ele falha na hora.
     networkMode: "always",
@@ -32,6 +26,6 @@ export function useAddBusesMutation(eventId: string) {
 
       toast.success(`${result.data} ônibus ${pluralize(result.data, "adicionado", "adicionados")}.`);
     },
-    onSettled: invalidateQueries,
+    onSettled: () => invalidateBusesAdded(queryClient),
   });
 }

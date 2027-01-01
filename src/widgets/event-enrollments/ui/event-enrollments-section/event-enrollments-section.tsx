@@ -14,7 +14,7 @@ import { eventPassengerListOptions } from "@/entities/event-passenger";
 import { hasSelectableEventDays, type Event } from "@/entities/event";
 import { useMutation, useQuery, useQueryClient, queryKeys } from "@/shared/api";
 import type { ActionResult } from "@/shared/api";
-import { isCircuitRole } from "@/shared/auth";
+import { isCircuitRole, redirectOnAuthError } from "@/shared/auth";
 import type { UserRole } from "@/shared/auth";
 import { formatCurrency, formatWeekdayShort, useModal, usePagination } from "@/shared/lib";
 import { ActionMenu, type ActionMenuItem } from "@/shared/ui/action-menu";
@@ -112,6 +112,8 @@ export function EventEnrollmentsSection({ event, userRole, userCongregationId }:
         removeModal.close();
         toast.success("Inscrição removida.");
       } else {
+        if (redirectOnAuthError(result)) return;
+
         toast.error(result.error, {
           action: { label: "Tentar novamente", onClick: () => removeMutation.mutate(epId) },
         });

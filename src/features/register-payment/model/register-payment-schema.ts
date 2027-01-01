@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { actionDateTime } from "@/shared/api";
+
 export const registerPaymentSchema = z
   .object({
     amount: z
@@ -22,11 +24,14 @@ export const registerPaymentSchema = z
 
 export type RegisterPaymentFormValues = z.infer<typeof registerPaymentSchema>;
 
-export interface CreatePaymentPayload {
-  amount: number;
-  paidAt: string;
-  observations?: string;
-}
+/** O corpo que a ação aceita. Data futura e saldo ficam com a API. */
+export const createPaymentPayloadSchema = z.object({
+  amount: registerPaymentSchema.shape.amount,
+  paidAt: actionDateTime(),
+  observations: z.string().max(500).optional(),
+});
+
+export type CreatePaymentPayload = z.infer<typeof createPaymentPayloadSchema>;
 
 export function toCreatePaymentPayload(values: RegisterPaymentFormValues): CreatePaymentPayload {
   const payload: CreatePaymentPayload = {

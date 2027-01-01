@@ -37,4 +37,30 @@ describe("atualizar lista", () => {
     expect((await updateCongregationListStatusAction("", "c1", PENDING)).success).toBe(false);
     expect(http).not.toHaveBeenCalled();
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    http.mockRejectedValue("rede");
+
+    expect(await updateCongregationListStatusAction("e1", "c1", PENDING)).toEqual({
+      success: false,
+      error: "Não foi possível atualizar a lista.",
+    });
+  });
+
+  it("explica que a lista é inválida quando falta um identificador", async () => {
+    const failure = { success: false, error: "Lista inválida." };
+
+    expect(await updateCongregationListStatusAction("", "c1", PENDING)).toEqual(failure);
+    expect(await updateCongregationListStatusAction("e1", "", PENDING)).toEqual(failure);
+  });
+
+  it("recusa um status que não existe, sem chamar a API", async () => {
+    http.mockClear();
+
+    expect(await updateCongregationListStatusAction("e1", "c1", "OUTRO" as never)).toEqual({
+      success: false,
+      error: "Lista inválida.",
+    });
+    expect(http).not.toHaveBeenCalled();
+  });
 });

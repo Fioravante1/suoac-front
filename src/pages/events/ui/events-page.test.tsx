@@ -23,6 +23,7 @@ import { EventsPage } from "./events-page";
 
 const authMock = vi.hoisted(() => ({
   role: "CIRCUIT_COORDINATOR",
+  redirect: vi.fn(() => false),
 }));
 
 vi.mock("@/shared/auth", async () => {
@@ -30,6 +31,7 @@ vi.mock("@/shared/auth", async () => {
 
   return {
     ...actual,
+    redirectOnAuthError: authMock.redirect,
     useAuthPermissions: () => {
       const user = {
         id: "user-1",
@@ -192,7 +194,8 @@ describe("EventsPage", () => {
     expect(screen.getByRole("status")).toBeInTheDocument();
   });
 
-  it("confirma publicação de evento em rascunho para papel de circuito", async () => {
+  it("publica o rascunho e atualiza o painel", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     fetchEventsMock.mockResolvedValue({
       data: [draftEvent],
       meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
@@ -211,6 +214,7 @@ describe("EventsPage", () => {
     await waitFor(() => {
       expect(publishEventActionMock).toHaveBeenCalledWith("event-1");
     });
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all }));
   });
 
   it("oculta ações de escrita para papel de congregação", async () => {
@@ -253,7 +257,8 @@ describe("EventsPage", () => {
     await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all }));
   });
 
-  it("confirma exclusão de evento via ActionMenu", async () => {
+  it("exclui o evento via ActionMenu e atualiza o painel", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     fetchEventsMock.mockResolvedValue({
       data: [draftEvent],
       meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
@@ -270,6 +275,7 @@ describe("EventsPage", () => {
     await waitFor(() => {
       expect(deleteEventActionMock).toHaveBeenCalledWith("event-1");
     });
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all }));
   });
 
   it("exibe ActionMenu com opção cancelar evento para coordenador em OPEN", async () => {
@@ -447,5 +453,22 @@ describe("EventsPage", () => {
     });
     await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all }));
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all });
+  });
+
+  it("ao publicar com a sessão expirada, sai da tela", async () => {
+    const failure = { success: false as const, error: "Sessão expirada.", code: "SESSION_EXPIRED" };
+    fetchEventsMock.mockResolvedValue({
+      data: [draftEvent],
+      meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
+    });
+    publishEventActionMock.mockResolvedValue(failure);
+    authMock.redirect.mockReturnValueOnce(true);
+    render(<EventsPage />, { wrapper: createWrapper() });
+
+    fireEvent.click(await screen.findByRole("button", { name: /publicar evento/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Publicar" }));
+
+    await waitFor(() => expect(authMock.redirect).toHaveBeenCalledWith(failure));
+    expect(screen.queryByText("Sessão expirada.")).not.toBeInTheDocument();
   });
 });

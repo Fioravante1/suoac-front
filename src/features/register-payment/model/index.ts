@@ -1,4 +1,5 @@
 export {
+  createPaymentPayloadSchema,
   registerPaymentSchema,
   toCreatePaymentPayload,
   type CreatePaymentPayload,

@@ -5,7 +5,7 @@ import {
   congregationEventStatusOptions,
   type CongregationListStatus,
 } from "@/entities/congregation";
-import { queryKeys, useIsMutating, useMutation, useQueryClient } from "@/shared/api";
+import { invalidateCongregationListStatusChanged, useIsMutating, useMutation, useQueryClient } from "@/shared/api";
 import { redirectOnAuthError } from "@/shared/auth";
 import { useToast } from "@/shared/ui/toast";
 
@@ -19,18 +19,9 @@ export function useToggleCongregationListStatus(eventId: string, congregationId:
   const toast = useToast();
   const mutationKey = ["suoac", "mutations", "congregation-list-status", eventId, congregationId] as const;
   const isUpdating = useIsMutating({ mutationKey }) > 0;
-  function refreshState() {
-    queryClient.invalidateQueries({ queryKey: congregationEventStatusOptions(eventId, congregationId).queryKey });
-    queryClient.invalidateQueries({ queryKey: queryKeys.congregations.eventStatuses(eventId) });
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.events.all,
-      predicate: (query) => query.queryKey[2] !== queryKeys.events.selected("")[2],
-    });
-    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-  }
 
   const { mutate } = useMutation({
-    onSettled: refreshState,
+    onSettled: () => invalidateCongregationListStatusChanged(queryClient, { eventId, congregationId }),
     mutationKey,
     networkMode: "always",
     mutationFn: (status: CongregationListStatus) =>

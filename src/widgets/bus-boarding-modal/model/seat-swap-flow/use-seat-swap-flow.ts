@@ -1,4 +1,5 @@
 import { SEAT_TAKEN_CODE, useMovePassengerSeatMutation } from "@/features/move-passenger-seat";
+import { redirectOnAuthError } from "@/shared/auth";
 import { useToast } from "@/shared/ui/toast";
 
 import type { SeatPlace, SeatSwap } from "../boarding-state";
@@ -43,6 +44,8 @@ export function useSeatSwapFlow({ swap, eventDayId, onMoved, onSeatTaken }: Seat
             onSeatTaken(target);
             return;
           }
+
+          if (redirectOnAuthError(result)) return;
 
           toast.error(result.error);
         },

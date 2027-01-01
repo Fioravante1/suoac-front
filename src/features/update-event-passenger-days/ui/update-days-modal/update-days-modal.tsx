@@ -54,7 +54,7 @@ export function UpdateDaysModal({ open, onClose, onSubmit, eventDays, selectedDa
     const result = await onSubmit(values.dayIds);
 
     if (!result.success) {
-      showServerError(result.error);
+      showServerError(result);
       return;
     }
 

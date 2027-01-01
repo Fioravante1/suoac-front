@@ -213,6 +213,21 @@ describe("useEventForm", () => {
       expect(onFinished).toHaveBeenCalled();
     });
 
+    it("sai da tela quando a sessão expira entre salvar o rascunho e publicar", async () => {
+      const failure = { success: false, error: "Sessão expirada.", code: "SESSION_EXPIRED" };
+      mocks.createEventAction.mockResolvedValue({ success: true, data: buildEvent() });
+      mocks.publishEventAction.mockResolvedValue(failure);
+      mocks.redirect.mockReturnValue(true);
+      const { result, onFinished } = setup(null);
+      fillCreateForm(result.current.form);
+
+      await act(() => result.current.submit("publish"));
+
+      expect(mocks.redirect).toHaveBeenCalledWith(failure);
+      expect(result.current.rootError).toBeNull();
+      expect(onFinished).not.toHaveBeenCalled();
+    });
+
     it("mantém o formulário aberto como rascunho quando só a publicação falha", async () => {
       mocks.createEventAction.mockResolvedValue({ success: true, data: buildEvent() });
       mocks.publishEventAction.mockResolvedValue({ success: false, error: "Pelo menos um dia ativo.", status: 422 });

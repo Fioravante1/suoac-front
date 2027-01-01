@@ -1,5 +1,11 @@
 import type { Event } from "@/entities/event";
-import { queryKeys, useIsMutating, useMutation, useQueryClient, type ActionResult } from "@/shared/api";
+import {
+  invalidateEventStatusChanged,
+  useIsMutating,
+  useMutation,
+  useQueryClient,
+  type ActionResult,
+} from "@/shared/api";
 import { redirectOnAuthError } from "@/shared/auth";
 import { useToast } from "@/shared/ui/toast";
 
@@ -8,27 +14,15 @@ import { closeRegistrationsAction, reopenRegistrationsAction } from "../registra
 const CLOSE_FAILURE_MESSAGE = "Não foi possível encerrar as inscrições.";
 const REOPEN_FAILURE_MESSAGE = "Não foi possível reabrir as inscrições.";
 
-const SELECTED_EVENT_SEGMENT = queryKeys.events.selected("")[2];
-
 /**
  * O evento muda de status na faixa, no resumo, nas etapas e no seletor, e o painel agrega o
  * status. Recarrega também quando a troca falha: o evento pode ter mudado por outro caminho,
  * como o ciclo de vida que encerra no prazo, e a tela não pode seguir com o estado antigo.
- *
- * A seleção fica de fora: recarregá-la escolheria o evento de novo e, sem escolha salva,
- * cairia no evento atual do circuito, que prefere um evento aberto ao que acabou de ser
- * encerrado. O detalhe, que faixa, resumo e abas leem, já traz o status novo.
  */
 function useRefreshEvent(): () => void {
   const queryClient = useQueryClient();
 
-  return () => {
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.events.all,
-      predicate: (query) => query.queryKey[2] !== SELECTED_EVENT_SEGMENT,
-    });
-    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-  };
+  return () => invalidateEventStatusChanged(queryClient);
 }
 
 /** A chamada da action também falha sem resposta, como sem rede ou depois de um deploy. */

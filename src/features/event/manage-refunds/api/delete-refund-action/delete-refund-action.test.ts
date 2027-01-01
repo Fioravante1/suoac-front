@@ -40,4 +40,10 @@ describe("deleteRefundAction", () => {
 
     expect(result).toEqual({ success: false, error: "Não encontrado" });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    mocks.httpClient.mockRejectedValue("rede");
+
+    expect(await deleteRefundAction("r1")).toEqual({ success: false, error: "Não foi possível estornar a devolução." });
+  });
 });

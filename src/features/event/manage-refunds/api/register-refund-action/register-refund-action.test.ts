@@ -56,4 +56,27 @@ describe("registerRefundAction", () => {
 
     expect(result).toEqual({ success: false, error: "Saldo insuficiente" });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    mocks.httpClient.mockRejectedValue("rede");
+
+    expect(
+      await registerRefundAction("e1", { congregationId: "g1", amount: 50, refundedAt: "2026-10-10T12:00:00.000Z" }),
+    ).toEqual({ success: false, error: "Não foi possível registrar a devolução." });
+  });
+
+  it.each([
+    undefined,
+    {},
+    { congregationId: "g1", amount: 0, refundedAt: "2026-10-10T12:00:00.000Z" },
+    { congregationId: "g1", amount: 10, refundedAt: "" },
+  ])("recusa o corpo inválido sem chamar a API: %j", async (payload) => {
+    mocks.httpClient.mockClear();
+
+    expect(await registerRefundAction("e1", payload as never)).toEqual({
+      success: false,
+      error: "Revise os campos destacados e tente novamente.",
+    });
+    expect(mocks.httpClient).not.toHaveBeenCalled();
+  });
 });

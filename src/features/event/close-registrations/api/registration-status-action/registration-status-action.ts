@@ -1,27 +1,21 @@
 "use server";
 
-import { endpoints, httpClient } from "@/shared/api/http-client";
-import type { ActionResult } from "@/shared/api";
-
 import { EVENT_STATUSES, type Event, type EventStatus } from "@/entities/event";
+import { actionId, type ActionResult } from "@/shared/api";
+import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
 
 async function transitionRegistrations(
   eventId: string,
   status: EventStatus,
-  fallback: string,
+  failureMessage: string,
 ): Promise<ActionResult<Event>> {
-  if (!eventId) return { success: false, error: "Evento inválido." };
-
-  try {
-    const data = await httpClient<Event>(endpoints.events.updateStatus(eventId), {
-      method: "PATCH",
-      body: { status },
-    });
-
-    return { success: true, data };
-  } catch (error) {
-    return { success: false, error: error instanceof Error ? error.message : fallback };
-  }
+  return runAction({
+    schema: actionId("Evento inválido."),
+    input: eventId,
+    handler: (id) => httpClient<Event>(endpoints.events.updateStatus(id), { method: "PATCH", body: { status } }),
+    failureMessage,
+  });
 }
 
 /** Encerra as inscrições antes do prazo: `OPEN -> CLOSED`. */

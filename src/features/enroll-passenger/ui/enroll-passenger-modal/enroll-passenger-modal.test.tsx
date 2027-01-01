@@ -31,7 +31,8 @@ const QUERY_DATA: Record<string, unknown> = {
 
 const mocks = vi.hoisted(() => ({ failingQueries: new Set<string>(), refetch: vi.fn() }));
 
-vi.mock("@/shared/api", () => ({
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
   useQuery: ({ queryKey, enabled = true }: QueryOptions) => {
     const key = queryKey.join("/");
     const isError = enabled && mocks.failingQueries.has(key);

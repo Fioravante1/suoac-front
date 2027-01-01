@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 
 import { useMutation, useQuery, useQueryClient, queryKeys } from "@/shared/api";
-import { useAuthPermissions } from "@/shared/auth";
+import { redirectOnAuthError, useAuthPermissions } from "@/shared/auth";
 import { routes } from "@/shared/config";
 import { formatCurrency, useModal, usePagination } from "@/shared/lib";
 import { ActionMenu, type ActionMenuItem } from "@/shared/ui/action-menu";
@@ -237,11 +237,15 @@ export function EventsPage() {
     mutationFn: (eventId: string) => publishEventAction(eventId),
     onSuccess: (result) => {
       if (!result.success) {
+        if (redirectOnAuthError(result)) return;
+
         toast.error(result.error);
         return;
       }
 
       queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
+      // O painel mostra o evento e o status dele.
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
       publishModal.close();
       toast.success("Evento publicado.");
     },
@@ -272,6 +276,8 @@ export function EventsPage() {
       }
 
       queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
+      // O painel mostra o evento e o status dele.
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
       deleteModal.close();
       toast.success("Evento excluído.");
     },

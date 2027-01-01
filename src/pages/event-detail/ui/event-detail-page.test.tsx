@@ -38,6 +38,7 @@ vi.mock("next/link", () => ({
 
 const authMock = vi.hoisted(() => ({
   role: "CIRCUIT_COORDINATOR",
+  redirect: vi.fn(() => false),
 }));
 
 vi.mock("@/shared/auth", async () => {
@@ -45,6 +46,7 @@ vi.mock("@/shared/auth", async () => {
 
   return {
     ...actual,
+    redirectOnAuthError: authMock.redirect,
     useAuthPermissions: () => {
       const user = {
         id: "user-1",
@@ -262,7 +264,8 @@ describe("EventDetailPage", () => {
     expect(screen.queryByRole("button", { name: /publicar evento/i })).not.toBeInTheDocument();
   });
 
-  it("confirma exclusão e redireciona para listagem", async () => {
+  it("confirma exclusão, atualiza o painel e redireciona para listagem", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     render(<EventDetailPage eventId="event-1" />, { wrapper: createWrapper() });
 
     fireEvent.click(await screen.findByRole("button", { name: /excluir/i }));
@@ -278,6 +281,18 @@ describe("EventDetailPage", () => {
     await waitFor(() => {
       expect(pushMock).toHaveBeenCalledWith("/events");
     });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all });
+  });
+
+  it("publica o rascunho e atualiza o painel", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
+    render(<EventDetailPage eventId="event-1" />, { wrapper: createWrapper() });
+
+    fireEvent.click(await screen.findByRole("button", { name: /publicar evento/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Publicar" }));
+
+    await waitFor(() => expect(publishEventActionMock).toHaveBeenCalledWith("event-1"));
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all }));
   });
 
   it("exibe observações quando presentes", async () => {
@@ -526,5 +541,18 @@ describe("EventDetailPage", () => {
     fireEvent.click((await screen.findAllByRole("button", { name: /cancelar dia/i }))[0]);
 
     expect(screen.queryByText(/Este é o último dia ativo/)).not.toBeInTheDocument();
+  });
+
+  it("ao publicar com a sessão expirada, sai da tela", async () => {
+    const failure = { success: false as const, error: "Sessão expirada.", code: "SESSION_EXPIRED" };
+    publishEventActionMock.mockResolvedValue(failure);
+    authMock.redirect.mockReturnValueOnce(true);
+    render(<EventDetailPage eventId="event-1" />, { wrapper: createWrapper() });
+
+    fireEvent.click(await screen.findByRole("button", { name: /publicar evento/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Publicar" }));
+
+    await waitFor(() => expect(authMock.redirect).toHaveBeenCalledWith(failure));
+    expect(screen.queryByText("Sessão expirada.")).not.toBeInTheDocument();
   });
 });

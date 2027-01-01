@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { actionDateTime } from "@/shared/api";
 import { formatCurrency, getTodayDateString } from "@/shared/lib";
 
 const CALENDAR_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -45,12 +46,15 @@ export const registerRefundSchema = createRegisterRefundSchema();
 
 export type RegisterRefundFormValues = z.infer<typeof registerRefundSchema>;
 
-export interface CreateRefundPayload {
-  congregationId: string;
-  amount: number;
-  refundedAt: string;
-  observations?: string;
-}
+/** O corpo que a ação aceita. Data futura e saldo pendente ficam com a API. */
+export const createRefundPayloadSchema = z.object({
+  congregationId: z.string().min(1),
+  amount: registerRefundSchema.shape.amount,
+  refundedAt: actionDateTime(),
+  observations: z.string().max(1000).optional(),
+});
+
+export type CreateRefundPayload = z.infer<typeof createRefundPayloadSchema>;
 
 export function toCreateRefundPayload(congregationId: string, values: RegisterRefundFormValues): CreateRefundPayload {
   const today = getTodayDateString();

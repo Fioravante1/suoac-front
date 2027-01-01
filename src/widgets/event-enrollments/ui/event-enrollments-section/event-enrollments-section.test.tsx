@@ -3,11 +3,18 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 
 import { EVENT_DAY_STATUSES, EVENT_STATUSES, EVENT_TYPES, type Event } from "@/entities/event";
 import { PAYMENT_STATUSES, type EventPassenger } from "@/entities/event-passenger";
+import { removeEventPassengerAction } from "@/features/remove-event-passenger";
 import { USER_ROLES } from "@/shared/auth";
 
 import { EventEnrollmentsSection } from "./event-enrollments-section";
 
 const mockInvalidateQueries = vi.fn();
+const authMock = vi.hoisted(() => ({ redirect: vi.fn(() => false) }));
+
+vi.mock("@/shared/auth", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/auth")>()),
+  redirectOnAuthError: authMock.redirect,
+}));
 
 vi.mock("@/shared/api", () => ({
   useQuery: vi.fn().mockReturnValue({
@@ -335,6 +342,35 @@ describe("EventEnrollmentsSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Remover" }));
 
     await waitFor(() => expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["buses"] }));
+  });
+
+  it("ao remover a inscrição com a sessão expirada, sai da tela sem avisar", async () => {
+    const { useQuery: useQueryMock, useMutation: useMutationMock } = await import("@/shared/api");
+    const failure = { success: false as const, error: "Sessão expirada.", code: "SESSION_EXPIRED" };
+    vi.mocked(removeEventPassengerAction).mockResolvedValueOnce(failure);
+    authMock.redirect.mockReturnValueOnce(true);
+    vi.mocked(useQueryMock).mockReturnValue({
+      data: { data: [basePassenger], meta: { total: 1, page: 1, limit: 20, totalPages: 1 } },
+      isLoading: false,
+      isError: false,
+    } as ReturnType<typeof useQueryMock>);
+    vi.mocked(useMutationMock).mockImplementation(((options: {
+      mutationFn: (variables: unknown) => Promise<unknown>;
+      onSuccess: (result: unknown, variables: unknown) => void;
+    }) => ({
+      mutate: async (variables: unknown) => options.onSuccess(await options.mutationFn(variables), variables),
+      isPending: false,
+    })) as unknown as typeof useMutationMock);
+
+    render(
+      <EventEnrollmentsSection event={baseEvent} userRole={USER_ROLES.CIRCUIT_COORDINATOR} userCongregationId={null} />,
+    );
+    fireEvent.click(screen.getAllByRole("button", { name: "Ações" })[0]);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Remover inscrição" }));
+    fireEvent.click(screen.getByRole("button", { name: "Remover" }));
+
+    await waitFor(() => expect(authMock.redirect).toHaveBeenCalledWith(failure));
+    expect(screen.queryByText("Sessão expirada.")).not.toBeInTheDocument();
   });
 
   it("atualiza os dados do modal de pagamento quando a lista de inscrições refaz a busca", async () => {

@@ -165,7 +165,7 @@ export function EnrollPassengerModal({
     const result = await onSubmit(payload);
 
     if (!result.success) {
-      showServerError(result.error);
+      showServerError(result);
       return;
     }
 

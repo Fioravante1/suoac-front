@@ -1,18 +1,14 @@
 "use server";
 
+import { actionId, type ActionResult } from "@/shared/api";
 import { endpoints, httpClient } from "@/shared/api/http-client";
-import type { ActionResult } from "@/shared/api";
+import { runAction } from "@/shared/api/run-action";
 
-export async function deletePassengerAction(id: string): Promise<ActionResult> {
-  if (!id) return { success: false, error: "Passageiro inválido." };
-
-  try {
-    await httpClient<void>(endpoints.passengers.delete(id), { method: "DELETE" });
-
-    return { success: true, data: undefined };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Não foi possível excluir o passageiro.";
-
-    return { success: false, error: message };
-  }
+export async function deletePassengerAction(passengerId: string): Promise<ActionResult> {
+  return runAction({
+    schema: actionId("Passageiro inválido."),
+    input: passengerId,
+    handler: (id) => httpClient<void>(endpoints.passengers.delete(id), { method: "DELETE" }),
+    failureMessage: "Não foi possível excluir o passageiro.",
+  });
 }

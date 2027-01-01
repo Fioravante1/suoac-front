@@ -1,4 +1,4 @@
-import { queryKeys, useMutation, useQueryClient } from "@/shared/api";
+import { invalidateEnrollmentChanged, useMutation, useQueryClient } from "@/shared/api";
 import { useToast } from "@/shared/ui/toast";
 
 import type { EnrollPassengerPayload } from "../model";
@@ -19,15 +19,7 @@ export function useEnrollPassengerMutation(eventId: string) {
     onSuccess: (result) => {
       if (!result.success) return;
 
-      queryClient.invalidateQueries({ queryKey: queryKeys.eventPassengers.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.events.detail(eventId) });
-      // Inscrever alguém novo também o cadastra: o cadastro de passageiros muda junto.
-      queryClient.invalidateQueries({ queryKey: queryKeys.passengers.all });
-      // O painel e o financeiro agregam contagens e valores das inscrições.
-      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-      queryClient.invalidateQueries({ queryKey: queryKeys.financialSummary.all });
-      // A inscrição ocupa poltrona nos dias escolhidos.
-      queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
+      invalidateEnrollmentChanged(queryClient, eventId);
       toast.success("Passageiro inscrito com sucesso.");
     },
   });

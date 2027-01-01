@@ -1,1 +1,1 @@
-export { createPassengerAction } from "./api";
+export { createPassengerAction, useCreatePassengerMutation } from "./api";

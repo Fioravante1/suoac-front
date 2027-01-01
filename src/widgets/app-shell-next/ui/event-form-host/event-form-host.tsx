@@ -5,6 +5,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import type { Event } from "@/entities/event";
 import { EventFormModal } from "@/features/event-form-next";
 import { useSelectedEvent } from "@/features/select-event";
+import { redirectOnAuthError } from "@/shared/auth";
 import { useToast } from "@/shared/ui/toast";
 
 import { EventFormActionsContext, type EventFormActions, type ReturnFocusRef } from "../../model";
@@ -44,7 +45,9 @@ export function EventFormHost({ children }: Readonly<{ children: ReactNode }>) {
     if (!selection || saved.id === selectedEvent?.id) return;
 
     void selection.selectEvent(saved.id).then((result) => {
-      if (!result.success) toast.error(result.error);
+      if (result.success || redirectOnAuthError(result)) return;
+
+      toast.error(result.error);
     });
   }
 
