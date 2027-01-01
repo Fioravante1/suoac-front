@@ -42,6 +42,11 @@ vi.mock("@/shared/api/http-client", async (importOriginal) => ({
     return ApiError;
   },
 }));
+// As leituras passam pelo mesmo simulador da troca de poltrona, sem o prefixo das rotas do front.
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: (path: string) => mocks.httpClient(path.replace(/^\/api/, "")),
+}));
 vi.mock("@/shared/ui/toast", () => ({ useToast: () => mocks.toast }));
 vi.mock("@/features/register-payment", () => ({
   PassengerPaymentsModal: function PaymentsStub({ eventPassenger, onClose }: PaymentsStubProps) {
@@ -83,30 +88,18 @@ let boardings: BusBoarding[];
 let dayOverrides: Partial<EventDayOccupancy>;
 let moveSeat: (body: { busId: string; seatNumber: number }) => unknown;
 
-function toBusPassengersDto({ bus, day: { id, ...day }, passengers }: BusBoarding) {
-  return {
-    bus,
-    day: { eventDayId: id, label: "Dia 1", ...day },
-    passengers: passengers.map(({ congregationName, ...passenger }) => ({
-      ...passenger,
-      congregation: { id: "c-1", name: congregationName },
-    })),
-  };
-}
-
 function respond(url: string, options?: { body: { busId: string; seatNumber: number } }) {
   if (url.endsWith("/seat") && options) return moveSeat(options.body);
   if (url.endsWith("/occupancy")) {
-    const days = [buildDay(boardings.map(toBusOccupancy), dayOverrides), SUNDAY];
-
-    return { days: days.map(({ id, ...day }) => ({ eventDayId: id, label: "", ...day })) };
+    return { days: [buildDay(boardings.map(toBusOccupancy), dayOverrides), SUNDAY] };
   }
   if (url.startsWith("/event-passengers/")) return { id: LUCIA.eventPassengerId };
 
   const boarding = boardings.find(({ bus }) => url === `/buses/${bus.id}/passengers`);
   if (!boarding) throw new Error("Ônibus não encontrado");
 
-  return toBusPassengersDto(boarding);
+  // Cópia: o cache não pode dividir o objeto que o teste altera depois.
+  return structuredClone(boarding);
 }
 
 function moveLuciaTo(busId: string, seatNumber: number) {
@@ -413,9 +406,7 @@ describe("BusBoardingModal", () => {
     const stale = [buildDay(boardings.map(toBusOccupancy)), SUNDAY];
     boardings[0].passengers.push(buildPassenger(6));
     mocks.httpClient.mockImplementation(async (url, options) =>
-      url.endsWith("/occupancy")
-        ? { days: stale.map(({ id, ...day }) => ({ eventDayId: id, label: "", ...day })) }
-        : respond(url, options),
+      url.endsWith("/occupancy") ? { days: stale } : respond(url, options),
     );
     renderModal();
     await screen.findByRole("button", { name: /Lúcia F\., Parcial/ });

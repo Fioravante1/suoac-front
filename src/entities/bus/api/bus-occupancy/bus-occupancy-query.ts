@@ -1,6 +1,9 @@
-"use server";
+import "server-only";
+
+import { z } from "zod";
 
 import { endpoints, httpClient } from "@/shared/api/http-client";
+import { createReadHandler, readIdSchema } from "@/shared/api/read-handler";
 
 import type { EventOccupancy } from "../../model";
 
@@ -12,3 +15,7 @@ export async function fetchEventOccupancy(eventId: string): Promise<EventOccupan
 
   return mapEventOccupancy(dto);
 }
+
+export const eventOccupancyHandler = createReadHandler(z.object({ eventId: readIdSchema }), ({ eventId }) =>
+  fetchEventOccupancy(eventId),
+);

@@ -11,7 +11,10 @@ import { WithoutSeatDialog } from "./without-seat-dialog";
 
 const mocks = vi.hoisted(() => ({ fetchPassengersWithoutSeat: vi.fn() }));
 
-vi.mock("@/entities/bus/api/passengers-without-seat/passengers-without-seat-query", () => mocks);
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: mocks.fetchPassengersWithoutSeat,
+}));
 
 function page(number: number, names: string[]) {
   return {
@@ -56,12 +59,14 @@ describe("WithoutSeatDialog", () => {
     expect(within(item).getByText("1")).toBeInTheDocument();
     expect(within(item).getByText("Jardim das Flores")).toBeInTheDocument();
     expect(within(item).getByText("02/10, 19:40")).toBeInTheDocument();
-    expect(mocks.fetchPassengersWithoutSeat).toHaveBeenCalledWith("event-1", "saturday", 1);
+    expect(mocks.fetchPassengersWithoutSeat).toHaveBeenCalledWith(
+      "/api/events/event-1/days/saturday/passengers-without-seat?page=1",
+    );
   });
 
   it("continua a numeração na página seguinte", async () => {
-    mocks.fetchPassengersWithoutSeat.mockImplementation(async (_event: string, _day: string, number: number) =>
-      page(number, number === 1 ? ["Ana Souza"] : ["Zeca Prado"]),
+    mocks.fetchPassengersWithoutSeat.mockImplementation(async (path: string) =>
+      path.endsWith("page=1") ? page(1, ["Ana Souza"]) : page(2, ["Zeca Prado"]),
     );
     renderDialog();
     await screen.findByText("Ana Souza");
@@ -91,10 +96,11 @@ describe("WithoutSeatDialog", () => {
     renderDialog();
     await screen.findByText("Ana Souza");
     const shrunk = { total: 1, limit: 20, totalPages: 1 };
-    mocks.fetchPassengersWithoutSeat.mockImplementation(async (_event: string, _day: string, number: number) => ({
-      data: number === 1 ? page(1, ["Bruno Lima"]).data : [],
-      meta: { ...shrunk, page: number },
-    }));
+    mocks.fetchPassengersWithoutSeat.mockImplementation(async (path: string) =>
+      path.endsWith("page=1")
+        ? { data: page(1, ["Bruno Lima"]).data, meta: { ...shrunk, page: 1 } }
+        : { data: [], meta: { ...shrunk, page: 2 } },
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /próxima/i }));
 

@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 
 import { endpoints, httpClient } from "@/shared/api/http-client";
 

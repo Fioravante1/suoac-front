@@ -1,6 +1,6 @@
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys, readPaths } from "@/shared/api";
 
-import { fetchPasswordChangeContext } from "./fetch-password-change-context-query";
+import type { PasswordChangeContext } from "./password-change-context.dto";
 
 /**
  * Buscado sob demanda, a cada abertura do modal: contagem de sessoes e tentativas restantes mudam
@@ -10,7 +10,7 @@ import { fetchPasswordChangeContext } from "./fetch-password-change-context-quer
 export function passwordChangeContextOptions(userId: string) {
   return {
     queryKey: queryKeys.auth.passwordChangeContext(userId),
-    queryFn: () => fetchPasswordChangeContext(),
+    queryFn: () => fetchRead<PasswordChangeContext>(readPaths.auth.passwordChangeContext),
     enabled: Boolean(userId),
     staleTime: 0,
     gcTime: 0,

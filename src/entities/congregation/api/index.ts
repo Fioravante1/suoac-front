@@ -1,4 +1,3 @@
-export { fetchCongregationEventStatuses, fetchCongregations, fetchCongregation } from "./congregation.queries";
 export {
   congregationEventStatusOptions,
   congregationDetailOptions,

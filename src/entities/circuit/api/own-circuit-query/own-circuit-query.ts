@@ -1,6 +1,9 @@
-"use server";
+import "server-only";
+
+import { z } from "zod";
 
 import { endpoints, httpClient } from "@/shared/api/http-client";
+import { createReadHandler } from "@/shared/api/read-handler";
 
 import type { Circuit } from "../../model";
 
@@ -8,3 +11,5 @@ import type { Circuit } from "../../model";
 export async function fetchOwnCircuit(): Promise<Circuit> {
   return httpClient<Circuit>(endpoints.circuits.own);
 }
+
+export const ownCircuitHandler = createReadHandler(z.object({}), () => fetchOwnCircuit());

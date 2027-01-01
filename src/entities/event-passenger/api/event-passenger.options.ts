@@ -1,13 +1,13 @@
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys, readPaths, type PaginatedResponse } from "@/shared/api";
 
-import type { PaymentStatus } from "../model";
+import type { EventPassenger, PaymentStatus } from "../model";
 
-import { fetchEventPassenger, fetchEventPassengers, fetchEventPassengersFinancial } from "./event-passenger.queries";
+import { fetchEventPassengersFinancial } from "./event-passenger-financial.queries";
 
 export function eventPassengerListOptions(eventId: string, page: number) {
   return {
     queryKey: queryKeys.eventPassengers.list(eventId, page),
-    queryFn: () => fetchEventPassengers(eventId, page),
+    queryFn: () => fetchRead<PaginatedResponse<EventPassenger>>(readPaths.events.passengers(eventId, page)),
     enabled: Boolean(eventId),
   } as const;
 }
@@ -23,7 +23,7 @@ export function eventPassengersFinancialOptions(eventId: string, page: number, p
 export function eventPassengerDetailOptions(id: string) {
   return {
     queryKey: queryKeys.eventPassengers.detail(id),
-    queryFn: () => fetchEventPassenger(id),
+    queryFn: () => fetchRead<EventPassenger>(readPaths.eventPassengers.detail(id)),
     enabled: Boolean(id),
   } as const;
 }

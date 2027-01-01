@@ -1,6 +1,9 @@
-"use server";
+import "server-only";
+
+import { z } from "zod";
 
 import { endpoints, httpClient } from "@/shared/api/http-client";
+import { createReadHandler, readIdSchema } from "@/shared/api/read-handler";
 
 import type { BusBoarding } from "../../model";
 
@@ -12,3 +15,7 @@ export async function fetchBusPassengers(busId: string): Promise<BusBoarding> {
 
   return mapBusBoarding(dto);
 }
+
+export const busPassengersHandler = createReadHandler(z.object({ busId: readIdSchema }), ({ busId }) =>
+  fetchBusPassengers(busId),
+);

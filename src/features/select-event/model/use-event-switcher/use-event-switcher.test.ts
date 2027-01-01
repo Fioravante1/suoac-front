@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   useAuthPermissions: vi.fn(),
   useQuery: vi.fn(),
   prefetchQuery: vi.fn(),
-  fetchEvents: vi.fn(),
+  fetchRead: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
 }));
@@ -28,11 +28,10 @@ vi.mock("@/shared/auth", () => ({ useAuthPermissions: mocks.useAuthPermissions }
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: mocks.fetchRead,
   useQuery: mocks.useQuery,
   useQueryClient: () => ({ prefetchQuery: mocks.prefetchQuery }),
 }));
-
-vi.mock("@/entities/event/api/event.queries", () => ({ fetchEvents: mocks.fetchEvents, fetchEvent: vi.fn() }));
 
 vi.mock("@/shared/ui/toast", () => ({
   useToast: () => ({ success: mocks.toastSuccess, error: mocks.toastError }),

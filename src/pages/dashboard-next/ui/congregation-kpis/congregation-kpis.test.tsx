@@ -7,8 +7,9 @@ import { CongregationKpis } from "./congregation-kpis";
 
 const mocks = vi.hoisted(() => ({ dashboard: vi.fn() }));
 
-vi.mock("../../api/congregation-dashboard/congregation-dashboard-query", () => ({
-  fetchCongregationDashboard: mocks.dashboard,
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: (await import("@/shared/read-testing")).createFetchRead({ "/dashboard": mocks.dashboard }),
 }));
 
 beforeEach(() => {
@@ -23,7 +24,7 @@ it("mostra os quatro indicadores da congregação", async () => {
   expect(screen.getByRole("group", { name: "Inscritos" })).toHaveTextContent("64");
   expect(screen.getByRole("group", { name: "Em aberto" })).toHaveTextContent("14");
   expect(screen.getByRole("group", { name: "Lugares livres" })).toHaveTextContent("24no sábado, no circuito");
-  expect(mocks.dashboard).toHaveBeenCalledWith("event-1", "g1");
+  expect(mocks.dashboard).toHaveBeenCalledWith("/api/events/event-1/congregations/g1/dashboard");
 });
 
 it("oferece nova tentativa quando a consulta falha", async () => {

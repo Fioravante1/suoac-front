@@ -1,6 +1,9 @@
-"use server";
+import "server-only";
+
+import { z } from "zod";
 
 import { endpoints, httpClient, type PaginatedResponse } from "@/shared/api/http-client";
+import { createReadHandler, readIdSchema, readPageSchema } from "@/shared/api/read-handler";
 
 import type { PassengerWithoutSeat } from "../../model";
 
@@ -19,3 +22,8 @@ export async function fetchPassengersWithoutSeat(
 
   return { data: response.data.map(mapPassengerWithoutSeat), meta: response.meta };
 }
+
+export const passengersWithoutSeatHandler = createReadHandler(
+  z.object({ eventId: readIdSchema, eventDayId: readIdSchema, page: readPageSchema }),
+  ({ eventId, eventDayId, page }) => fetchPassengersWithoutSeat(eventId, eventDayId, page),
+);

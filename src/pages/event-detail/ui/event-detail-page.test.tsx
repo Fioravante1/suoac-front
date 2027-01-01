@@ -3,7 +3,6 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EVENT_DAY_STATUSES, EVENT_STATUSES, EVENT_TYPES } from "@/entities/event";
-import { fetchEvent } from "@/entities/event/api/event.queries";
 import { cancelEventAction } from "@/features/event/cancel-event";
 import { cancelEventDayAction } from "@/features/cancel-event-day";
 import { deleteEventAction } from "@/features/event/delete-event";
@@ -15,6 +14,8 @@ import { queryKeys } from "@/shared/api";
 import { EventDetailPage } from "./event-detail-page";
 
 const pushMock = vi.fn();
+
+const fetchEventMock = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -68,8 +69,11 @@ vi.mock("@/shared/auth", async () => {
   };
 });
 
-vi.mock("@/entities/event/api/event.queries", () => ({
-  fetchEvent: vi.fn(),
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  // Os outros blocos da tela também leem; aqui eles ficam sem dado.
+  fetchRead: (path: string) =>
+    path === "/api/events/event-1" ? fetchEventMock() : Promise.reject(new Error(`Leitura não simulada: ${path}`)),
 }));
 
 vi.mock("@/features/event/publish-event", () => ({
@@ -110,7 +114,6 @@ function createWrapper() {
   };
 }
 
-const fetchEventMock = vi.mocked(fetchEvent);
 const publishEventActionMock = vi.mocked(publishEventAction);
 const updateEventActionMock = vi.mocked(updateEventAction);
 const deleteEventActionMock = vi.mocked(deleteEventAction);

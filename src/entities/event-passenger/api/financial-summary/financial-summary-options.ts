@@ -1,11 +1,11 @@
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys, readPaths } from "@/shared/api";
 
-import { fetchFinancialSummary } from "./financial-summary-query";
+import type { FinancialSummary } from "../../model";
 
 export function financialSummaryOptions(eventId: string) {
   return {
     queryKey: queryKeys.financialSummary.byEvent(eventId),
-    queryFn: () => fetchFinancialSummary(eventId),
+    queryFn: () => fetchRead<FinancialSummary>(readPaths.events.financialSummary(eventId)),
     enabled: Boolean(eventId),
   } as const;
 }

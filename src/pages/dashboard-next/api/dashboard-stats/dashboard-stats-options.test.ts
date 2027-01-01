@@ -1,10 +1,8 @@
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 
 import { queryKeys } from "@/shared/api";
 
 import { dashboardStatsOptions } from "./dashboard-stats-options";
-
-vi.mock("./dashboard-stats-query", () => ({ fetchDashboardStats: vi.fn() }));
 
 it("não divide a chave com a tela antiga, mas é invalidada junto com ela", () => {
   const { queryKey, enabled } = dashboardStatsOptions("event-1");

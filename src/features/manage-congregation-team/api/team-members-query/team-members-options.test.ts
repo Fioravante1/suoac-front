@@ -1,10 +1,8 @@
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 
 import { queryKeys } from "@/shared/api";
 
 import { teamMembersOptions } from "./team-members-options";
-
-vi.mock("./team-members-query", () => ({ fetchTeamMembers: vi.fn() }));
 
 it("é invalidada com a aba Equipe e só consulta com congregação", () => {
   const { queryKey, enabled } = teamMembersOptions("g1");

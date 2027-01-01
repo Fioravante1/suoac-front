@@ -1,6 +1,9 @@
-"use server";
+import "server-only";
+
+import { z } from "zod";
 
 import { endpoints, httpClient } from "@/shared/api/http-client";
+import { createReadHandler, readIdSchema } from "@/shared/api/read-handler";
 
 import type { DashboardStats } from "../../model";
 
@@ -23,3 +26,7 @@ export async function fetchDashboardStats(eventId: string): Promise<DashboardSta
     totalReceived: stats.totalReceived,
   };
 }
+
+export const dashboardStatsHandler = createReadHandler(z.object({ eventId: readIdSchema }), ({ eventId }) =>
+  fetchDashboardStats(eventId),
+);

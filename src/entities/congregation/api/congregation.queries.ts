@@ -1,8 +1,11 @@
-"use server";
+import "server-only";
+
+import { z } from "zod";
 
 import { httpClient, endpoints } from "@/shared/api/http-client";
 
 import type { PaginatedResponse } from "@/shared/api/http-client";
+import { createReadHandler, readIdSchema, readPageSchema } from "@/shared/api/read-handler";
 
 import type { Congregation, CongregationEventStatus } from "../model/congregation";
 
@@ -57,3 +60,26 @@ export async function fetchCongregationEventStatus(
 ): Promise<CongregationEventStatus> {
   return httpClient<CongregationEventStatus>(endpoints.events.congregationStatus(eventId, congregationId));
 }
+
+export const congregationListHandler = createReadHandler(
+  z.object({ circuitId: readIdSchema, page: readPageSchema }),
+  ({ circuitId, page }) => fetchCongregations(circuitId, page),
+);
+
+export const selectableCongregationsHandler = createReadHandler(
+  z.object({ circuitId: readIdSchema }),
+  ({ circuitId }) => fetchAllCircuitCongregations(circuitId),
+);
+
+export const congregationHandler = createReadHandler(z.object({ congregationId: readIdSchema }), ({ congregationId }) =>
+  fetchCongregation(congregationId),
+);
+
+export const congregationEventStatusesHandler = createReadHandler(z.object({ eventId: readIdSchema }), ({ eventId }) =>
+  fetchCongregationEventStatuses(eventId),
+);
+
+export const congregationEventStatusHandler = createReadHandler(
+  z.object({ eventId: readIdSchema, congregationId: readIdSchema }),
+  ({ eventId, congregationId }) => fetchCongregationEventStatus(eventId, congregationId),
+);

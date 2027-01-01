@@ -22,7 +22,7 @@ describe("ocupação do evento", () => {
       days: [{ eventDayId: "day-1", label: "Dia 1", ...schedule, ...totals, buses: [bus] }],
     });
 
-    await expect(eventOccupancyOptions("event-1").queryFn()).resolves.toEqual({
+    await expect(fetchEventOccupancy("event-1")).resolves.toEqual({
       days: [{ id: "day-1", ...schedule, ...totals, buses: [bus] }],
     });
     expect(mocks.httpClient).toHaveBeenCalledWith("/events/event-1/occupancy");

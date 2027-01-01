@@ -40,15 +40,7 @@ export {
   toEventViewer,
   useEventToday,
 } from "./model";
-export {
-  eventDetailOptions,
-  eventListOptions,
-  fetchActiveEvent,
-  fetchCurrentEvent,
-  fetchEvent,
-  activeEventOptions,
-  eventSelectOptions,
-} from "./api";
+export { eventDetailOptions, eventListOptions, fetchActiveEvent, activeEventOptions, eventSelectOptions } from "./api";
 export { EventStatusDot } from "./ui";
 export type {
   Event,

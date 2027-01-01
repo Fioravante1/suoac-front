@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-const fetchOwnCircuitMock = vi.hoisted(() => vi.fn());
+const fetchReadMock = vi.hoisted(() => vi.fn());
 
-vi.mock("./own-circuit-query", () => ({ fetchOwnCircuit: fetchOwnCircuitMock }));
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: fetchReadMock,
+}));
 
 import { ownCircuitOptions } from "./own-circuit-options";
 
@@ -12,11 +15,11 @@ describe("ownCircuitOptions", () => {
   });
 
   it("busca o circuito da sessão", async () => {
-    fetchOwnCircuitMock.mockResolvedValue({ id: "circuit-1" });
+    fetchReadMock.mockResolvedValue({ id: "circuit-1" });
 
     await ownCircuitOptions("circuit-1").queryFn();
 
-    expect(fetchOwnCircuitMock).toHaveBeenCalledOnce();
+    expect(fetchReadMock).toHaveBeenCalledWith("/api/circuits/me");
   });
 
   it("deixa a falha com quem consome, sem levá-la à error boundary", () => {

@@ -15,21 +15,16 @@ const mocks = vi.hoisted(() => ({
   fetchEventOccupancy: vi.fn(),
 }));
 
-vi.mock("@/entities/event-passenger/api/event-passenger.queries", () => ({
-  fetchEventPassengers: mocks.fetchEventPassengers,
-  fetchEventPassenger: vi.fn(),
-  fetchEventPassengersFinancial: vi.fn(),
-}));
-vi.mock("@/entities/congregation/api/congregation.queries", () => ({
-  fetchCongregations: mocks.fetchCongregations,
-  fetchCongregation: vi.fn(),
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: (await import("@/shared/read-testing")).createFetchRead({
+    "/passengers": mocks.fetchEventPassengers,
+    "/congregations": mocks.fetchCongregations,
+    "/occupancy": mocks.fetchEventOccupancy,
+  }),
 }));
 
 vi.mock("@/shared/auth", () => ({ useAuthPermissions: () => ({ isCircuitUser: mocks.isCircuitUser }) }));
-
-vi.mock("@/entities/bus/api/bus-occupancy/bus-occupancy-query", () => ({
-  fetchEventOccupancy: mocks.fetchEventOccupancy,
-}));
 
 vi.mock("@/shared/lib", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/lib")>()),
@@ -74,9 +69,9 @@ describe("useEventTabCounts", () => {
     const { result } = renderHook(() => useEventTabCounts("event-1", "circuit-1"), { wrapper });
 
     await waitFor(() => expect(result.current).toEqual({ passengers: 912, buses: 19, congregations: 20 }));
-    expect(mocks.fetchEventOccupancy).toHaveBeenCalledWith("event-1");
-    expect(mocks.fetchEventPassengers).toHaveBeenCalledWith("event-1", 1);
-    expect(mocks.fetchCongregations).toHaveBeenCalledWith("circuit-1", 1);
+    expect(mocks.fetchEventOccupancy).toHaveBeenCalledWith("/api/events/event-1/occupancy");
+    expect(mocks.fetchEventPassengers).toHaveBeenCalledWith("/api/events/event-1/passengers?page=1");
+    expect(mocks.fetchCongregations).toHaveBeenCalledWith("/api/circuits/circuit-1/congregations?page=1");
   });
 
   it("deixa o contador de fora enquanto carrega", () => {
@@ -165,6 +160,6 @@ describe("useEventTabCounts", () => {
     rerender();
 
     await waitFor(() => expect(result.current.passengers).toBe(912));
-    expect(mocks.fetchCongregations).toHaveBeenCalledWith("c1", 1);
+    expect(mocks.fetchCongregations).toHaveBeenCalledWith("/api/circuits/c1/congregations?page=1");
   });
 });

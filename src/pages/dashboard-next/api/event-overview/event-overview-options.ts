@@ -1,11 +1,11 @@
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys, readPaths } from "@/shared/api";
 
-import { fetchEventOverview } from "./event-overview-query";
+import type { EventOverview } from "../../model";
 
 export function eventOverviewOptions(eventId: string) {
   return {
     queryKey: queryKeys.dashboard.overview(eventId),
-    queryFn: () => fetchEventOverview(eventId),
+    queryFn: () => fetchRead<EventOverview>(readPaths.events.overview(eventId)),
     enabled: Boolean(eventId),
     // Cada bloco trata a própria falha, sem derrubar a página.
     throwOnError: false,

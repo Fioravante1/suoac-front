@@ -1,1 +1,1 @@
-export { fetchMyProfile, myProfileOptions } from "./my-profile-query";
+export { myProfileOptions } from "./my-profile-query";

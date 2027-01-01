@@ -15,9 +15,14 @@ import { OverviewKpis } from "./overview-kpis";
 
 const mocks = vi.hoisted(() => ({ occupancy: vi.fn(), stats: vi.fn(), overview: vi.fn() }));
 
-vi.mock("@/entities/bus/api/bus-occupancy/bus-occupancy-query", () => ({ fetchEventOccupancy: mocks.occupancy }));
-vi.mock("../../api/dashboard-stats/dashboard-stats-query", () => ({ fetchDashboardStats: mocks.stats }));
-vi.mock("../../api/event-overview/event-overview-query", () => ({ fetchEventOverview: mocks.overview }));
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: (await import("@/shared/read-testing")).createFetchRead({
+    "/occupancy": mocks.occupancy,
+    "/stats": mocks.stats,
+    "/overview": mocks.overview,
+  }),
+}));
 
 describe("OverviewKpis", () => {
   beforeEach(() => {

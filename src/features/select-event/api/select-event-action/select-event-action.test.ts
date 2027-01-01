@@ -10,10 +10,7 @@ const mocks = vi.hoisted(() => ({
   writeSelectedEventId: vi.fn(),
 }));
 
-vi.mock("@/entities/event", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/entities/event")>()),
-  fetchEvent: mocks.fetchEvent,
-}));
+vi.mock("@/entities/event/api/event-detail-query/event-detail-query", () => ({ fetchEvent: mocks.fetchEvent }));
 
 vi.mock("@/shared/auth/session", () => ({ getSession: mocks.getSession, deleteSession: mocks.deleteSession }));
 

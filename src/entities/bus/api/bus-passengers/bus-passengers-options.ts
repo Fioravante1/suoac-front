@@ -1,11 +1,11 @@
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys, readPaths } from "@/shared/api";
 
-import { fetchBusPassengers } from "./bus-passengers-query";
+import type { BusBoarding } from "../../model";
 
 export function busPassengersOptions(busId: string) {
   return {
     queryKey: queryKeys.buses.passengers(busId),
-    queryFn: () => fetchBusPassengers(busId),
+    queryFn: () => fetchRead<BusBoarding>(readPaths.buses.passengers(busId)),
     enabled: Boolean(busId),
   } as const;
 }

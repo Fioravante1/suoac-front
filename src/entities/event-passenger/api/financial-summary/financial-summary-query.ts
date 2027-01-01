@@ -1,6 +1,9 @@
-"use server";
+import "server-only";
+
+import { z } from "zod";
 
 import { endpoints, httpClient } from "@/shared/api/http-client";
+import { createReadHandler, readIdSchema } from "@/shared/api/read-handler";
 
 import type { FinancialSummary } from "../../model";
 
@@ -15,3 +18,7 @@ export async function fetchFinancialSummary(eventId: string): Promise<FinancialS
 
   return mapFinancialSummary(dto);
 }
+
+export const financialSummaryHandler = createReadHandler(z.object({ eventId: readIdSchema }), ({ eventId }) =>
+  fetchFinancialSummary(eventId),
+);

@@ -15,14 +15,13 @@ import { CongregationOverview } from "./congregation-overview";
 
 const mocks = vi.hoisted(() => ({ dashboard: vi.fn(), passengers: vi.fn(), members: vi.fn() }));
 
-vi.mock("../../api/congregation-dashboard/congregation-dashboard-query", () => ({
-  fetchCongregationDashboard: mocks.dashboard,
-}));
-vi.mock("../../api/congregation-passengers/congregation-passengers-query", () => ({
-  fetchCongregationPassengers: mocks.passengers,
-}));
-vi.mock("@/features/manage-congregation-team/api/team-members-query/team-members-query", () => ({
-  fetchTeamMembers: mocks.members,
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: (await import("@/shared/read-testing")).createFetchRead({
+    "/dashboard": mocks.dashboard,
+    "/passengers": mocks.passengers,
+    "/team/members": mocks.members,
+  }),
 }));
 
 beforeEach(() => {
@@ -36,9 +35,9 @@ it("consulta a mesma congregação em todos os blocos e deixa o coordenador gere
   renderWithQuery(<CongregationOverview event={EVENT} congregationId="g2" isAssistant={false} />);
 
   expect(await screen.findByText("Bruno Carvalho")).toBeInTheDocument();
-  expect(mocks.dashboard).toHaveBeenCalledWith(EVENT.id, "g2");
-  expect(mocks.passengers).toHaveBeenCalledWith(EVENT.id, "g2");
-  expect(mocks.members).toHaveBeenCalledWith("g2");
+  expect(mocks.dashboard).toHaveBeenCalledWith(`/api/events/${EVENT.id}/congregations/g2/dashboard`);
+  expect(mocks.passengers).toHaveBeenCalledWith(`/api/events/${EVENT.id}/congregations/g2/passengers`);
+  expect(mocks.members).toHaveBeenCalledWith("/api/congregations/g2/team/members");
   expect(screen.getByRole("link", { name: "Gerenciar a equipe" })).toBeInTheDocument();
   expect(screen.queryByText(/Você é assistente/)).not.toBeInTheDocument();
 });

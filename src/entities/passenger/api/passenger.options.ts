@@ -1,11 +1,14 @@
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys, readPaths, type PaginatedResponse } from "@/shared/api";
 
-import { fetchCircuitPassengers, fetchPassenger, fetchPassengers } from "./passenger.queries";
+import type { Passenger } from "../model";
+
+import { fetchPassenger } from "./passenger-detail.queries";
 
 export function passengerListOptions(congregationId: string, page: number, search: string) {
   return {
     queryKey: queryKeys.passengers.list(congregationId, page, search.trim()),
-    queryFn: () => fetchPassengers(congregationId, page, 10, search),
+    queryFn: () =>
+      fetchRead<PaginatedResponse<Passenger>>(readPaths.congregations.passengers(congregationId, { page, search })),
     enabled: Boolean(congregationId),
   } as const;
 }
@@ -13,7 +16,10 @@ export function passengerListOptions(congregationId: string, page: number, searc
 export function passengerListByCircuitOptions(circuitId: string, page: number, search: string, congregationId: string) {
   return {
     queryKey: queryKeys.passengers.listByCircuit(circuitId, page, search.trim(), congregationId),
-    queryFn: () => fetchCircuitPassengers(circuitId, page, 10, search, congregationId),
+    queryFn: () =>
+      fetchRead<PaginatedResponse<Passenger>>(
+        readPaths.circuits.passengers(circuitId, { page, search, congregationId }),
+      ),
     enabled: Boolean(circuitId),
   } as const;
 }

@@ -1,6 +1,7 @@
 "use server";
 
-import { fetchEvent, isEventVisibleTo, toEventViewer, type Event } from "@/entities/event";
+import { isEventVisibleTo, toEventViewer, type Event } from "@/entities/event";
+import { fetchEvent } from "@/entities/event/api/event-detail-query/event-detail-query";
 import type { ActionResult } from "@/shared/api";
 import { SESSION_EXPIRED_MESSAGE } from "@/shared/auth";
 import { deleteSession, getSession } from "@/shared/auth/session";

@@ -1,33 +1,24 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-import { fetchEventPassengersFinancial } from "./event-passenger.queries";
+import { beforeEach, expect, it, vi } from "vitest";
 
 const httpClientMock = vi.hoisted(() => vi.fn());
 
-vi.mock("@/shared/api/http-client", () => ({
-  endpoints: {
-    eventPassengers: {
-      list: (eventId: string) => `/events/${eventId}/passengers`,
-    },
-  },
+vi.mock("@/shared/api/http-client", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
   httpClient: httpClientMock,
 }));
 
-describe("fetchEventPassengersFinancial", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    httpClientMock.mockResolvedValue({ data: [], meta: {}, financialSummary: {} });
-  });
+import { fetchEventPassenger, fetchEventPassengers } from "./event-passenger.queries";
 
-  it("envia page e limit, sem paymentStatus quando ausente", async () => {
-    await fetchEventPassengersFinancial("evt-1", 2);
+beforeEach(() => httpClientMock.mockResolvedValue({}));
 
-    expect(httpClientMock).toHaveBeenCalledWith("/events/evt-1/passengers?page=2&limit=10");
-  });
+it("busca a página pedida dos inscritos no evento", async () => {
+  await fetchEventPassengers("event-1", 2);
 
-  it("inclui paymentStatus quando informado", async () => {
-    await fetchEventPassengersFinancial("evt-1", 1, "PENDING");
+  expect(httpClientMock).toHaveBeenCalledWith("/events/event-1/passengers?page=2&limit=10");
+});
 
-    expect(httpClientMock).toHaveBeenCalledWith("/events/evt-1/passengers?page=1&limit=10&paymentStatus=PENDING");
-  });
+it("busca uma inscrição", async () => {
+  await fetchEventPassenger("ep-1");
+
+  expect(httpClientMock).toHaveBeenCalledWith("/event-passengers/ep-1");
 });

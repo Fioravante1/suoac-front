@@ -9,8 +9,9 @@ import { CongregationPassengersCard } from "./congregation-passengers-card";
 
 const mocks = vi.hoisted(() => ({ passengers: vi.fn() }));
 
-vi.mock("../../api/congregation-passengers/congregation-passengers-query", () => ({
-  fetchCongregationPassengers: mocks.passengers,
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: (await import("@/shared/read-testing")).createFetchRead({ "/passengers": mocks.passengers }),
 }));
 
 beforeEach(() => {

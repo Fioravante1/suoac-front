@@ -21,6 +21,5 @@ export {
   eventPassengerListOptions,
   eventPassengersFinancialOptions,
   financialSummaryOptions,
-  fetchFinancialSummary,
   fetchEventPassengersFinancial,
 } from "./api";

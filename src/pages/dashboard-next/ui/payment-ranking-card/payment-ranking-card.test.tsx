@@ -9,7 +9,10 @@ import { PaymentRankingCard } from "./payment-ranking-card";
 
 const mocks = vi.hoisted(() => ({ overview: vi.fn() }));
 
-vi.mock("../../api/event-overview/event-overview-query", () => ({ fetchEventOverview: mocks.overview }));
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: (await import("@/shared/read-testing")).createFetchRead({ "/overview": mocks.overview }),
+}));
 
 const TWELVE = buildCongregations([100, 95, 90, 85, 80, 70, 60, 50, 40, 30, 20, null]);
 
