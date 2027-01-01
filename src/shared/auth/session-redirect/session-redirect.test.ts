@@ -1,6 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-import { SESSION_EXPIRED_DIGEST, SESSION_EXPIRED_MESSAGE, PASSWORD_CHANGE_REQUIRED_MESSAGE } from "../constants";
+import {
+  PASSWORD_CHANGE_REQUIRED_CODE,
+  PASSWORD_CHANGE_REQUIRED_MESSAGE,
+  SESSION_EXPIRED_CODE,
+  SESSION_EXPIRED_DIGEST,
+  SESSION_EXPIRED_MESSAGE,
+} from "../constants";
 
 import {
   isSessionExpiredError,
@@ -50,6 +56,25 @@ describe("isSessionExpiredError", () => {
     expect(isSessionExpiredError("falha qualquer")).toBe(false);
     expect(isSessionExpiredError(null)).toBe(false);
     expect(isSessionExpiredError(undefined)).toBe(false);
+  });
+});
+
+describe("falha de uma ação", () => {
+  it("é reconhecida pelo código, com qualquer texto", () => {
+    expect(isSessionExpiredError({ success: false, error: "x", code: SESSION_EXPIRED_CODE })).toBe(true);
+    expect(isPasswordChangeRequiredError({ success: false, error: "x", code: PASSWORD_CHANGE_REQUIRED_CODE })).toBe(
+      true,
+    );
+  });
+
+  it("sem código, é reconhecida pelo texto", () => {
+    expect(isSessionExpiredError({ success: false, error: SESSION_EXPIRED_MESSAGE })).toBe(true);
+    expect(isPasswordChangeRequiredError({ success: false, error: PASSWORD_CHANGE_REQUIRED_MESSAGE })).toBe(true);
+  });
+
+  it("de outro tipo não redireciona", () => {
+    expect(redirectOnAuthError({ success: false, error: "Saldo excedido", code: "REFUND_EXCEEDED" })).toBe(false);
+    expect(mockLocationHref).not.toHaveBeenCalled();
   });
 });
 

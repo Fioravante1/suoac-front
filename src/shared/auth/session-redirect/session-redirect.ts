@@ -28,7 +28,13 @@
  */
 import { hardNavigate } from "@/shared/lib/navigation";
 
-import { SESSION_EXPIRED_DIGEST, SESSION_EXPIRED_MESSAGE, PASSWORD_CHANGE_REQUIRED_MESSAGE } from "../constants";
+import {
+  PASSWORD_CHANGE_REQUIRED_CODE,
+  PASSWORD_CHANGE_REQUIRED_MESSAGE,
+  SESSION_EXPIRED_CODE,
+  SESSION_EXPIRED_DIGEST,
+  SESSION_EXPIRED_MESSAGE,
+} from "../constants";
 
 const CHANGE_PASSWORD_PATH = "/change-password";
 
@@ -54,11 +60,24 @@ export function subscribeToSessionRedirect(listener: SessionRedirectListener): (
   };
 }
 
+/** O `code` da falha de uma ação (`ActionFailure`). */
+function hasFailureCode(error: unknown, code: string): boolean {
+  return typeof error === "object" && error !== null && "code" in error && error.code === code;
+}
+
+/** O texto do erro lançado, da falha de uma ação ou o próprio valor, quando já é texto. */
+function readErrorText(error: unknown): unknown {
+  if (error instanceof Error) return error.message;
+  if (typeof error === "object" && error !== null && "error" in error) return error.error;
+
+  return error;
+}
+
 /**
  * Indica se o erro representa uma sessão expirada.
  *
- * Aceita tanto um `Error` (caminho de query, que lança) quanto uma `string`
- * (caminho de mutation, que retorna `ActionResult.error`). A detecção por string
+ * Aceita a falha de uma ação (`ActionFailure`, pelo `code`), um `Error` (caminho de query, que
+ * lança) ou uma `string`, a rede para as ações que ainda não devolvem `code`. A detecção por string
  * é confiável em produção porque vem de um valor de retorno. No erro lançado por uma
  * Server Action, o Next.js troca a mensagem no build de prod e preserva o `digest`,
  * que `HttpError` preenche.
@@ -66,8 +85,7 @@ export function subscribeToSessionRedirect(listener: SessionRedirectListener): (
 export function isSessionExpiredError(error: unknown): boolean {
   if (error instanceof Error && "digest" in error && error.digest === SESSION_EXPIRED_DIGEST) return true;
 
-  const message = error instanceof Error ? error.message : error;
-  return message === SESSION_EXPIRED_MESSAGE;
+  return hasFailureCode(error, SESSION_EXPIRED_CODE) || readErrorText(error) === SESSION_EXPIRED_MESSAGE;
 }
 
 /**
@@ -115,12 +133,13 @@ export function leaveAfterSignOut(): void {
 
 /**
  * Indica se o erro representa a exigência de troca de senha obrigatória (403 do
- * backend em qualquer rota enquanto a flag estiver ativa). Aceita `Error`
- * (queries) ou `string` (ActionResult.error de mutations).
+ * backend em qualquer rota enquanto a flag estiver ativa). Aceita o mesmo que
+ * `isSessionExpiredError`.
  */
 export function isPasswordChangeRequiredError(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : error;
-  return message === PASSWORD_CHANGE_REQUIRED_MESSAGE;
+  return (
+    hasFailureCode(error, PASSWORD_CHANGE_REQUIRED_CODE) || readErrorText(error) === PASSWORD_CHANGE_REQUIRED_MESSAGE
+  );
 }
 
 /**
@@ -139,7 +158,7 @@ export function redirectToPasswordChangeRequired(): void {
 /**
  * Leva à tela certa quando o erro é de autenticação: sessão expirada ou troca de senha
  * obrigatória. Devolve `true` se redirecionou, para quem chama não mostrar o erro também.
- * Aceita `Error` (queries) ou `string` (`ActionResult.error` de mutations).
+ * Aceita `Error` (queries), a falha de uma ação ou `string`.
  */
 export function redirectOnAuthError(error: unknown): boolean {
   if (isSessionExpiredError(error)) {

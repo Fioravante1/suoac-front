@@ -20,6 +20,9 @@ export const RENEWAL_UNAVAILABLE_MESSAGE =
  */
 export const API_UNAVAILABLE_DIGEST = "SUOAC_API_UNAVAILABLE";
 
+/** O `code` da falha de uma Server Action quando a API nao respondeu. */
+export const API_UNAVAILABLE_CODE = "API_UNAVAILABLE";
+
 export function isApiUnavailableError(error: unknown): boolean {
   return error instanceof Error && "digest" in error && error.digest === API_UNAVAILABLE_DIGEST;
 }
