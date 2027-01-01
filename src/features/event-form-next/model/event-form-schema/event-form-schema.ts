@@ -11,7 +11,7 @@ import {
 } from "@/entities/event";
 
 const DATE_MESSAGE = "Informe uma data válida.";
-const TIME_MESSAGE = "Informe um horário no formato HH:mm.";
+export const TIME_MESSAGE = "Informe um horário no formato HH:mm.";
 const CURRENCY_REGEX = /^\d+(?:[,.]\d{1,2})?$/;
 const TIME_REGEX = /^\d{2}:\d{2}$/;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -100,6 +100,24 @@ export const eventFormSchema = z
       seen.add(day.date);
     });
   });
+
+/** Os campos que a edição envia. O tamanho do título e do local fica com a API, que devolve a mensagem do campo. */
+export const eventFieldChangesSchema = z
+  .object({
+    title: z.string(),
+    venue: z.string(),
+    ticketPrice: eventFormSchema.shape.ticketPrice,
+    registrationDeadline: eventFormSchema.shape.registrationDeadline,
+    paymentDeadline: eventFormSchema.shape.paymentDeadline,
+    observations: z.string(),
+    allCongregations: z.boolean(),
+    congregationIds: z.array(z.string()),
+  })
+  .partial();
+
+export const eventDayPayloadSchema = daySchema.pick({ date: true, departureTime: true, returnTime: true });
+
+export const eventDayTimesSchema = daySchema.pick({ departureTime: true, returnTime: true }).partial();
 
 export type EventFormValues = z.infer<typeof eventFormSchema>;
 export type EventFormDayValues = EventFormValues["days"][number];

@@ -7,4 +7,3 @@ export { publishEventAction } from "./publish-event-action";
 export { removeEventDayAction } from "./remove-event-day-action";
 export { updateEventAction } from "./update-event-action";
 export { updateEventDayAction } from "./update-event-day-action";
-export type { EventFormActionResult, EventFormFailure } from "./action-failure";

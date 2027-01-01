@@ -1,20 +1,17 @@
 "use server";
 
-import { endpoints, httpClient } from "@/shared/api/http-client";
-
 import type { EventDayInEvent } from "@/entities/event";
-
-import { toEventFormFailure, type EventFormActionResult } from "../action-failure";
+import { actionId, type ActionResult } from "@/shared/api";
+import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
 
 /** Cancela um dia de evento aberto; no último dia ativo a API cancela o evento junto. */
-export async function cancelEventDayAction(dayId: string): Promise<EventFormActionResult<EventDayInEvent>> {
-  if (!dayId) return { success: false, error: "Dia inválido." };
-
-  try {
-    const data = await httpClient<EventDayInEvent>(endpoints.eventDays.cancel(dayId), { method: "PATCH" });
-
-    return { success: true, data };
-  } catch (error) {
-    return toEventFormFailure(error, "Não foi possível cancelar o dia.");
-  }
+export async function cancelEventDayAction(dayId: string): Promise<ActionResult<EventDayInEvent>> {
+  return runAction({
+    schema: actionId("Dia inválido."),
+    input: dayId,
+    handler: (id) => httpClient<EventDayInEvent>(endpoints.eventDays.cancel(id), { method: "PATCH" }),
+    failureMessage: "Não foi possível cancelar o dia.",
+    withFieldErrors: true,
+  });
 }

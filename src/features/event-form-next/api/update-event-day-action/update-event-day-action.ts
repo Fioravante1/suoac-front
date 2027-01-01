@@ -1,34 +1,34 @@
 "use server";
 
-import { endpoints, httpClient } from "@/shared/api/http-client";
+import { z } from "zod";
 
 import type { EventDayInEvent } from "@/entities/event";
+import { actionId, actionPayload, type ActionResult } from "@/shared/api";
+import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
 
-import { toEventFormFailure, type EventFormActionResult } from "../action-failure";
+import { eventDayTimesSchema, TIME_MESSAGE } from "../../model/event-form-schema";
 import type { UpdateEventDayDto } from "../event-form-dto";
 
-const TIME_REGEX = /^\d{2}:\d{2}$/;
+const updateEventDayInput = z.object({
+  dayId: actionId("Dia inválido."),
+  times: actionPayload(eventDayTimesSchema, TIME_MESSAGE).refine(
+    (times) => Object.keys(times).length > 0,
+    "Nenhuma alteração detectada.",
+  ),
+});
 
 /** Altera os horários de um dia ativo de evento em rascunho ou aberto. */
 export async function updateEventDayAction(
   dayId: string,
   times: UpdateEventDayDto,
-): Promise<EventFormActionResult<EventDayInEvent>> {
-  if (!dayId) return { success: false, error: "Dia inválido." };
-
-  const hasInvalidTime = Object.values(times).some((time) => !TIME_REGEX.test(time));
-
-  if (hasInvalidTime) return { success: false, error: "Informe um horário no formato HH:mm." };
-  if (Object.keys(times).length === 0) return { success: false, error: "Nenhuma alteração detectada." };
-
-  try {
-    const data = await httpClient<EventDayInEvent>(endpoints.eventDays.update(dayId), {
-      method: "PATCH",
-      body: { ...times },
-    });
-
-    return { success: true, data };
-  } catch (error) {
-    return toEventFormFailure(error, "Não foi possível atualizar os horários.");
-  }
+): Promise<ActionResult<EventDayInEvent>> {
+  return runAction({
+    schema: updateEventDayInput,
+    input: { dayId, times },
+    handler: (input) =>
+      httpClient<EventDayInEvent>(endpoints.eventDays.update(input.dayId), { method: "PATCH", body: input.times }),
+    failureMessage: "Não foi possível atualizar os horários.",
+    withFieldErrors: true,
+  });
 }

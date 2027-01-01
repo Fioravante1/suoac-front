@@ -40,4 +40,13 @@ describe("publishEventAction", () => {
       status: 422,
     });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    httpClientMock.mockRejectedValue("rede");
+
+    expect(await publishEventAction("event-1")).toEqual({
+      success: false,
+      error: "Não foi possível abrir as inscrições.",
+    });
+  });
 });

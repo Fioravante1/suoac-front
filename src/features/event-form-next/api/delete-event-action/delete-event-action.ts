@@ -1,18 +1,16 @@
 "use server";
 
+import { actionId, type ActionResult } from "@/shared/api";
 import { endpoints, httpClient } from "@/shared/api/http-client";
-
-import { toEventFormFailure, type EventFormActionResult } from "../action-failure";
+import { runAction } from "@/shared/api/run-action";
 
 /** Exclui o rascunho. */
-export async function deleteEventAction(eventId: string): Promise<EventFormActionResult> {
-  if (!eventId) return { success: false, error: "Evento inválido." };
-
-  try {
-    await httpClient<void>(endpoints.events.delete(eventId), { method: "DELETE" });
-
-    return { success: true, data: undefined };
-  } catch (error) {
-    return toEventFormFailure(error, "Não foi possível excluir o evento.");
-  }
+export async function deleteEventAction(eventId: string): Promise<ActionResult> {
+  return runAction({
+    schema: actionId("Evento inválido."),
+    input: eventId,
+    handler: (id) => httpClient<void>(endpoints.events.delete(id), { method: "DELETE" }),
+    failureMessage: "Não foi possível excluir o evento.",
+    withFieldErrors: true,
+  });
 }

@@ -41,4 +41,26 @@ describe("updateEventAction", () => {
       status: 403,
     });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    httpClientMock.mockRejectedValue("rede");
+
+    expect(await updateEventAction("event-1", { title: "Novo" })).toEqual({
+      success: false,
+      error: "Não foi possível atualizar o evento.",
+    });
+  });
+
+  it.each([undefined, { title: 1 }, { ticketPrice: "dez" }, { registrationDeadline: "ontem" }])(
+    "recusa o corpo inválido sem chamar a API: %j",
+    async (payload) => {
+      httpClientMock.mockClear();
+
+      expect(await updateEventAction("event-1", payload as never)).toEqual({
+        success: false,
+        error: "Revise os campos destacados e tente novamente.",
+      });
+      expect(httpClientMock).not.toHaveBeenCalled();
+    },
+  );
 });

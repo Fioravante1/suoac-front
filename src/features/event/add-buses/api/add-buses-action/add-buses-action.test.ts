@@ -64,4 +64,17 @@ describe("addBusesAction", () => {
     expect(await addBusesAction("", payload)).toEqual({ success: false, error: "Evento inválido." });
     expect(mocks.httpClient).not.toHaveBeenCalled();
   });
+
+  it.each([undefined, { eventDayIds: [], quantity: 1 }, { eventDayIds: ["d1"], quantity: 51 }])(
+    "recusa o corpo inválido sem chamar a API: %j",
+    async (payload) => {
+      mocks.httpClient.mockClear();
+
+      expect(await addBusesAction("e1", payload as never)).toEqual({
+        success: false,
+        error: "Revise os campos destacados e tente novamente.",
+      });
+      expect(mocks.httpClient).not.toHaveBeenCalled();
+    },
+  );
 });

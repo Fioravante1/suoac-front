@@ -30,11 +30,10 @@ export function isValidQuantity(quantity: number): boolean {
 
 export type AddBusesFormValues = z.infer<typeof addBusesSchema>;
 
-export interface AddBusesPayload {
-  eventDayIds: string[];
-  quantity: number;
-  label?: string;
-}
+/** O corpo que a ação aceita: o do formulário, com o nome da empresa opcional. */
+export const addBusesPayloadSchema = addBusesSchema.partial({ label: true });
+
+export type AddBusesPayload = z.infer<typeof addBusesPayloadSchema>;
 
 /** O campo opcional vazio fica fora do envio. */
 export function toAddBusesPayload({ eventDayIds, quantity, label }: AddBusesFormValues): AddBusesPayload {

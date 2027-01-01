@@ -14,7 +14,7 @@ import {
   type EventType,
 } from "@/entities/event";
 import { financialSummaryOptions } from "@/entities/event-passenger";
-import { queryKeys, useQuery, useQueryClient } from "@/shared/api";
+import { invalidateEventChanged, useQuery, useQueryClient, type ActionFailure, type ActionResult } from "@/shared/api";
 import { redirectOnAuthError } from "@/shared/auth";
 import { useServerError } from "@/shared/lib";
 import { useToast } from "@/shared/ui/toast";
@@ -29,8 +29,6 @@ import {
   removeEventDayAction,
   updateEventAction,
   updateEventDayAction,
-  type EventFormActionResult,
-  type EventFormFailure,
 } from "../../api";
 import { filterActiveCongregationIds, sortCongregationIds } from "../event-congregations";
 import { buildNextDay } from "../event-form-days";
@@ -61,7 +59,7 @@ interface UseEventFormOptions {
   onFinished: () => void;
 }
 
-function toOutcome(result: EventFormActionResult<unknown>, createdDayId?: string): StepOutcome<EventFormFailure> {
+function toOutcome(result: ActionResult<unknown>, createdDayId?: string): StepOutcome<ActionFailure> {
   if (result.success) return { success: true, createdDayId };
 
   return { success: false, failure: result };
@@ -136,19 +134,6 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
     });
   }, [congregations, form]);
 
-  function refresh(options: { includeSelection?: boolean } = {}) {
-    queryClient.invalidateQueries({
-      queryKey: queryKeys.events.all,
-      predicate: (query) => options.includeSelection === true || query.queryKey[2] !== queryKeys.events.selected("")[2],
-    });
-    queryClient.invalidateQueries({ queryKey: queryKeys.eventDays.all });
-    // Dias, horários e cancelamentos aparecem na ocupação, e cancelar libera as poltronas.
-    queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
-    queryClient.invalidateQueries({ queryKey: queryKeys.congregations.all });
-    queryClient.invalidateQueries({ queryKey: queryKeys.financialSummary.all });
-    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-  }
-
   async function loadEvent(eventId: string, fallback: Event): Promise<Event> {
     try {
       return await queryClient.fetchQuery({ ...eventDetailOptions(eventId), staleTime: 0 });
@@ -157,8 +142,8 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
     }
   }
 
-  function showFailure(failure: EventFormFailure, scope: EventFormErrorScope) {
-    if (redirectOnAuthError(failure.error)) return;
+  function showFailure(failure: ActionFailure, scope: EventFormErrorScope) {
+    if (redirectOnAuthError(failure)) return;
 
     const { fieldErrors, generalMessage } = placeEventFormError(failure, scope);
 
@@ -202,7 +187,7 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
     const saved = await loadEvent(result.data.id, result.data);
 
     if (intent === "draft") {
-      refresh();
+      invalidateEventChanged(queryClient);
       onSaved(saved);
       toast.success("Rascunho salvo.");
       onFinished();
@@ -211,10 +196,12 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
 
     const published = await publishEventAction(saved.id);
 
-    refresh();
+    invalidateEventChanged(queryClient);
     onSaved(saved);
 
     if (!published.success) {
+      if (redirectOnAuthError(published)) return;
+
       adoptSavedEvent(saved);
       rootError.showServerError(
         `O evento foi salvo como rascunho, mas não foi possível abrir as inscrições: ${published.error}`,
@@ -227,7 +214,7 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
     onFinished();
   }
 
-  function executeStep(eventId: string, step: SaveStep): Promise<StepOutcome<EventFormFailure>> {
+  function executeStep(eventId: string, step: SaveStep): Promise<StepOutcome<ActionFailure>> {
     if (step.kind === "update-event") return updateEventAction(eventId, step.fields).then((r) => toOutcome(r));
     if (step.kind === "update-day") return updateEventDayAction(step.dayId, step.times).then((r) => toOutcome(r));
     if (step.kind === "remove-day") return removeEventDayAction(step.dayId).then((r) => toOutcome(r));
@@ -246,7 +233,7 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
     const result = await runSaveSteps(
       steps,
       (step) => executeStep(eventId, step),
-      (): EventFormFailure => ({ success: false, error: REFRESH_FAILURE }),
+      (): ActionFailure => ({ success: false, error: REFRESH_FAILURE }),
     );
 
     if (result.completed.length > 0) {
@@ -255,7 +242,7 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
         if (step.kind === "add-day" && createdDayId) form.setValue(`days.${step.rowIndex}.id`, createdDayId);
       });
       // Dia novo ou removido renumera os rótulos: o evento volta da API em vez de ser remendado.
-      refresh();
+      invalidateEventChanged(queryClient);
     }
 
     if (!result.ok) {
@@ -292,7 +279,7 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
   }
 
   async function runRiskAction(
-    action: () => Promise<EventFormActionResult<unknown>>,
+    action: () => Promise<ActionResult<unknown>>,
     fallbackMessage: string,
     onSuccess: () => void,
   ): Promise<boolean> {
@@ -303,7 +290,7 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
       const result = await action();
 
       if (!result.success) {
-        dialogError.showServerError(result.error, fallbackMessage);
+        dialogError.showServerError(result, fallbackMessage);
         return false;
       }
 
@@ -326,7 +313,7 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
           : Promise.resolve({ success: false, error: "Evento inválido." }),
       "Não foi possível excluir o evento.",
       () => {
-        refresh({ includeSelection: true });
+        invalidateEventChanged(queryClient, { deleted: true });
         toast.success("Evento excluído.");
         onFinished();
       },
@@ -342,7 +329,7 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
           : Promise.resolve({ success: false, error: "Evento inválido." }),
       "Não foi possível cancelar o evento.",
       () => {
-        refresh();
+        invalidateEventChanged(queryClient);
         toast.success("Evento cancelado.");
         onFinished();
       },
@@ -366,7 +353,7 @@ export function useEventForm({ event, circuitId, isCoordinator, onSaved, onFinis
             candidate.id === day.id ? { ...candidate, status: EVENT_DAY_STATUSES.CANCELLED } : candidate,
           ),
         }));
-        refresh();
+        invalidateEventChanged(queryClient);
         toast.success("Dia cancelado.");
         if (isLastActiveDay) onFinished();
       },
