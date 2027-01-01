@@ -1,18 +1,14 @@
 "use server";
 
-import type { ActionResult } from "@/shared/api";
+import { actionId, type ActionResult } from "@/shared/api";
 import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
 
-export async function deleteRefundAction(refundId: string): Promise<ActionResult<void>> {
-  if (!refundId) return { success: false, error: "Devolução inválida." };
-
-  try {
-    await httpClient<void>(endpoints.refunds.delete(refundId), { method: "DELETE" });
-
-    return { success: true, data: undefined };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Não foi possível estornar a devolução.";
-
-    return { success: false, error: message };
-  }
+export async function deleteRefundAction(refundId: string): Promise<ActionResult> {
+  return runAction({
+    schema: actionId("Devolução inválida."),
+    input: refundId,
+    handler: (id) => httpClient<void>(endpoints.refunds.delete(id), { method: "DELETE" }),
+    failureMessage: "Não foi possível estornar a devolução.",
+  });
 }

@@ -1,27 +1,28 @@
 "use server";
 
-import type { Payment } from "@/entities/payment";
-import { endpoints, httpClient } from "@/shared/api/http-client";
-import type { ActionResult } from "@/shared/api";
+import { z } from "zod";
 
-import type { CreatePaymentPayload } from "../model";
+import type { Payment } from "@/entities/payment";
+import { actionId, actionPayload, type ActionResult } from "@/shared/api";
+import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
+
+import { createPaymentPayloadSchema, type CreatePaymentPayload } from "../model";
+
+const registerPaymentInput = z.object({
+  eventPassengerId: actionId("Inscrição inválida."),
+  payload: actionPayload(createPaymentPayloadSchema),
+});
 
 export async function registerPaymentAction(
   eventPassengerId: string,
   payload: CreatePaymentPayload,
 ): Promise<ActionResult<Payment>> {
-  if (!eventPassengerId) return { success: false, error: "Inscrição inválida." };
-
-  try {
-    const data = await httpClient<Payment>(endpoints.payments.create(eventPassengerId), {
-      method: "POST",
-      body: payload as unknown as Record<string, unknown>,
-    });
-
-    return { success: true, data };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Não foi possível registrar o pagamento.";
-
-    return { success: false, error: message };
-  }
+  return runAction({
+    schema: registerPaymentInput,
+    input: { eventPassengerId, payload },
+    handler: (input) =>
+      httpClient<Payment>(endpoints.payments.create(input.eventPassengerId), { method: "POST", body: input.payload }),
+    failureMessage: "Não foi possível registrar o pagamento.",
+  });
 }

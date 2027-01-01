@@ -1,26 +1,31 @@
 "use server";
 
+import { z } from "zod";
+
 import type { EventPassenger } from "@/entities/event-passenger";
+import { actionId, type ActionResult } from "@/shared/api";
 import { endpoints, httpClient } from "@/shared/api/http-client";
-import type { ActionResult } from "@/shared/api";
+import { runAction } from "@/shared/api/run-action";
+
+const DAYS_MESSAGE = "Selecione pelo menos um dia.";
+
+const updateDaysInput = z.object({
+  eventPassengerId: actionId("Inscrição inválida."),
+  dayIds: z.array(z.string({ error: DAYS_MESSAGE }), { error: DAYS_MESSAGE }).min(1, DAYS_MESSAGE),
+});
 
 export async function updateEventPassengerDaysAction(
   eventPassengerId: string,
   dayIds: string[],
 ): Promise<ActionResult<EventPassenger>> {
-  if (!eventPassengerId) return { success: false, error: "Inscrição inválida." };
-  if (!dayIds.length) return { success: false, error: "Selecione pelo menos um dia." };
-
-  try {
-    const data = await httpClient<EventPassenger>(endpoints.eventPassengers.updateDays(eventPassengerId), {
-      method: "PATCH",
-      body: { dayIds },
-    });
-
-    return { success: true, data };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Não foi possível atualizar os dias.";
-
-    return { success: false, error: message };
-  }
+  return runAction({
+    schema: updateDaysInput,
+    input: { eventPassengerId, dayIds },
+    handler: (input) =>
+      httpClient<EventPassenger>(endpoints.eventPassengers.updateDays(input.eventPassengerId), {
+        method: "PATCH",
+        body: { dayIds: input.dayIds },
+      }),
+    failureMessage: "Não foi possível atualizar os dias.",
+  });
 }

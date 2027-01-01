@@ -90,4 +90,29 @@ describe("enrollPassengerAction", () => {
       body: payload,
     });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    httpClientMock.mockRejectedValue("rede");
+
+    expect(await enrollPassengerAction("event-1", { passengerId: "p-1" })).toEqual({
+      success: false,
+      error: "Não foi possível inscrever o passageiro.",
+    });
+  });
+
+  it.each([
+    undefined,
+    { name: "J" },
+    { rg: "ABC" },
+    { dayIds: "day-1" },
+    { payment: { amount: 0, paidAt: "2026-05-01T00:00:00.000Z" } },
+  ])("recusa o corpo inválido sem chamar a API: %j", async (payload) => {
+    httpClientMock.mockClear();
+
+    expect(await enrollPassengerAction("event-1", payload as never)).toEqual({
+      success: false,
+      error: "Revise os campos destacados e tente novamente.",
+    });
+    expect(httpClientMock).not.toHaveBeenCalled();
+  });
 });

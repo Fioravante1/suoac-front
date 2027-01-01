@@ -75,4 +75,20 @@ describe("registerPaymentAction", () => {
 
     expect(result).toEqual({ success: false, error: "Não foi possível registrar o pagamento." });
   });
+
+  it.each([
+    undefined,
+    {},
+    { amount: "10", paidAt: "2026-05-01T00:00:00.000Z" },
+    { amount: -1, paidAt: "2026-05-01T00:00:00.000Z" },
+    { amount: 10, paidAt: "ontem" },
+  ])("recusa o corpo inválido sem chamar a API: %j", async (payload) => {
+    httpClientMock.mockClear();
+
+    expect(await registerPaymentAction("ep-1", payload as never)).toEqual({
+      success: false,
+      error: "Revise os campos destacados e tente novamente.",
+    });
+    expect(httpClientMock).not.toHaveBeenCalled();
+  });
 });

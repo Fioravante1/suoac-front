@@ -9,7 +9,7 @@ import { paymentListOptions } from "@/entities/payment";
 import type { EventPassenger, PaymentStatus } from "@/entities/event-passenger";
 import { PAYMENT_STATUSES, PAYMENT_STATUS_BADGE_VARIANTS, PAYMENT_STATUS_LABELS } from "@/entities/event-passenger";
 import { EVENT_STATUSES, type Event } from "@/entities/event";
-import { useMutation, useQuery, useQueryClient, queryKeys } from "@/shared/api";
+import { useQuery } from "@/shared/api";
 import { isCircuitRole } from "@/shared/auth";
 import type { UserRole } from "@/shared/auth";
 import {
@@ -29,10 +29,8 @@ import { InfoCard } from "@/shared/ui/info-card";
 import { Modal } from "@/shared/ui/modal";
 import { Spinner } from "@/shared/ui/spinner";
 import { TextField } from "@/shared/ui/text-field";
-import { useToast } from "@/shared/ui/toast";
 
-import { registerPaymentAction } from "../../api/register-payment-action";
-import { deletePaymentAction } from "../../api/delete-payment-action";
+import { useDeletePaymentMutation, useRegisterPaymentMutation } from "../../api";
 import { registerPaymentSchema, toCreatePaymentPayload, type RegisterPaymentFormValues } from "../../model";
 
 import styles from "./passenger-payments-modal.module.css";
@@ -97,9 +95,10 @@ export function PassengerPaymentsModal({
   userRole,
 }: PassengerPaymentsModalProps) {
   const { serverError, clearServerError, showServerError } = useServerError();
-  const toast = useToast();
   const deleteConfirm = useModal<Payment>();
-  const queryClient = useQueryClient();
+  const paymentTarget = { eventId: event.id, eventPassengerId: eventPassenger.id };
+  const registerMutation = useRegisterPaymentMutation(paymentTarget);
+  const deleteMutation = useDeletePaymentMutation({ ...paymentTarget, onFinished: deleteConfirm.close });
 
   const remaining = subtractCurrency(eventPassenger.totalAmount, eventPassenger.paidAmount);
   const formVisibility = canShowPaymentForm(eventPassenger, event, userRole);
@@ -121,47 +120,16 @@ export function PassengerPaymentsModal({
 
   const { data: payments, isLoading: isLoadingPayments } = useQuery(paymentListOptions(eventPassenger.id));
 
-  function invalidateQueries() {
-    queryClient.invalidateQueries({ queryKey: queryKeys.payments.list(eventPassenger.id) });
-    queryClient.invalidateQueries({ queryKey: queryKeys.eventPassengers.all });
-    queryClient.invalidateQueries({ queryKey: queryKeys.events.detail(event.id) });
-    // Pagamentos alteram os totais financeiros agregados no dashboard e na página financeira.
-    // Marcamos como stale para refazer o fetch ao voltar, evitando exibir valores defasados.
-    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-    queryClient.invalidateQueries({ queryKey: queryKeys.financialSummary.all });
-    // O embarque do ônibus pinta cada poltrona pelo status do pagamento.
-    queryClient.invalidateQueries({ queryKey: queryKeys.buses.all });
-  }
-
-  const deleteMutation = useMutation({
-    mutationFn: (paymentId: string) => deletePaymentAction(paymentId),
-    onSuccess: (result, paymentId) => {
-      if (result.success) {
-        invalidateQueries();
-        deleteConfirm.close();
-        toast.success("Pagamento removido.");
-      } else {
-        deleteConfirm.close();
-        toast.error(result.error, {
-          action: { label: "Tentar novamente", onClick: () => deleteMutation.mutate(paymentId) },
-        });
-      }
-    },
-  });
-
   async function handleFormSubmit(values: RegisterPaymentFormValues) {
     clearServerError();
-    const payload = toCreatePaymentPayload(values);
-    const result = await registerPaymentAction(eventPassenger.id, payload);
+    const result = await registerMutation.mutateAsync(toCreatePaymentPayload(values));
 
     if (!result.success) {
-      showServerError(result.error);
+      showServerError(result);
       return;
     }
 
     reset({ amount: undefined, paidAt: getTodayDateString(), observations: "" });
-    invalidateQueries();
-    toast.success("Pagamento registrado.");
   }
 
   function handleConfirmDelete() {

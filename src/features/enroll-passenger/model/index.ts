@@ -1,5 +1,6 @@
 export {
   createEnrollPassengerSchema,
+  enrollPassengerPayloadSchema,
   enrollPassengerSchema,
   toEnrollPayload,
   type EnrollPassengerFormValues,

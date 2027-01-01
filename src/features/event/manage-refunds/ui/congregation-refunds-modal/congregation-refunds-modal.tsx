@@ -6,19 +6,20 @@ import { Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { REFUND_STATUSES, refundsListOptions, type CongregationRefundSummary, type Refund } from "@/entities/refund";
-import { queryKeys, useMutation, useQuery, useQueryClient } from "@/shared/api";
+import { useQuery } from "@/shared/api";
 import { useAuthPermissions } from "@/shared/auth";
 import { formatCurrency, formatDate, getTodayDateString, useServerError } from "@/shared/lib";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { ModalNext } from "@/shared/ui/modal-next";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { Spinner } from "@/shared/ui/spinner";
-import { useToast } from "@/shared/ui/toast";
 
-import { deleteRefundAction, registerRefundAction } from "../../api";
+import { useDeleteRefundMutation, useRegisterRefundMutation } from "../../api";
 import { createRegisterRefundSchema, toCreateRefundPayload, type RegisterRefundFormValues } from "../../model";
 
 import styles from "./congregation-refunds-modal.module.css";
+
+const REGISTER_FAILURE_MESSAGE = "Não foi possível registrar a devolução.";
 
 type CongregationRefundsModalProps = Readonly<{
   eventId: string;
@@ -27,8 +28,6 @@ type CongregationRefundsModalProps = Readonly<{
 }>;
 
 export function CongregationRefundsModal({ eventId, congregation, onClose }: CongregationRefundsModalProps) {
-  const queryClient = useQueryClient();
-  const toast = useToast();
   const { isCircuitUser } = useAuthPermissions();
   const { serverError, clearServerError, showServerError } = useServerError();
   const [refundToDelete, setRefundToDelete] = useState<Refund | null>(null);
@@ -77,55 +76,28 @@ export function CongregationRefundsModal({ eventId, congregation, onClose }: Con
     onClose();
   }
 
-  function invalidateQueries() {
-    void queryClient.invalidateQueries({ queryKey: queryKeys.refunds.all });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-  }
-
-  const createMutation = useMutation({
-    mutationFn: async (values: RegisterRefundFormValues) => {
-      if (!congregation) throw new Error("Congregação inválida.");
-      const result = await registerRefundAction(eventId, toCreateRefundPayload(congregation.congregationId, values));
-      if (!result.success) throw new Error(result.error);
-      return result.data;
-    },
-    onSuccess: (_data, variables) => {
+  const createMutation = useRegisterRefundMutation(eventId, {
+    onRegistered: ({ amount }) => {
       clearServerError();
-      invalidateQueries();
-      toast.success("Devolução registrada.");
-      const remaining = Math.max(0, Number((pendingValue - variables.amount).toFixed(2)));
       reset({
-        amount: remaining,
+        amount: Math.max(0, Number((pendingValue - amount).toFixed(2))),
         refundedAt: getTodayDateString(),
         observations: "",
       });
     },
-    onError: (error) => {
-      const message = error instanceof Error ? error.message : null;
-      showServerError(message, "Não foi possível registrar a devolução.");
-    },
+    onFailure: (failure) => showServerError(failure, REGISTER_FAILURE_MESSAGE),
   });
 
-  const deleteMutation = useMutation({
-    mutationFn: async (refundId: string) => {
-      const result = await deleteRefundAction(refundId);
-      if (!result.success) throw new Error(result.error);
-    },
-    onSuccess: () => {
+  const deleteMutation = useDeleteRefundMutation({
+    onDeleted: () => {
       clearServerError();
       setRefundToDelete(null);
-      invalidateQueries();
-      toast.success("Devolução estornada.");
-    },
-    onError: (error) => {
-      const message = error instanceof Error ? error.message : "Não foi possível estornar a devolução.";
-      toast.error(message);
     },
   });
 
   const onSubmit = handleSubmit((values) => {
     clearServerError();
-    createMutation.mutate(values);
+    createMutation.mutate(toCreateRefundPayload(congregationId, values));
   });
 
   return (

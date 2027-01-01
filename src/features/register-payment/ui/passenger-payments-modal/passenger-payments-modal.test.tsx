@@ -1,63 +1,47 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import type { ReactElement } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { fireEvent, render as renderUi, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EVENT_STATUSES, EVENT_TYPES, type Event } from "@/entities/event";
 import type { EventPassenger } from "@/entities/event-passenger";
 
+import { queryKeys } from "@/shared/api";
+
 import { PassengerPaymentsModal } from "./passenger-payments-modal";
 
-const mockInvalidateQueries = vi.fn();
-const mockMutate = vi.fn();
-
-vi.mock("@/shared/api", () => ({
-  useQuery: () => ({
-    data: [
-      {
-        id: "pay-1",
-        amount: "50",
-        paidAt: "2026-02-01T10:00:00.000Z",
-        observations: "Pix",
-        eventPassengerId: "ep-1",
-        registeredById: "user-1",
-        createdAt: "2026-02-01T10:00:00.000Z",
-      },
-      {
-        id: "pay-2",
-        amount: "25",
-        paidAt: "2026-01-15T10:00:00.000Z",
-        observations: null,
-        eventPassengerId: "ep-1",
-        registeredById: "user-1",
-        createdAt: "2026-01-15T10:00:00.000Z",
-      },
-    ],
-    isLoading: false,
-  }),
-  useMutation: ({ mutationFn }: { mutationFn: unknown }) => ({
-    mutate: mockMutate,
-    mutateAsync: mutationFn,
-    isPending: false,
-  }),
-  useQueryClient: () => ({
-    invalidateQueries: mockInvalidateQueries,
-  }),
-  queryKeys: {
-    payments: { list: (id: string) => ["payments", "list", id] },
-    eventPassengers: { all: ["event-passengers"] },
-    events: { detail: (id: string) => ["events", "detail", id] },
-    dashboard: { all: ["dashboard"] },
-    financialSummary: { all: ["financial-summary"] },
-    buses: { all: ["buses"] },
+const paymentsFixture = vi.hoisted(() => [
+  {
+    id: "pay-1",
+    amount: "50",
+    paidAt: "2026-02-01T10:00:00.000Z",
+    observations: "Pix",
+    eventPassengerId: "ep-1",
+    registeredById: "user-1",
+    createdAt: "2026-02-01T10:00:00.000Z",
   },
-}));
+  {
+    id: "pay-2",
+    amount: "25",
+    paidAt: "2026-01-15T10:00:00.000Z",
+    observations: null,
+    eventPassengerId: "ep-1",
+    registeredById: "user-1",
+    createdAt: "2026-01-15T10:00:00.000Z",
+  },
+]);
 
 vi.mock("@/entities/payment", () => ({
   paymentListOptions: (epId: string) => ({
     queryKey: ["payments", "list", epId],
-    queryFn: vi.fn(),
-    enabled: true,
+    queryFn: () => Promise.resolve(paymentsFixture),
+    initialData: paymentsFixture,
   }),
 }));
+
+function render(ui: ReactElement) {
+  return renderUi(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
+}
 
 const baseEvent: Event = {
   id: "event-1",
@@ -100,7 +84,10 @@ vi.mock("../../api/register-payment-action", () => ({
 }));
 
 describe("PassengerPaymentsModal", () => {
+  afterEach(() => vi.restoreAllMocks());
+
   it("atualiza as plantas dos ônibus, que mostram o status do pagamento, ao registrar", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     render(
       <PassengerPaymentsModal
         open
@@ -114,7 +101,7 @@ describe("PassengerPaymentsModal", () => {
     fireEvent.change(screen.getByLabelText("Valor (R$)"), { target: { value: "10" } });
     fireEvent.click(screen.getByRole("button", { name: /registrar pagamento/i }));
 
-    await waitFor(() => expect(mockInvalidateQueries).toHaveBeenCalledWith({ queryKey: ["buses"] }));
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.buses.all }));
   });
 
   it("renderiza info card com total, pago, restante e status", () => {
