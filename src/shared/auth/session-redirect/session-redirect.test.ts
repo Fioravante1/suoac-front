@@ -83,6 +83,18 @@ describe("conta trocada ou encerrada em outra aba", () => {
     unsubscribe();
   });
 
+  it("tira o foco do botão focado, que ainda aceitaria Enter", () => {
+    const button = document.createElement("button");
+    document.body.append(button);
+    button.focus();
+    expect(document.activeElement).toBe(button);
+
+    reloadAsCurrentAccount();
+
+    expect(document.activeElement).toBe(document.body);
+    button.remove();
+  });
+
   it("vai para a entrada quando a pessoa saiu, sem dizer que a sessão expirou", () => {
     leaveAfterSignOut();
 

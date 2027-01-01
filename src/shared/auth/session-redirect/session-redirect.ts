@@ -90,13 +90,15 @@ export function redirectToSessionExpired(): void {
 
 /**
  * Trava a tela e avisa quem mostra o motivo. O bloqueio vale na hora, sem esperar o React: ate o proximo
- * documento abrir, um clique aqui sairia em nome da conta nova.
+ * documento abrir, um clique aqui sairia em nome da conta nova. O foco sai junto porque o botao focado
+ * ainda aceita Enter por um instante depois do `inert`.
  */
 function leaveScreen(reason: SessionRedirectReason, path: string): void {
   if (isRedirecting || typeof window === "undefined") return;
 
   isRedirecting = true;
   document.body.inert = true;
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   listeners.forEach((listener) => listener(reason));
   hardNavigate(path);
 }
