@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { E2E_BASE_URL } from "./support/environment";
-import { THEMES, VIEWPORTS, fitViewportToContent, settleImages } from "./support/visual";
+import { THEMES, VIEWPORTS, fitViewportToContent, pinFooterYear, settleImages } from "./support/visual";
 
 /**
  * Regressao visual da tela de entrada (SUC-42), nos dois temas e nas tres
@@ -28,6 +28,7 @@ for (const theme of THEMES) {
       await page.evaluate(() => document.fonts.ready);
       await settleImages(page);
       await fitViewportToContent(page, viewport.width);
+      await pinFooterYear(page);
 
       await expect(page).toHaveScreenshot(`login-${theme}-${viewport.name}.png`);
     });
