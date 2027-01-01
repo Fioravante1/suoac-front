@@ -138,6 +138,32 @@ describe("SelectedEventProvider", () => {
     expect(mocks.fetchEvent).not.toHaveBeenCalled();
   });
 
+  it("a leitura que saiu antes da troca não traz de volta o evento anterior", async () => {
+    let finishStaleRead: (event: Event) => void = () => {};
+    mocks.fetchSelectedEvent.mockResolvedValueOnce(buildEvent());
+    mocks.fetchSelectedEvent.mockReturnValueOnce(
+      new Promise<Event>((resolve) => {
+        finishStaleRead = resolve;
+      }),
+    );
+    mocks.selectEventAction.mockResolvedValue({
+      success: true,
+      data: buildEvent({ id: "evt-2", title: "Congresso regional" }),
+    });
+
+    const queryClient = renderWithProvider(<SelectedEventProbe />);
+    await screen.findByText("evento: Assembleia de circuito");
+    act(() => {
+      void queryClient.invalidateQueries({ queryKey: ["suoac", "events", "selected"] });
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Trocar" }));
+    });
+    await act(async () => finishStaleRead(buildEvent()));
+
+    expect(screen.getByText("evento: Congresso regional")).toBeInTheDocument();
+  });
+
   it("mantém o evento quando a troca falha e devolve o erro a quem chamou", async () => {
     mocks.fetchSelectedEvent.mockResolvedValue(buildEvent());
     mocks.selectEventAction.mockResolvedValue({ success: false, error: "Evento não encontrado." });
