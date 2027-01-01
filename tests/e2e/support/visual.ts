@@ -52,6 +52,19 @@ export async function fitViewportToContent(page: Page, width: number): Promise<v
 }
 
 /**
+ * Troca o ano do rodape ("© 2027 SUOAC") pelo da baseline. Ele vem do relogio do servidor, que `freezeClock`
+ * nao alcanca: sem isso, a captura deixaria de bater a cada 1o de janeiro. Chamar logo antes da captura, com
+ * a pagina ja hidratada.
+ */
+export async function pinFooterYear(page: Page): Promise<void> {
+  const copyright = page.getByText(/^© \d{4} SUOAC$/);
+
+  await copyright.evaluate((element) => {
+    element.textContent = "© 2026 SUOAC";
+  });
+}
+
+/**
  * Deixa o navegador pintar dois quadros depois de a janela mudar de tamanho. A barra de baixo do
  * tablet e uma pilula com sombra e desfoque, e rasterizada no meio da mudanca ela diferia da
  * baseline em tons dos cantos (1 nivel em dezenas de pixels), de vez em quando.

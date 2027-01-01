@@ -9,8 +9,9 @@ import { TeamCard } from "./team-card";
 
 const mocks = vi.hoisted(() => ({ members: vi.fn() }));
 
-vi.mock("@/features/manage-congregation-team/api/team-members-query/team-members-query", () => ({
-  fetchTeamMembers: mocks.members,
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: (await import("@/shared/read-testing")).createFetchRead({ "/team/members": mocks.members }),
 }));
 
 beforeEach(() => {

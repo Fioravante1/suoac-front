@@ -11,13 +11,13 @@ vi.mock("next/link", () => ({
 }));
 
 import { EVENT_STATUSES, EVENT_TYPES } from "@/entities/event";
-import { fetchEvents, fetchEvent } from "@/entities/event/api/event.queries";
+import { fetchEvents } from "@/entities/event/api/event.queries";
 import { createEventAction } from "@/features/event/create-event/api";
 import { cancelEventAction } from "@/features/event/cancel-event";
 import { deleteEventAction } from "@/features/event/delete-event";
 import { publishEventAction } from "@/features/event/publish-event";
 import { updateEventAction } from "@/features/event/update-event/api";
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys } from "@/shared/api";
 
 import { EventsPage } from "./events-page";
 
@@ -59,7 +59,11 @@ vi.mock("@/shared/auth", async () => {
 
 vi.mock("@/entities/event/api/event.queries", () => ({
   fetchEvents: vi.fn(),
-  fetchEvent: vi.fn(),
+}));
+
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: vi.fn(),
 }));
 
 vi.mock("@/features/enroll-passenger", () => ({
@@ -103,7 +107,7 @@ function createWrapper() {
 }
 
 const fetchEventsMock = vi.mocked(fetchEvents);
-const fetchEventMock = vi.mocked(fetchEvent);
+const fetchEventMock = vi.mocked(fetchRead);
 const createEventActionMock = vi.mocked(createEventAction);
 const publishEventActionMock = vi.mocked(publishEventAction);
 const updateEventActionMock = vi.mocked(updateEventAction);

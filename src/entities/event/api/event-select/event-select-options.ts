@@ -1,19 +1,11 @@
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys, readPaths, type PaginatedResponse } from "@/shared/api";
 
-import { fetchEvents } from "../event.queries";
-
-/**
- * Limite de eventos carregados para popular seletores (dropdowns). Espelha o padrão de
- * `congregationSelectOptions`. Assume que um circuito não terá mais de 100 eventos no horizonte do
- * MVP (eventos são sazonais). Se esse limite deixar de valer, migrar para um endpoint dedicado de
- * seleção ou um seletor com busca/paginação sob demanda.
- */
-const SELECT_LIMIT = 100;
+import type { Event } from "../../model";
 
 export function eventSelectOptions(circuitId: string) {
   return {
     queryKey: queryKeys.events.select(circuitId),
-    queryFn: () => fetchEvents(circuitId, 1, SELECT_LIMIT),
+    queryFn: () => fetchRead<PaginatedResponse<Event>>(readPaths.circuits.selectableEvents(circuitId)),
     enabled: Boolean(circuitId),
   } as const;
 }

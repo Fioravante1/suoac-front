@@ -1,5 +1,6 @@
 "use server";
 
+// Tela v1: sai no corte do redesign (SUC-114). Leitura nova não usa Server Action.
 import { endpoints, httpClient } from "@/shared/api/http-client";
 import type { PaginatedResponse } from "@/shared/api/http-client";
 
@@ -13,8 +14,4 @@ export async function fetchEvents(
   const url = `${endpoints.events.list(circuitId)}?page=${page}&limit=${limit}`;
 
   return httpClient<PaginatedResponse<Event>>(url);
-}
-
-export async function fetchEvent(id: string): Promise<Event> {
-  return httpClient<Event>(endpoints.events.detail(id));
 }

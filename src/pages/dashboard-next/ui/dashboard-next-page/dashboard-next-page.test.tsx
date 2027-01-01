@@ -30,9 +30,14 @@ const mocks = vi.hoisted(() => ({
   useAuthPermissions: vi.fn(),
 }));
 
-vi.mock("@/entities/bus/api/bus-occupancy/bus-occupancy-query", () => ({ fetchEventOccupancy: mocks.occupancy }));
-vi.mock("../../api/dashboard-stats/dashboard-stats-query", () => ({ fetchDashboardStats: mocks.stats }));
-vi.mock("../../api/event-overview/event-overview-query", () => ({ fetchEventOverview: mocks.overview }));
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: (await import("@/shared/read-testing")).createFetchRead({
+    "/occupancy": mocks.occupancy,
+    "/stats": mocks.stats,
+    "/overview": mocks.overview,
+  }),
+}));
 vi.mock("@/features/select-event", () => ({ useSelectedEvent: mocks.useSelectedEvent }));
 vi.mock("@/shared/auth", () => ({ useAuthPermissions: mocks.useAuthPermissions }));
 vi.mock("@/features/event/add-buses", () => ({
@@ -112,8 +117,8 @@ describe("DashboardNextPage", () => {
     expect(screen.getByText("Ocupação de event-2, com cadastro")).toBeInTheDocument();
     expect(await screen.findByText("77")).toBeInTheDocument();
     expect(screen.queryByText("42")).not.toBeInTheDocument();
-    expect(mocks.stats).toHaveBeenLastCalledWith("event-2");
-    expect(mocks.overview).toHaveBeenLastCalledWith("event-2");
+    expect(mocks.stats).toHaveBeenLastCalledWith("/api/events/event-2/stats");
+    expect(mocks.overview).toHaveBeenLastCalledWith("/api/events/event-2/overview");
   });
 
   it("avisa a congregação de que não há evento, e deixa o carregando e o do circuito para o shell", () => {

@@ -1,6 +1,9 @@
-"use server";
+import "server-only";
+
+import { z } from "zod";
 
 import { endpoints, httpClient } from "@/shared/api/http-client";
+import { createReadHandler, readIdSchema } from "@/shared/api/read-handler";
 
 import type { TeamMemberSummary } from "../../model";
 
@@ -12,3 +15,7 @@ export async function fetchTeamMembers(congregationId: string): Promise<TeamMemb
 
   return members;
 }
+
+export const teamMembersHandler = createReadHandler(z.object({ congregationId: readIdSchema }), ({ congregationId }) =>
+  fetchTeamMembers(congregationId),
+);

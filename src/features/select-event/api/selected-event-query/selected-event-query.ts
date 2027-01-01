@@ -1,17 +1,14 @@
-"use server";
+import "server-only";
 
-import {
-  fetchCurrentEvent,
-  fetchEvent,
-  isEventVisibleTo,
-  toEventViewer,
-  type Event,
-  type EventViewer,
-} from "@/entities/event";
+import { z } from "zod";
+
+import { isEventVisibleTo, toEventViewer, type Event, type EventViewer } from "@/entities/event";
+import { fetchCurrentEvent } from "@/entities/event/api/current-event-query";
+import { fetchEvent } from "@/entities/event/api/event-detail-query/event-detail-query";
 import { HttpError } from "@/shared/api/http-client";
-import { SESSION_EXPIRED_MESSAGE } from "@/shared/auth";
+import { createReadHandler } from "@/shared/api/read-handler";
 import { PASSWORD_CHANGE_REQUIRED_MESSAGE } from "@/shared/auth/constants";
-import { deleteSession, getSession } from "@/shared/auth/session";
+import type { SessionUser } from "@/shared/auth/session";
 
 import { clearSelectedEventId, readSelectedEventId } from "../selected-event-cookie";
 
@@ -50,21 +47,11 @@ async function findSelectableEvent(eventId: string, viewer: EventViewer): Promis
  * enquanto ainda for visível para ele; senão, o evento atual do circuito pela regra
  * do evento padrão (SUC-120). `null` quando o circuito não tem evento atual.
  *
- * Roda como Server Action, e não durante a renderização do layout, porque a
- * renovação do access token grava cookie, o que o Next só permite em Server Action
- * e Route Handler. O circuito e o papel saem da sessão, nunca do navegador.
+ * Roda num Route Handler, e não durante a renderização do layout, porque a renovação do access
+ * token e a limpeza da escolha gravam cookie, o que o Next só permite em Server Action e Route
+ * Handler. O circuito e o papel saem da sessão, nunca do navegador.
  */
-export async function resolveSelectedEventAction(): Promise<Event | null> {
-  const session = await getSession();
-
-  if (!session) {
-    // Em produção o Next troca a mensagem do erro lançado por uma genérica, e a tela não
-    // reconhece a sessão expirada por ela. Apagar os cookies faz o layout voltar sem
-    // usuário, e o `SessionGuard` leva ao login.
-    await deleteSession();
-    throw new HttpError(401, SESSION_EXPIRED_MESSAGE);
-  }
-
+export async function fetchSelectedEvent(session: SessionUser): Promise<Event | null> {
   const viewer = toEventViewer(session);
   const selectedEventId = await readSelectedEventId(session.id);
   const selectedEvent = selectedEventId ? await findSelectableEvent(selectedEventId, viewer) : null;
@@ -78,3 +65,5 @@ export async function resolveSelectedEventAction(): Promise<Event | null> {
 
   return currentEvent && isEventVisibleTo(currentEvent, viewer) ? currentEvent : null;
 }
+
+export const selectedEventHandler = createReadHandler(z.object({}), (_params, session) => fetchSelectedEvent(session));

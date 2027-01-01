@@ -1,6 +1,6 @@
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys, readPaths } from "@/shared/api";
 
-import { fetchOwnCircuit } from "./own-circuit-query";
+import type { Circuit } from "../../model";
 
 /**
  * O `circuitId` da sessão só entra na chave do cache; a API descobre o circuito pelo token.
@@ -12,7 +12,7 @@ import { fetchOwnCircuit } from "./own-circuit-query";
 export function ownCircuitOptions(circuitId: string) {
   return {
     queryKey: queryKeys.circuits.own(circuitId),
-    queryFn: () => fetchOwnCircuit(),
+    queryFn: () => fetchRead<Circuit>(readPaths.circuits.own),
     enabled: Boolean(circuitId),
     throwOnError: false,
   } as const;

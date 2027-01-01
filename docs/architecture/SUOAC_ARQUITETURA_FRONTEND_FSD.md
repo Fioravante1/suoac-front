@@ -694,9 +694,9 @@ dominio. `shared/api` nao deve virar um monolito de requests.
 o access token; quem renova e o `httpClient`, e renovar grava cookie, o que o Next so permite em
 Server Action e Route Handler. Num Server Component, o token vencido rotacionaria o refresh token no
 backend sem o cookie novo ser gravado, e o usuario cairia da sessao. Por isso todo dado autenticado
-chega por Server Action consumida com TanStack Query. Ler cookie num Server Component continua
+chega por Route Handler consumido com TanStack Query (`fetchRead`). Ler cookie num Server Component continua
 permitido, como o tema faz. Exemplo: o evento selecionado do shell novo (`features/select-event`,
-SUC-104) le o proprio cookie dentro da Server Action que resolve o evento, nao no layout.
+SUC-104) le o proprio cookie dentro da rota que resolve o evento, nao no layout.
 
 ### 7.3 DTOs e mappers
 

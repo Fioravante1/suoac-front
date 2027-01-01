@@ -11,7 +11,10 @@ import { BusOccupancyCard } from "./bus-occupancy-card";
 
 const mocks = vi.hoisted(() => ({ fetchEventOccupancy: vi.fn() }));
 
-vi.mock("@/entities/bus/api/bus-occupancy/bus-occupancy-query", () => mocks);
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: mocks.fetchEventOccupancy,
+}));
 
 function setup() {
   const client = createQueryClient();
@@ -36,7 +39,7 @@ describe("BusOccupancyCard", () => {
     expect(screen.getByRole("status")).toBeInTheDocument();
     expect(await screen.findByRole("group", { name: "Dia do evento" })).toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    expect(mocks.fetchEventOccupancy).toHaveBeenCalledWith("event-1");
+    expect(mocks.fetchEventOccupancy).toHaveBeenCalledWith("/api/events/event-1/occupancy");
   });
 
   it("contém a falha no bloco e se recupera ao tentar de novo", async () => {

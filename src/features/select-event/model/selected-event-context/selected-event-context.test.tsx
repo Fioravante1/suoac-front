@@ -6,20 +6,19 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Event } from "@/entities/event";
 
 const mocks = vi.hoisted(() => ({
-  resolveSelectedEventAction: vi.fn(),
+  fetchSelectedEvent: vi.fn(),
   selectEventAction: vi.fn(),
   fetchEvent: vi.fn(),
 }));
 
-// O conteúdo do evento selecionado vem do detalhe, que busca por `fetchEvent`.
-vi.mock("@/entities/event/api/event.queries", () => ({ fetchEvent: mocks.fetchEvent, fetchEvents: vi.fn() }));
+// O conteúdo do evento selecionado vem do detalhe, que busca pela rota dele.
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: (path: string) => (path === "/api/events/selected" ? mocks.fetchSelectedEvent() : mocks.fetchEvent(path)),
+}));
 
 vi.mock("@/shared/auth", () => ({
   useAuthPermissions: () => ({ userCircuitId: "circuit-1" }),
-}));
-
-vi.mock("../../api/resolve-selected-event-action", () => ({
-  resolveSelectedEventAction: mocks.resolveSelectedEventAction,
 }));
 
 vi.mock("../../api/select-event-action", () => ({
@@ -103,7 +102,7 @@ describe("SelectedEventProvider", () => {
   });
 
   it("expõe o evento resolvido depois de carregar", async () => {
-    mocks.resolveSelectedEventAction.mockResolvedValue(buildEvent());
+    mocks.fetchSelectedEvent.mockResolvedValue(buildEvent());
 
     renderWithProvider(<SelectedEventProbe />);
 
@@ -112,7 +111,7 @@ describe("SelectedEventProvider", () => {
   });
 
   it("expõe null quando o circuito não tem evento atual", async () => {
-    mocks.resolveSelectedEventAction.mockResolvedValue(null);
+    mocks.fetchSelectedEvent.mockResolvedValue(null);
 
     renderWithProvider(<SelectedEventProbe />);
 
@@ -120,7 +119,7 @@ describe("SelectedEventProvider", () => {
   });
 
   it("troca o evento na hora, com o evento devolvido pela troca, sem resolver de novo", async () => {
-    mocks.resolveSelectedEventAction.mockResolvedValue(buildEvent());
+    mocks.fetchSelectedEvent.mockResolvedValue(buildEvent());
     mocks.selectEventAction.mockResolvedValue({
       success: true,
       data: buildEvent({ id: "evt-2", title: "Congresso regional" }),
@@ -135,12 +134,38 @@ describe("SelectedEventProvider", () => {
 
     expect(await screen.findByText("evento: Congresso regional")).toBeInTheDocument();
     expect(mocks.selectEventAction).toHaveBeenCalledWith("evt-2");
-    expect(mocks.resolveSelectedEventAction).toHaveBeenCalledTimes(1);
+    expect(mocks.fetchSelectedEvent).toHaveBeenCalledTimes(1);
     expect(mocks.fetchEvent).not.toHaveBeenCalled();
   });
 
+  it("a leitura que saiu antes da troca não traz de volta o evento anterior", async () => {
+    let finishStaleRead: (event: Event) => void = () => {};
+    mocks.fetchSelectedEvent.mockResolvedValueOnce(buildEvent());
+    mocks.fetchSelectedEvent.mockReturnValueOnce(
+      new Promise<Event>((resolve) => {
+        finishStaleRead = resolve;
+      }),
+    );
+    mocks.selectEventAction.mockResolvedValue({
+      success: true,
+      data: buildEvent({ id: "evt-2", title: "Congresso regional" }),
+    });
+
+    const queryClient = renderWithProvider(<SelectedEventProbe />);
+    await screen.findByText("evento: Assembleia de circuito");
+    act(() => {
+      void queryClient.invalidateQueries({ queryKey: ["suoac", "events", "selected"] });
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Trocar" }));
+    });
+    await act(async () => finishStaleRead(buildEvent()));
+
+    expect(screen.getByText("evento: Congresso regional")).toBeInTheDocument();
+  });
+
   it("mantém o evento quando a troca falha e devolve o erro a quem chamou", async () => {
-    mocks.resolveSelectedEventAction.mockResolvedValue(buildEvent());
+    mocks.fetchSelectedEvent.mockResolvedValue(buildEvent());
     mocks.selectEventAction.mockResolvedValue({ success: false, error: "Evento não encontrado." });
 
     renderWithProvider(<SelectedEventProbe />);
@@ -155,7 +180,7 @@ describe("SelectedEventProvider", () => {
   });
 
   it("devolve falha, sem rejeitar, quando a chamada da troca nem chega ao servidor", async () => {
-    mocks.resolveSelectedEventAction.mockResolvedValue(buildEvent());
+    mocks.fetchSelectedEvent.mockResolvedValue(buildEvent());
     mocks.selectEventAction.mockRejectedValue(new Error("Failed to fetch"));
 
     renderWithProvider(<SelectedEventProbe />);
@@ -170,7 +195,7 @@ describe("SelectedEventProvider", () => {
   });
 
   it("acompanha o detalhe do evento: quem altera o evento atualiza a faixa sem saber da seleção", async () => {
-    mocks.resolveSelectedEventAction.mockResolvedValue(buildEvent());
+    mocks.fetchSelectedEvent.mockResolvedValue(buildEvent());
     mocks.fetchEvent.mockResolvedValue(buildEvent({ title: "Assembleia com novo horário" }));
 
     const queryClient = renderWithProvider(<SelectedEventProbe />);
@@ -181,13 +206,13 @@ describe("SelectedEventProvider", () => {
     });
 
     expect(await screen.findByText("evento: Assembleia com novo horário")).toBeInTheDocument();
-    expect(mocks.fetchEvent).toHaveBeenCalledWith("evt-1");
-    expect(mocks.resolveSelectedEventAction).toHaveBeenCalledTimes(1);
+    expect(mocks.fetchEvent).toHaveBeenCalledWith("/api/events/evt-1");
+    expect(mocks.fetchSelectedEvent).toHaveBeenCalledTimes(1);
   });
 
   it("mantém o evento na tela, sem acender o erro, quando uma atualização em segundo plano falha", async () => {
-    mocks.resolveSelectedEventAction.mockResolvedValueOnce(buildEvent());
-    mocks.resolveSelectedEventAction.mockRejectedValueOnce(new Error("Network error"));
+    mocks.fetchSelectedEvent.mockResolvedValueOnce(buildEvent());
+    mocks.fetchSelectedEvent.mockRejectedValueOnce(new Error("Network error"));
     mocks.fetchEvent.mockRejectedValue(new Error("Network error"));
 
     const queryClient = renderWithProvider(<SelectedEventProbe />);
@@ -197,14 +222,14 @@ describe("SelectedEventProvider", () => {
       await queryClient.invalidateQueries({ queryKey: ["suoac", "events"] });
     });
 
-    expect(mocks.resolveSelectedEventAction).toHaveBeenCalledTimes(2);
+    expect(mocks.fetchSelectedEvent).toHaveBeenCalledTimes(2);
     expect(screen.getByText("evento: Assembleia de circuito")).toBeInTheDocument();
     expect(screen.queryByText("falhou")).not.toBeInTheDocument();
   });
 
   it("mostra a falha da resolução sem derrubar a árvore e deixa tentar de novo", async () => {
-    mocks.resolveSelectedEventAction.mockRejectedValueOnce(new Error("Network error"));
-    mocks.resolveSelectedEventAction.mockResolvedValueOnce(buildEvent());
+    mocks.fetchSelectedEvent.mockRejectedValueOnce(new Error("Network error"));
+    mocks.fetchSelectedEvent.mockResolvedValueOnce(buildEvent());
 
     renderWithProvider(<SelectedEventProbe />);
 

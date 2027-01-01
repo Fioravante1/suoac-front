@@ -12,7 +12,7 @@ describe("resumo do circuito", () => {
   it("busca pela rota do circuito e usa cache isolado", async () => {
     const summary = { activeCongregationCount: 20, activeCoordinatorCount: 18, pendingInvitationCount: 2 };
     mocks.httpClient.mockResolvedValue(summary);
-    expect(await circuitSummaryOptions("c1").queryFn()).toEqual(summary);
+    expect(await fetchCircuitSummary("c1")).toEqual(summary);
     expect(mocks.httpClient).toHaveBeenCalledWith("/circuits/c1/summary");
     expect(circuitSummaryOptions("c1").queryKey).toEqual(["suoac", "circuits", "summary", "c1"]);
     expect(circuitSummaryOptions("").enabled).toBe(false);

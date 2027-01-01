@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SESSION_EXPIRED_MESSAGE, PASSWORD_CHANGE_REQUIRED_MESSAGE } from "@/shared/auth/constants";
 import { resetSessionRedirect } from "@/shared/auth/session-redirect";
 
+import { fetchRead } from "../read-client";
 import { API_UNAVAILABLE_DIGEST } from "../request-timeout";
 
 import { createQueryClient } from "./query-client";
@@ -145,5 +146,35 @@ describe("query-client retry", () => {
       expect(retryFn(0, new Error("Network error"))).toBe(true);
       expect(retryFn(1, new Error("Network error"))).toBe(false);
     }
+  });
+});
+
+/** Um `fetch` não traz `digest`: a rota manda `code`, e o `ReadError` o põe no lugar. */
+describe("query-client com erro de leitura por rota", () => {
+  async function readWith(status: number, body: object): Promise<Error> {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(body, { status })));
+    const error = await fetchRead("/api/users/me").catch((reason: Error) => reason);
+    vi.unstubAllGlobals();
+
+    return error as Error;
+  }
+
+  it("leva ao login e à troca de senha", async () => {
+    const { config } = createQueryClient().getQueryCache();
+    config.onError?.(await readWith(401, { statusCode: 401, message: SESSION_EXPIRED_MESSAGE }), undefined!);
+    expect(mockLocationHref).toHaveBeenCalledWith(expect.stringContaining("/login?sessionExpired=true"));
+
+    resetSessionRedirect();
+    config.onError?.(await readWith(403, { statusCode: 403, message: PASSWORD_CHANGE_REQUIRED_MESSAGE }), undefined!);
+    expect(mockLocationHref).toHaveBeenLastCalledWith(expect.stringContaining("/change-password"));
+  });
+
+  it("não repete a leitura que já esperou o prazo inteiro", async () => {
+    const retry = createQueryClient().getDefaultOptions().queries?.retry as (count: number, error: Error) => boolean;
+
+    expect(retry(0, await readWith(504, { message: "A API não respondeu.", code: API_UNAVAILABLE_DIGEST }))).toBe(
+      false,
+    );
+    expect(retry(0, await readWith(429, { message: "Muitas tentativas." }))).toBe(true);
   });
 });

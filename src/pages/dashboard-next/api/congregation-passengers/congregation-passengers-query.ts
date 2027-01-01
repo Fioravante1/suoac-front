@@ -1,8 +1,11 @@
-"use server";
+import "server-only";
+
+import { z } from "zod";
 
 import type { EventPassenger } from "@/entities/event-passenger";
 import type { PaginatedResponse } from "@/shared/api/http-client";
 import { endpoints, httpClient } from "@/shared/api/http-client";
+import { createReadHandler, readIdSchema } from "@/shared/api/read-handler";
 
 import type { CongregationPassengers } from "../../model";
 
@@ -30,3 +33,8 @@ export async function fetchCongregationPassengers(
     })),
   };
 }
+
+export const congregationPassengersHandler = createReadHandler(
+  z.object({ eventId: readIdSchema, congregationId: readIdSchema }),
+  ({ eventId, congregationId }) => fetchCongregationPassengers(eventId, congregationId),
+);

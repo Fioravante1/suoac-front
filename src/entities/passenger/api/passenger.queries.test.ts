@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchCircuitPassengers, fetchPassenger, fetchPassengers } from "./passenger.queries";
+import { fetchPassenger } from "./passenger-detail.queries";
+import { fetchCircuitPassengers, fetchPassengers } from "./passenger.queries";
 
 const httpClientMock = vi.hoisted(() => vi.fn());
 

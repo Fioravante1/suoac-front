@@ -5,6 +5,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { routes } from "@/shared/config";
 import { toInternalPath } from "@/shared/lib/navigation";
 
+import { DEFER_RENEWAL_HEADER, RENEWAL_REQUIRED_CODE } from "../constants";
 import { refreshSession } from "../refresh-session";
 import type { RenewalOutcome } from "../renewal-outcome";
 import { requiresSession } from "../route-guard";
@@ -47,6 +48,9 @@ const RETRY_DELAYS_MS: readonly number[] = [300, 1_000];
  *
  * Quem renova tambem responde `307`: assim os cookies novos chegam ao navegador na hora, e nao so
  * quando a action terminar, e a outra aba os encontra na tentativa seguinte.
+ *
+ * A leitura que divide a renovacao com as outras da aba (`DEFER_RENEWAL_HEADER`) nao renova: e avisada, e
+ * tenta de novo depois. Sem o cabecalho, ou ja na segunda tentativa, vale o caminho acima.
  *
  * Trata ainda a entrada com `sessionExpired=true`: ela confere se a sessao acabou mesmo antes de mostrar
  * o formulario, e devolve a pessoa a pagina quando outra aba a manteve viva.
@@ -103,6 +107,10 @@ export async function renewSession(request: NextRequest): Promise<SessionRenewal
 
   if (!wasRefused && !mustConfirm && !isAccessTokenExpired(await getAccessToken())) return resume();
 
+  if (!attempt && defersRenewal(request)) {
+    return requireRenewal(withRenewalAttempt(url, { refusals: 0, userKey, refusedTokenKey: null }));
+  }
+
   // Token ja recusado nao volta a valer: so interessa saber se o navegador trouxe outro.
   const result = wasRefused ? null : await refreshSession();
 
@@ -126,6 +134,29 @@ function redirectTo(url: URL): SessionRenewal {
   response.headers.set("Cache-Control", "no-store");
 
   return { action: "respond", response };
+}
+
+/** O endereco leva a conta de quem leu, como o da requisicao refeita: outra conta nao recebe a resposta. */
+function requireRenewal({ pathname, search }: URL): SessionRenewal {
+  const response = NextResponse.json(
+    {
+      statusCode: 401,
+      message: "Renove a sessão e tente de novo.",
+      code: RENEWAL_REQUIRED_CODE,
+      retryPath: `${pathname}${search}`,
+    },
+    { status: 401, headers: { "Cache-Control": "no-store" } },
+  );
+
+  return { action: "respond", response };
+}
+
+function defersRenewal(request: NextRequest): boolean {
+  return (
+    request.method === "GET" &&
+    request.nextUrl.pathname.startsWith("/api/") &&
+    request.headers.has(DEFER_RENEWAL_HEADER)
+  );
 }
 
 /** Server Action de tela privada ou Route Handler: o que usa o token de acesso. */

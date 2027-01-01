@@ -64,8 +64,11 @@ export function SelectedEventProvider({ children }: SelectedEventProviderProps) 
     mutationFn: (eventId: string) => selectEventAction(eventId),
     // A troca já devolve o evento conferido: gravar direto no cache faz faixa, resumo e
     // abas mudarem na hora, sem esperar outra ida à API.
-    onSuccess: (result) => {
+    onSuccess: async (result) => {
       if (!result.success) return;
+
+      // A leitura não espera a troca terminar: uma que saiu antes dela traria de volta o evento anterior.
+      await queryClient.cancelQueries({ queryKey: selectionOptions.queryKey });
 
       queryClient.setQueryData(eventDetailOptions(result.data.id).queryKey, result.data);
       queryClient.setQueryData(selectionOptions.queryKey, result.data);

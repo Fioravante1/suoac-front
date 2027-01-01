@@ -21,6 +21,7 @@ export default defineConfig([
       "src/**/api/**/*-action.test.ts",
       "src/**/api/*.queries.ts",
       "src/**/api/**/*-query.ts",
+      "src/**/api/**/*-query.test.ts",
       // Proxies server-only consumidos por Route Handlers (ex.: exportação de PDF). Importam
       // módulos server-only (`http-client`, `session`) diretamente pela mesma razão das actions.
       "src/**/api/**/*-response.ts",

@@ -10,7 +10,7 @@ const CSP_HEADER = "Content-Security-Policy";
 /**
  * Next.js 16 Proxy (antigo Middleware). Compõe três concerns testáveis:
  *
- * 1. `renewSession` — renova o token vencido antes de uma Server Action ou exportação rodar, e faz o
+ * 1. `renewSession` — renova o token vencido antes de uma Server Action ou Route Handler rodar, e faz o
  *    navegador refazer a requisição com os cookies novos;
  * 2. `routeGuard` — gate de autenticação (lê o cookie de sessão assinado);
  * 3. CSP por nonce — gerada por requisição e aplicada às respostas que renderizam
@@ -18,7 +18,7 @@ const CSP_HEADER = "Content-Security-Policy";
  *    scripts no SSR). Headers de segurança estáticos ficam no `next.config.ts`.
  *
  * O `matcher` precisa ser literal estático para ser analisado em build-time.
- * Exclui assets do Next e arquivos com extensão. As rotas de API entram só pela renovação: fazem a
+ * Exclui assets do Next e arquivos com extensão. As rotas de `/api` entram só pela renovação: fazem a
  * própria checagem de sessão e respondem JSON, não devendo ser redirecionadas para a entrada.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
@@ -61,5 +61,5 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api|.*\\.\\w+$).*)", "/api/events/:path*"],
+  matcher: ["/((?!_next/static|_next/image|api|.*\\.\\w+$).*)", "/api/:path*"],
 };

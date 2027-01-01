@@ -1,17 +1,11 @@
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys, readPaths, type PaginatedResponse } from "@/shared/api";
 
-import {
-  fetchAllCircuitCongregations,
-  fetchCongregationEventStatus,
-  fetchCongregationEventStatuses,
-  fetchCongregations,
-  fetchCongregation,
-} from "./congregation.queries";
+import type { Congregation, CongregationEventStatus } from "../model/congregation";
 
 export function congregationListOptions(circuitId: string, page: number) {
   return {
     queryKey: queryKeys.congregations.list(circuitId, page),
-    queryFn: () => fetchCongregations(circuitId, page),
+    queryFn: () => fetchRead<PaginatedResponse<Congregation>>(readPaths.circuits.congregations(circuitId, page)),
     enabled: Boolean(circuitId),
   } as const;
 }
@@ -19,7 +13,7 @@ export function congregationListOptions(circuitId: string, page: number) {
 export function congregationSelectOptions(circuitId: string) {
   return {
     queryKey: queryKeys.congregations.select(circuitId),
-    queryFn: () => fetchAllCircuitCongregations(circuitId),
+    queryFn: () => fetchRead<PaginatedResponse<Congregation>>(readPaths.circuits.selectableCongregations(circuitId)),
     enabled: Boolean(circuitId),
   } as const;
 }
@@ -27,7 +21,7 @@ export function congregationSelectOptions(circuitId: string) {
 export function congregationDetailOptions(id: string) {
   return {
     queryKey: queryKeys.congregations.detail(id),
-    queryFn: () => fetchCongregation(id),
+    queryFn: () => fetchRead<Congregation>(readPaths.congregations.detail(id)),
     enabled: Boolean(id),
   } as const;
 }
@@ -35,7 +29,7 @@ export function congregationDetailOptions(id: string) {
 export function congregationEventStatusesOptions(eventId: string) {
   return {
     queryKey: queryKeys.congregations.eventStatuses(eventId),
-    queryFn: () => fetchCongregationEventStatuses(eventId),
+    queryFn: () => fetchRead<CongregationEventStatus[]>(readPaths.events.congregationStatuses(eventId)),
     enabled: Boolean(eventId),
   } as const;
 }
@@ -43,7 +37,7 @@ export function congregationEventStatusesOptions(eventId: string) {
 export function congregationEventStatusOptions(eventId: string, congregationId: string) {
   return {
     queryKey: queryKeys.congregations.eventStatus(eventId, congregationId),
-    queryFn: () => fetchCongregationEventStatus(eventId, congregationId),
+    queryFn: () => fetchRead<CongregationEventStatus>(readPaths.events.congregationStatus(eventId, congregationId)),
     enabled: Boolean(eventId && congregationId),
   } as const;
 }

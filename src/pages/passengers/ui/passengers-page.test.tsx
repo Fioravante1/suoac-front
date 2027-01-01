@@ -3,7 +3,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchCircuitPassengers, fetchPassengers } from "@/entities/passenger/api";
 import { updatePassengerAction } from "@/features/update-passenger";
 import { queryKeys } from "@/shared/api";
 
@@ -21,6 +20,8 @@ const authMock = vi.hoisted(() => ({
   },
 }));
 
+const mocks = vi.hoisted(() => ({ fetchPassengers: vi.fn(), fetchCircuitPassengers: vi.fn() }));
+
 vi.mock("@/shared/auth", async () => {
   const actual = await vi.importActual<typeof import("@/shared/auth")>("@/shared/auth");
 
@@ -36,16 +37,14 @@ vi.mock("@/shared/auth", async () => {
 vi.mock("@/entities/passenger/api", () => ({
   passengerListOptions: (congregationId: string, page: number, search: string) => ({
     queryKey: ["passengers", "list", congregationId, page, search],
-    queryFn: () => fetchPassengers(congregationId, page, 10, search),
+    queryFn: () => mocks.fetchPassengers(congregationId, page, 10, search),
     enabled: Boolean(congregationId),
   }),
   passengerListByCircuitOptions: (circuitId: string, page: number, search: string, congregationId: string) => ({
     queryKey: ["passengers", "listByCircuit", circuitId, page, search, congregationId],
-    queryFn: () => fetchCircuitPassengers(circuitId, page, 10, search, congregationId),
+    queryFn: () => mocks.fetchCircuitPassengers(circuitId, page, 10, search, congregationId),
     enabled: Boolean(circuitId),
   }),
-  fetchPassengers: vi.fn(),
-  fetchCircuitPassengers: vi.fn(),
 }));
 
 vi.mock("@/entities/congregation/api", () => ({
@@ -89,8 +88,7 @@ function createWrapper() {
   };
 }
 
-const fetchPassengersMock = vi.mocked(fetchPassengers);
-const fetchCircuitPassengersMock = vi.mocked(fetchCircuitPassengers);
+const { fetchPassengers: fetchPassengersMock, fetchCircuitPassengers: fetchCircuitPassengersMock } = mocks;
 
 describe("PassengersPage", () => {
   beforeEach(() => {

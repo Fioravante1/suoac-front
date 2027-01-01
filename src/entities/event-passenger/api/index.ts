@@ -1,7 +1,7 @@
-export { fetchEventPassenger, fetchEventPassengers, fetchEventPassengersFinancial } from "./event-passenger.queries";
+export { fetchEventPassengersFinancial } from "./event-passenger-financial.queries";
 export {
   eventPassengerDetailOptions,
   eventPassengerListOptions,
   eventPassengersFinancialOptions,
 } from "./event-passenger.options";
-export { fetchFinancialSummary, financialSummaryOptions } from "./financial-summary";
+export { financialSummaryOptions } from "./financial-summary";

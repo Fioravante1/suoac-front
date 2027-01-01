@@ -1,10 +1,8 @@
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 
 import { queryKeys } from "@/shared/api";
 
 import { congregationDashboardOptions } from "./congregation-dashboard-options";
-
-vi.mock("./congregation-dashboard-query", () => ({ fetchCongregationDashboard: vi.fn() }));
 
 it("separa por congregação, é invalidada com o painel e só consulta com os dois ids", () => {
   const { queryKey, enabled } = congregationDashboardOptions("event-1", "g1");

@@ -14,6 +14,8 @@ const refreshSession = vi.hoisted(() => vi.fn());
 vi.mock("../session", () => session);
 vi.mock("../refresh-session", () => ({ refreshSession }));
 
+import { DEFER_RENEWAL_HEADER, RENEWAL_REQUIRED_CODE } from "../constants";
+
 import { renewSession, type SessionRenewal } from "./renew-session";
 
 function tokenExpiringIn(seconds: number): string {
@@ -153,6 +155,66 @@ describe("renewSession", () => {
     session.getSession.mockResolvedValue(null);
 
     expect(await renewSession(serverAction())).toEqual(PROCEED);
+  });
+});
+
+describe("renewSession na leitura que divide a renovação", () => {
+  function deferredRead(address: string): NextRequest {
+    return new NextRequest(new URL(address, "https://suoac.test"), { headers: { [DEFER_RENEWAL_HEADER]: "1" } });
+  }
+
+  async function readRetryPath(): Promise<string> {
+    const renewal = await renewSession(deferredRead("/api/events/e1/passengers?page=2"));
+    if (renewal.action !== "respond") throw new Error("A leitura seguiu com o token vencido.");
+    const body = await renewal.response.json();
+
+    expect(renewal.response.status).toBe(401);
+    expect(renewal.response.headers.get("cache-control")).toBe("no-store");
+    expect(body).toMatchObject({ statusCode: 401, code: RENEWAL_REQUIRED_CODE });
+
+    return body.retryPath;
+  }
+
+  it("com o token vencido, avisa sem renovar nem expor o token ou a conta", async () => {
+    browserSends(EXPIRED, "r1");
+
+    const retryPath = await readRetryPath();
+
+    expect(refreshSession).not.toHaveBeenCalled();
+    expect(retryPath).toMatch(/^\/api\/events\/e1\/passengers\?page=2&_renewal=0\.[\w-]{16}$/);
+    expect(retryPath).not.toContain("user-1");
+  });
+
+  it("com o token válido, segue", async () => {
+    browserSends(VALID, "r1");
+
+    expect(await renewSession(deferredRead("/api/users/me"))).toEqual(PROCEED);
+  });
+
+  it("a segunda tentativa nunca renova nem é avisada outra vez, mesmo que o token pareça vencido", async () => {
+    browserSends(EXPIRED, "r1");
+    const retryPath = await readRetryPath();
+
+    expect(await renewSession(deferredRead(retryPath))).toMatchObject({ action: "continue", outcome: null });
+    expect(refreshSession).not.toHaveBeenCalled();
+  });
+
+  it("a segunda tentativa não lê em nome da conta que entrou na outra aba", async () => {
+    browserSends(EXPIRED, "r1");
+    const retryPath = await readRetryPath();
+
+    browserSends(VALID, "r9", "user-2");
+
+    expect(await renewSession(get(retryPath))).toMatchObject({ action: "continue", outcome: "other-account" });
+  });
+
+  it("o cabeçalho não vale para Server Action", async () => {
+    browserSends(EXPIRED, "r1");
+    refreshSession.mockResolvedValue({ status: "renewed", accessToken: VALID });
+    const request = serverAction();
+    request.headers.set(DEFER_RENEWAL_HEADER, "1");
+
+    expect(replayUrl(await renewSession(request))).toContain("/events?page=2&_renewal=0.");
   });
 });
 

@@ -1,4 +1,4 @@
-export { fetchRefunds, fetchRefundsSummary, refundsListOptions, refundsSummaryOptions } from "./api";
+export { refundsListOptions, refundsSummaryOptions } from "./api";
 export {
   REFUND_STATUSES,
   REFUND_STATUS_LABELS,

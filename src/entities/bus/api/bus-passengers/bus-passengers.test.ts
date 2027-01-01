@@ -31,7 +31,7 @@ describe("passageiros do ônibus", () => {
       passengers: [{ ...passenger, congregation: { id: "c-1", name: "Jardim Paulista" } }],
     });
 
-    await expect(busPassengersOptions("bus-3").queryFn()).resolves.toEqual({
+    await expect(fetchBusPassengers("bus-3")).resolves.toEqual({
       bus,
       day: { id: "day-1", ...schedule },
       passengers: [{ ...passenger, congregationName: "Jardim Paulista" }],

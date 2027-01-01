@@ -1,6 +1,6 @@
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys, readPaths } from "@/shared/api";
 
-import { fetchCircuitSummary } from "./circuit-summary-query";
+import type { CircuitSummary } from "../../model";
 
 /**
  * Isola as contagens por circuito e deixa falhas com o card, que oferece nova tentativa.
@@ -8,7 +8,7 @@ import { fetchCircuitSummary } from "./circuit-summary-query";
 export function circuitSummaryOptions(circuitId: string) {
   return {
     queryKey: queryKeys.circuits.summary(circuitId),
-    queryFn: () => fetchCircuitSummary(circuitId),
+    queryFn: () => fetchRead<CircuitSummary>(readPaths.circuits.summary(circuitId)),
     enabled: Boolean(circuitId),
     throwOnError: false,
   } as const;

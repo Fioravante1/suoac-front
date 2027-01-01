@@ -3,8 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CongregationsPage } from "./congregations-page";
-import { fetchCongregations } from "@/entities/congregation/api/congregation.queries";
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys } from "@/shared/api";
 import { createCongregationAction } from "../api/create-congregation-action";
 import { deleteCongregationAction } from "../api/delete-congregation-action";
 import { updateCongregationAction } from "../api/update-congregation-action";
@@ -32,8 +31,9 @@ vi.mock("@/shared/auth", () => ({
   }),
 }));
 
-vi.mock("@/entities/congregation/api/congregation.queries", () => ({
-  fetchCongregations: vi.fn(),
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: vi.fn(),
 }));
 
 vi.mock("../api/create-congregation-action", () => ({
@@ -73,7 +73,7 @@ const congregation = {
   updatedAt: "2026-01-01T00:00:00.000Z",
 };
 
-const fetchCongregationsMock = vi.mocked(fetchCongregations);
+const fetchCongregationsMock = vi.mocked(fetchRead);
 
 describe("CongregationsPage", () => {
   beforeEach(() => {

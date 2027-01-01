@@ -1,6 +1,6 @@
-import { queryKeys } from "@/shared/api";
+import { fetchRead, queryKeys, readPaths } from "@/shared/api";
 
-import { fetchMyProfile } from "./my-profile-query";
+import type { UserProfile } from "../../model/user";
 
 /**
  * O `userId` entra apenas na chave do cache; a API identifica o usuário pelo token.
@@ -9,7 +9,7 @@ import { fetchMyProfile } from "./my-profile-query";
 export function myProfileOptions(userId: string) {
   return {
     queryKey: queryKeys.users.me(userId),
-    queryFn: () => fetchMyProfile(),
+    queryFn: () => fetchRead<UserProfile>(readPaths.users.me),
     enabled: Boolean(userId),
     throwOnError: false,
   } as const;

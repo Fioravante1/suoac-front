@@ -5,14 +5,11 @@ import {
   congregationEventStatusesOptions,
   congregationSelectOptions,
 } from "./congregation.options";
-import { fetchAllCircuitCongregations, fetchCongregationEventStatuses } from "./congregation.queries";
+const fetchRead = vi.hoisted(() => vi.fn());
 
-vi.mock("./congregation.queries", () => ({
-  fetchAllCircuitCongregations: vi.fn(),
-  fetchCongregations: vi.fn(),
-  fetchCongregation: vi.fn(),
-  fetchCongregationEventStatuses: vi.fn(),
-  fetchCongregationEventStatus: vi.fn(),
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: fetchRead,
 }));
 
 describe("congregationSelectOptions", () => {
@@ -23,7 +20,7 @@ describe("congregationSelectOptions", () => {
     expect(options.enabled).toBe(true);
 
     await options.queryFn();
-    expect(fetchAllCircuitCongregations).toHaveBeenCalledWith("circuit-1");
+    expect(fetchRead).toHaveBeenCalledWith("/api/circuits/circuit-1/congregations/selectable");
   });
 
   it("desabilita sem circuito", () => {
@@ -40,7 +37,7 @@ describe("congregationEventStatusesOptions", () => {
 
     await options.queryFn();
 
-    expect(fetchCongregationEventStatuses).toHaveBeenCalledWith("event-1");
+    expect(fetchRead).toHaveBeenCalledWith("/api/events/event-1/congregation-statuses");
   });
 
   it("não consulta sem evento", () => {

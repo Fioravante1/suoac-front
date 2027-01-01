@@ -9,8 +9,13 @@ import { AttentionCard } from "./attention-card";
 
 const mocks = vi.hoisted(() => ({ occupancy: vi.fn(), overview: vi.fn() }));
 
-vi.mock("@/entities/bus/api/bus-occupancy/bus-occupancy-query", () => ({ fetchEventOccupancy: mocks.occupancy }));
-vi.mock("../../api/event-overview/event-overview-query", () => ({ fetchEventOverview: mocks.overview }));
+vi.mock("@/shared/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/api")>()),
+  fetchRead: (await import("@/shared/read-testing")).createFetchRead({
+    "/occupancy": mocks.occupancy,
+    "/overview": mocks.overview,
+  }),
+}));
 
 const WITHOUT_SEAT = {
   type: "PASSENGERS_WITHOUT_SEAT",

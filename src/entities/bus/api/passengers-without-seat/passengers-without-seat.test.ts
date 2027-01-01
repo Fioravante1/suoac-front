@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { passengersWithoutSeatOptions } from "./passengers-without-seat-options";
+import { fetchPassengersWithoutSeat } from "./passengers-without-seat-query";
 
 const mocks = vi.hoisted(() => ({ httpClient: vi.fn() }));
 
@@ -20,7 +21,7 @@ describe("passageiros sem poltrona", () => {
       meta,
     });
 
-    await expect(passengersWithoutSeatOptions("event-1", "day-1", 2).queryFn()).resolves.toEqual({
+    await expect(fetchPassengersWithoutSeat("event-1", "day-1", 2)).resolves.toEqual({
       data: [{ ...passenger, congregationName: "Jardim das Flores" }],
       meta,
     });

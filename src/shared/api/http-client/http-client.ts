@@ -118,7 +118,7 @@ async function performRequest(
  * Trata o que o proxy concluiu ao renovar a sessao desta requisicao (`renewSession`). So a sessao dada
  * por encerrada apaga os cookies: nos outros casos eles sao de outra conta, ou podem valer.
  */
-async function assertRenewalSucceeded(): Promise<void> {
+export async function assertRenewalSucceeded(): Promise<void> {
   const outcome = await readRenewalOutcome();
 
   if (outcome === null) return;

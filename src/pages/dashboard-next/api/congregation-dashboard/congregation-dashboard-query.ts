@@ -1,7 +1,10 @@
-"use server";
+import "server-only";
+
+import { z } from "zod";
 
 import { EVENT_DAY_STATUSES, type EventDayStatus } from "@/entities/event";
 import { endpoints, httpClient } from "@/shared/api/http-client";
+import { createReadHandler, readIdSchema } from "@/shared/api/read-handler";
 
 import type { CongregationDashboard } from "../../model";
 
@@ -41,3 +44,8 @@ export async function fetchCongregationDashboard(
       })),
   };
 }
+
+export const congregationDashboardHandler = createReadHandler(
+  z.object({ eventId: readIdSchema, congregationId: readIdSchema }),
+  ({ eventId, congregationId }) => fetchCongregationDashboard(eventId, congregationId),
+);
