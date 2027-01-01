@@ -441,11 +441,11 @@ tokens como sempre.
 
 Cada requisicao so enxerga os cookies que o navegador mandou nela. Quando duas abas renovam juntas, a
 recusada nao tem como ler, no servidor, os cookies que a outra acabou de receber: so uma requisicao nova
-os traz. Por isso a renovacao acontece no proxy (`renewSession`), antes de a Server Action ou a
-exportacao rodar:
+os traz. Por isso a renovacao acontece no proxy (`renewSession`), antes de a Server Action ou o
+Route Handler rodar:
 
 ```txt
-Server Action ou exportacao com o token de acesso vencido
+Server Action ou Route Handler com o token de acesso vencido
   ├─ API renova         → 307 para o mesmo endereco, com os cookies novos
   ├─ API recusa         → espera (300 ms, depois 1 s) e 307 para o mesmo endereco
   │    ├─ voltou com outro token, da mesma conta → a requisicao segue
@@ -457,6 +457,23 @@ Server Action ou exportacao com o token de acesso vencido
 O `307` faz o navegador reenviar metodo, corpo e cabecalhos. Como nada rodou ainda, nenhuma alteracao e
 feita duas vezes. A tentativa vai no parametro `_renewal` do endereco (resumos da conta e do token, nunca
 os valores), e o proxy o retira antes de a requisicao seguir.
+
+As leituras de uma tela saem juntas (SUC-180) e dividem uma renovacao, porque a API limita `/auth/refresh`
+por IP, somado ao login:
+
+```txt
+fetchRead (cabecalho x-suoac-defer-renewal), com o token vencido
+  → o proxy nao renova: 401 SUOAC_RENEWAL_REQUIRED, com o endereco para tentar de novo
+  → a primeira chama GET /api/auth/renewal, e as outras esperam por ela
+       ├─ o proxy renova pelo caminho acima → cada leitura tenta de novo, uma vez
+       └─ recusada ou sem resposta          → todas recebem o mesmo erro, tratado como sempre
+```
+
+Quem decide que o token venceu e o servidor: o navegador nao recebe o token nem o horario dele. A segunda
+tentativa leva a anotacao `_renewal`, que confere a conta e impede nova renovacao, entao nao ha laco. Entre
+abas, `navigator.locks` faz uma renovar por vez, e a que esperou encontra os cookies novos. Sem suporte, ou
+com espera acima de 10 s, cada aba renova por si, e vale o caminho acima. Server Action e exportacao nao
+entram na divisao: continuam renovando pelo proxy.
 
 O `httpClient` ainda renova sozinho quando a API recusa um token que o proxy julgou valido. Se essa
 renovacao for recusada, os cookies ficam, e o navegador vai a `/login?sessionExpired=true`: ali o proxy
@@ -557,7 +574,7 @@ O proxy exclui rotas que nao precisam de protecao:
 
 ```ts
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|api|.*\\.\\w+$).*)", "/api/events/:path*"],
+  matcher: ["/((?!_next/static|_next/image|api|.*\\.\\w+$).*)", "/api/:path*"],
 };
 ```
 
@@ -567,7 +584,7 @@ Rotas excluidas:
 | -------------- | -------------------------------------------- |
 | `_next/static` | Assets estaticos gerados pelo Next.js        |
 | `_next/image`  | Otimizacao de imagens do Next.js             |
-| `api`          | Respondem JSON; `/api/events` so e renovada  |
+| `api`          | Responde JSON; entra so pela renovacao       |
 | `.*\.\w+$`     | Qualquer arquivo com extensao (icones, etc.) |
 
 ### 6.3 Rotas publicas vs protegidas
@@ -589,6 +606,7 @@ que o token seja valido.
 A verificacao real de autorizacao deve acontecer:
 
 - Nas **Server Actions** antes de executar mutacoes (verificar token com o backend).
+- Em cada **Route Handler**, que responde `401` sem sessao (`createReadHandler`).
 - Nos **Server Components** ao carregar dados (passar token como header ao backend).
 - No **backend** ao receber cada requisicao (validar JWT, verificar permissoes).
 
@@ -773,7 +791,8 @@ Quando a renovacao e recusada, o `httpClient` lanca `HttpError(401, SESSION_EXPI
 cookies so sao apagados quando o proxy conclui que a sessao acabou (ver 5.1.3). A deteccao por **valor
 de retorno** (`ActionResult.error`/`SessionState.error`) e confiavel em producao. No erro lancado por uma
 Server Action, o Next.js sanitiza a mensagem no build e preserva o `digest`, que `HttpError` preenche e
-`isSessionExpiredError` reconhece. O modulo `shared/auth/session-redirect` centraliza a deteccao e o hard redirect:
+`isSessionExpiredError` reconhece. A leitura por Route Handler responde `{ statusCode, message, code? }`, e o
+`ReadError` guarda o `code` no mesmo `digest`. O modulo `shared/auth/session-redirect` centraliza a deteccao e o hard redirect:
 
 | Sinal                              | Detector                        | Acao                                                      |
 | ---------------------------------- | ------------------------------- | --------------------------------------------------------- |
@@ -1061,7 +1080,7 @@ O SUOAC usa um backend proprio que emite tokens JWT. NextAuth e projetado para O
 e sessoes gerenciadas por ele mesmo. Integrar NextAuth com um backend customizado adicionaria
 complexidade sem beneficio real.
 
-### 13.2 Por que Server Actions e nao Route Handlers
+### 13.2 Por que Server Actions para alterar e Route Handlers para ler
 
 Server Actions sao funcoes que rodam no servidor e podem ser chamadas diretamente de Client
 Components. Vantagens:
@@ -1070,6 +1089,10 @@ Components. Vantagens:
 - Tipagem end-to-end (TypeScript infere o tipo de retorno).
 - Integram com `redirect()`, `revalidatePath()` e `cookies()`.
 - Sao a abordagem recomendada pelo Next.js para mutacoes.
+
+Para leitura elas nao servem: o navegador as despacha uma por vez, e as consultas de uma tela viram fila. As
+leituras do navegador sao rotas `GET` em `app/api/**`, consumidas com `fetchRead` no TanStack Query (SUC-180).
+As consultas que ainda usam Server Action sao so das telas antigas, que saem no SUC-114.
 
 ### 13.3 Por que `suoac-user` nao e httpOnly
 

@@ -91,17 +91,22 @@ cookies que tiver naquele instante. Isso e necessario porque cada requisicao so 
 vieram nela: reler `cookies()` no servidor nunca traz os que outra aba acabou de receber. E e seguro
 porque nada rodou ainda.
 
+As leituras de uma tela saem juntas e dividem **uma** renovacao, porque a API limita as chamadas de
+renovacao por IP. O `fetchRead` pede ao proxy que nao renove por ele; com o token vencido, recebe
+`SUOAC_RENEWAL_REQUIRED`, chama `/api/auth/renewal` uma vez por navegador (`renewOnce`) e tenta de novo.
+
 **Fazer**
 
-- Deixar a renovacao com o proxy. Rota nova que chama a API fora de `/api/events` entra no `matcher` do
-  `proxy.ts`.
+- Deixar a renovacao com o proxy. O `matcher` do `proxy.ts` ja cobre Server Actions e todo o `/api`.
+- Ler rota interna sempre por `fetchRead`: um `fetch` solto renova sozinho e volta a multiplicar as chamadas.
 - Tratar recusa e falta de resposta como coisas diferentes: `refused` pode ser outra aba que renovou
   antes, e `unavailable` nao diz nada sobre a sessao.
 - Tela privada nova fora do layout `(private)` monta o `AccountGuard`, de `@/shared/auth`: ele avisa as
   outras abas da conta que entrou, recarrega a parada quando a conta muda e a leva a entrada quando a
   pessoa sai. As telas do layout ja o tem, pelo `SessionGuard`.
-- Reconhecer erro de Server Action no navegador pelo `digest` (`isSessionExpiredError`,
-  `isApiUnavailableError`): em producao o Next troca a mensagem do erro lancado e preserva o `digest`.
+- Reconhecer erro no navegador pelo `digest` (`isSessionExpiredError`, `isApiUnavailableError`): em producao
+  o Next troca a mensagem do erro lancado por Server Action e preserva o `digest`. Na leitura por rota, o
+  `ReadError` o preenche com o `code` da resposta.
 
 **Nao fazer**
 
@@ -111,6 +116,44 @@ porque nada rodou ainda.
 - Nao mandar nada alem do id da conta no aviso entre abas nem no cookie `suoac-account`, e nao usar esse
   cookie para autorizar: o navegador o le e pode altera-lo.
 - Nao repetir alteracao por conta propria. So a recusada com `401` antes de ter efeito pode ser refeita.
+
+### Leitura por Route Handler
+
+O navegador despacha **uma Server Action por vez**: seis consultas viram fila, e um clique espera atras
+delas. Rotas saem juntas. Por isso a leitura do navegador e uma rota `GET`, e a Server Action fica para
+alterar dados. As consultas que ainda usam `"use server"` sao so das telas antigas e saem com elas (SUC-114).
+
+**Fazer**
+
+- Usar Server Action so para alterar dados.
+- Ler por Route Handler no `queryFn`: `fetchRead(readPaths.x.y(id))`, de `@/shared/api`.
+- Pôr a funcao de servidor e o handler no arquivo de consulta (`*-query.ts` ou `*.queries.ts`), com
+  `import "server-only"`. O handler nasce de `createReadHandler` (`@/shared/api/read-handler`), que confere a
+  sessao, valida os parametros, responde sem cache e devolve o erro como `{ statusCode, message, code? }`.
+- Declarar no schema cada parametro aceito: identificador com `readIdSchema`, pagina com `readPageSchema`,
+  busca com `readSearchSchema`. O que nao estiver no schema e descartado.
+- Antes de gravar com `setQueryData` o que uma alteracao devolveu, chamar `cancelQueries` da mesma chave: a
+  leitura que saiu antes pode responder depois e trazer o valor antigo.
+
+**Nao fazer**
+
+- Nao colocar `"use server"` em arquivo de consulta.
+- Nao deixar resposta com dado pessoal ser guardada em cache (navegador, intermediario ou Service Worker).
+- Nao criar rota que repasse caminho ou parametro livre para a API: cada rota le um recurso conhecido.
+- Nao exportar pelo `index.ts` da entidade a funcao de servidor nem o handler: o navegador importaria
+  codigo `server-only`.
+
+```ts
+// Correto — event-detail-query.ts (servidor), app/api/events/[eventId]/route.ts e event-detail-options.ts
+export const eventHandler = createReadHandler(z.object({ eventId: readIdSchema }), ({ eventId }) =>
+  fetchEvent(eventId),
+);
+export { eventHandler as GET } from "@/entities/event/api/event-detail-query/event-detail-query";
+queryFn: () => fetchRead<Event>(readPaths.events.detail(eventId));
+
+// Errado — uma Server Action no queryFn entra na fila
+queryFn: () => fetchEventAction(eventId);
+```
 
 ### Tempo limite
 
