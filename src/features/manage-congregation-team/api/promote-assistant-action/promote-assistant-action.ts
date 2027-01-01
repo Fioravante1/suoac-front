@@ -1,29 +1,30 @@
 "use server";
 
-import type { ActionResult } from "@/shared/api";
-import { endpoints, httpClient } from "@/shared/api/http-client";
+import { z } from "zod";
 
-import type { PendingAssistantInvitation, PromoteAssistantPayload } from "../../model";
+import { actionId, actionPayload, type ActionResult } from "@/shared/api";
+import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
+
+import { promoteAssistantSchema, type PendingAssistantInvitation, type PromoteAssistantPayload } from "../../model";
+
+const promoteAssistantInput = z.object({
+  congregationId: actionId("Congregação inválida."),
+  payload: actionPayload(promoteAssistantSchema),
+});
 
 export async function promoteAssistantAction(
   congregationId: string,
   payload: PromoteAssistantPayload,
 ): Promise<ActionResult<PendingAssistantInvitation>> {
-  if (!congregationId) return { success: false, error: "Congregação inválida." };
-
-  try {
-    const data = await httpClient<PendingAssistantInvitation>(
-      endpoints.congregationTeam.promoteAssistant(congregationId),
-      {
+  return runAction({
+    schema: promoteAssistantInput,
+    input: { congregationId, payload },
+    handler: (input) =>
+      httpClient<PendingAssistantInvitation>(endpoints.congregationTeam.promoteAssistant(input.congregationId), {
         method: "POST",
-        body: payload as unknown as Record<string, unknown>,
-      },
-    );
-
-    return { success: true, data };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Não foi possível enviar o convite ao assistente.";
-
-    return { success: false, error: message };
-  }
+        body: input.payload,
+      }),
+    failureMessage: "Não foi possível enviar o convite ao assistente.",
+  });
 }

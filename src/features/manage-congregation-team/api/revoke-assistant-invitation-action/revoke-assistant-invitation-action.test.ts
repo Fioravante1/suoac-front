@@ -35,4 +35,13 @@ describe("revokeAssistantInvitationAction", () => {
     const res = await revokeAssistantInvitationAction("g1");
     expect(res).toEqual({ success: false, error: "Nenhum convite pendente" });
   });
+
+  it("usa a mensagem própria quando a falha não traz texto", async () => {
+    mocks.httpClient.mockRejectedValue("rede");
+
+    expect(await revokeAssistantInvitationAction("g1")).toEqual({
+      success: false,
+      error: "Não foi possível cancelar o convite.",
+    });
+  });
 });

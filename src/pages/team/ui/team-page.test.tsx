@@ -57,16 +57,18 @@ vi.mock("@/shared/ui/toast", () => ({
   useToast: () => ({ success: mocks.toastSuccess, error: mocks.toastError }),
 }));
 
-vi.mock("@/features/manage-congregation-team", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/features/manage-congregation-team")>();
-  return {
-    ...actual,
-    promoteAssistantAction: mocks.promoteAssistantAction,
-    resendAssistantInvitationAction: mocks.resendAssistantInvitationAction,
-    revokeAssistantInvitationAction: mocks.revokeAssistantInvitationAction,
-    removeAssistantAction: mocks.removeAssistantAction,
-  };
-});
+vi.mock("@/features/manage-congregation-team/api/promote-assistant-action", () => ({
+  promoteAssistantAction: mocks.promoteAssistantAction,
+}));
+vi.mock("@/features/manage-congregation-team/api/resend-assistant-invitation-action", () => ({
+  resendAssistantInvitationAction: mocks.resendAssistantInvitationAction,
+}));
+vi.mock("@/features/manage-congregation-team/api/revoke-assistant-invitation-action", () => ({
+  revokeAssistantInvitationAction: mocks.revokeAssistantInvitationAction,
+}));
+vi.mock("@/features/manage-congregation-team/api/remove-assistant-action", () => ({
+  removeAssistantAction: mocks.removeAssistantAction,
+}));
 
 import { TeamPage } from "./team-page";
 

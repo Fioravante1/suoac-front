@@ -145,7 +145,7 @@ describe("CongregationsPage", () => {
       data: [congregation],
       meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
     });
-    vi.mocked(deleteCongregationAction).mockResolvedValue({ success: true });
+    vi.mocked(deleteCongregationAction).mockResolvedValue({ success: true, data: undefined });
     const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     render(<CongregationsPage />, { wrapper: createWrapper() });
 

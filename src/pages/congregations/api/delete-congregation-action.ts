@@ -1,21 +1,14 @@
 "use server";
 
-import { httpClient, endpoints } from "@/shared/api/http-client";
+import { actionId, type ActionResult } from "@/shared/api";
+import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
 
-interface DeleteCongregationResult {
-  success: boolean;
-  error?: string;
-}
-
-export async function deleteCongregationAction(id: string): Promise<DeleteCongregationResult> {
-  try {
-    await httpClient(endpoints.congregations.delete(id), {
-      method: "DELETE",
-    });
-
-    return { success: true };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro ao excluir congregação.";
-    return { success: false, error: message };
-  }
+export async function deleteCongregationAction(congregationId: string): Promise<ActionResult> {
+  return runAction({
+    schema: actionId("Congregação inválida."),
+    input: congregationId,
+    handler: (id) => httpClient<void>(endpoints.congregations.delete(id), { method: "DELETE" }),
+    failureMessage: "Erro ao excluir congregação.",
+  });
 }

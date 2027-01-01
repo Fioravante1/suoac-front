@@ -1,7 +1,6 @@
 "use server";
 
-import { endpoints, httpClient } from "@/shared/api/http-client";
-import type { ActionResult } from "@/shared/api";
+import { z } from "zod";
 
 import {
   normalizePassengerFormValues,
@@ -9,26 +8,24 @@ import {
   type Passenger,
   type PassengerFormValues,
 } from "@/entities/passenger";
+import { actionId, actionPayload, type ActionResult } from "@/shared/api";
+import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
+
+const updatePassengerInput = z.object({
+  id: actionId("Passageiro inválido."),
+  values: actionPayload(passengerFormSchema),
+});
 
 export async function updatePassengerAction(id: string, values: PassengerFormValues): Promise<ActionResult<Passenger>> {
-  if (!id) return { success: false, error: "Passageiro inválido." };
-
-  const parsed = passengerFormSchema.safeParse(values);
-
-  if (!parsed.success) {
-    return { success: false, error: "Revise os campos destacados e tente novamente." };
-  }
-
-  try {
-    const data = await httpClient<Passenger>(endpoints.passengers.update(id), {
-      method: "PATCH",
-      body: normalizePassengerFormValues(parsed.data),
-    });
-
-    return { success: true, data };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Não foi possível atualizar o passageiro.";
-
-    return { success: false, error: message };
-  }
+  return runAction({
+    schema: updatePassengerInput,
+    input: { id, values },
+    handler: (input) =>
+      httpClient<Passenger>(endpoints.passengers.update(input.id), {
+        method: "PATCH",
+        body: normalizePassengerFormValues(input.values),
+      }),
+    failureMessage: "Não foi possível atualizar o passageiro.",
+  });
 }

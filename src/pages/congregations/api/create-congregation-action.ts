@@ -1,30 +1,28 @@
 "use server";
 
-import { httpClient, endpoints } from "@/shared/api/http-client";
+import { z } from "zod";
 
 import type { Congregation } from "@/entities/congregation";
+import { actionId, actionPayload, type ActionResult } from "@/shared/api";
+import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
 
-import type { CreateCongregationDto } from "./congregation.dto";
+import { createCongregationDtoSchema, type CreateCongregationDto } from "./congregation.dto";
 
-interface CreateCongregationResult {
-  success: boolean;
-  error?: string;
-  data?: Congregation;
-}
+const createCongregationInput = z.object({
+  circuitId: actionId("Circuito inválido."),
+  dto: actionPayload(createCongregationDtoSchema),
+});
 
 export async function createCongregationAction(
   circuitId: string,
   dto: CreateCongregationDto,
-): Promise<CreateCongregationResult> {
-  try {
-    const data = await httpClient<Congregation>(endpoints.congregations.create(circuitId), {
-      method: "POST",
-      body: { ...dto },
-    });
-
-    return { success: true, data };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro ao criar congregação.";
-    return { success: false, error: message };
-  }
+): Promise<ActionResult<Congregation>> {
+  return runAction({
+    schema: createCongregationInput,
+    input: { circuitId, dto },
+    handler: (input) =>
+      httpClient<Congregation>(endpoints.congregations.create(input.circuitId), { method: "POST", body: input.dto }),
+    failureMessage: "Erro ao criar congregação.",
+  });
 }

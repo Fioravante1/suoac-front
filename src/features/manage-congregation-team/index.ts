@@ -6,6 +6,10 @@ export {
   resendAssistantInvitationAction,
   revokeAssistantInvitationAction,
   teamMembersOptions,
+  usePromoteAssistantMutation,
+  useRemoveAssistantMutation,
+  useResendAssistantInvitationMutation,
+  useRevokeAssistantInvitationMutation,
 } from "./api";
 export {
   TEAM_PERMISSIONS,

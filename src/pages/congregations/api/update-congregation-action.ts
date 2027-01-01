@@ -1,30 +1,28 @@
 "use server";
 
-import { httpClient, endpoints } from "@/shared/api/http-client";
+import { z } from "zod";
 
 import type { Congregation } from "@/entities/congregation";
+import { actionId, actionPayload, type ActionResult } from "@/shared/api";
+import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
 
-import type { UpdateCongregationDto } from "./congregation.dto";
+import { updateCongregationDtoSchema, type UpdateCongregationDto } from "./congregation.dto";
 
-interface UpdateCongregationResult {
-  success: boolean;
-  error?: string;
-  data?: Congregation;
-}
+const updateCongregationInput = z.object({
+  id: actionId("Congregação inválida."),
+  dto: actionPayload(updateCongregationDtoSchema),
+});
 
 export async function updateCongregationAction(
   id: string,
   dto: UpdateCongregationDto,
-): Promise<UpdateCongregationResult> {
-  try {
-    const data = await httpClient<Congregation>(endpoints.congregations.update(id), {
-      method: "PATCH",
-      body: { ...dto },
-    });
-
-    return { success: true, data };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Erro ao atualizar congregação.";
-    return { success: false, error: message };
-  }
+): Promise<ActionResult<Congregation>> {
+  return runAction({
+    schema: updateCongregationInput,
+    input: { id, dto },
+    handler: (input) =>
+      httpClient<Congregation>(endpoints.congregations.update(input.id), { method: "PATCH", body: input.dto }),
+    failureMessage: "Erro ao atualizar congregação.",
+  });
 }

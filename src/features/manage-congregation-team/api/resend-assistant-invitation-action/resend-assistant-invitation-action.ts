@@ -1,25 +1,19 @@
 "use server";
 
-import type { ActionResult } from "@/shared/api";
+import { actionId, type ActionResult } from "@/shared/api";
 import { endpoints, httpClient } from "@/shared/api/http-client";
+import { runAction } from "@/shared/api/run-action";
 
 import type { PendingAssistantInvitation } from "../../model";
 
 export async function resendAssistantInvitationAction(
   congregationId: string,
 ): Promise<ActionResult<PendingAssistantInvitation>> {
-  if (!congregationId) return { success: false, error: "Congregação inválida." };
-
-  try {
-    const data = await httpClient<PendingAssistantInvitation>(
-      endpoints.congregationTeam.resendInvitation(congregationId),
-      { method: "POST" },
-    );
-
-    return { success: true, data };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Não foi possível reenviar o convite.";
-
-    return { success: false, error: message };
-  }
+  return runAction({
+    schema: actionId("Congregação inválida."),
+    input: congregationId,
+    handler: (id) =>
+      httpClient<PendingAssistantInvitation>(endpoints.congregationTeam.resendInvitation(id), { method: "POST" }),
+    failureMessage: "Não foi possível reenviar o convite.",
+  });
 }
