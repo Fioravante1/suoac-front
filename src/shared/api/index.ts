@@ -8,4 +8,5 @@ export {
   queryKeys,
   createQueryClient,
 } from "./query-client";
+export { ReadError, fetchRead, readPaths } from "./read-client";
 export type { PaginatedMeta, PaginatedResponse, ActionResult } from "./http-client";
