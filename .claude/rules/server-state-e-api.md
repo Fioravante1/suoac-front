@@ -195,17 +195,54 @@ return { status: "error", message: "Não foi possível alterar a senha. Tente no
 - O Dashboard normalmente esta fora de tela no momento da acao. `invalidateQueries` marca a query
   como stale e o refetch acontece ao remontar (quando o usuario volta), entao a invalidacao funciona
   mesmo sem a tela montada — nao tente "atualizar na mao" nem forcar navegacao.
-- Centralize as invalidacoes de uma feature em uma unica funcao `invalidateQueries()` local e
-  reutilize-a em todos os `onSuccess` daquela feature, para nao esquecer nenhum conjunto de dados.
+- As chaves que cada mudanca deixa velhas ficam em uma funcao de `shared/api/cache-changes`, usada por
+  todas as telas que fazem a mudanca. Consulta nova que mostra o dado entra nessa funcao.
 
 ```ts
-// Exemplo: mutation que afeta a tela atual E o Dashboard
-function invalidateQueries() {
-  queryClient.invalidateQueries({ queryKey: queryKeys.eventPassengers.all });
-  queryClient.invalidateQueries({ queryKey: queryKeys.events.detail(event.id) });
-  // Obrigatorio: o Dashboard agrega contagens/valores das inscricoes.
-  queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
-}
+// Correto — a mesma funcao para todas as telas que inscrevem ou removem
+invalidateEnrollmentChanged(queryClient, eventId);
+
+// Errado — a proxima tela copia a lista e esquece uma chave
+queryClient.invalidateQueries({ queryKey: queryKeys.eventPassengers.all });
+queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
+```
+
+### Acoes de alteracao
+
+**Fazer**
+
+- Escrever toda Server Action de alteracao com `runAction`, de `@/shared/api/run-action`, e um esquema
+  Zod: ela e porta publica e recebe qualquer valor. `actionId` e `actionPayload`, de `@/shared/api`,
+  cobrem o identificador e o corpo. O esquema recusa so o que a API ja recusaria.
+- Por a mutacao, o aviso e a invalidacao em um hook da feature (`useRegisterPaymentMutation`). O que e da
+  tela, como fechar o modal, entra por callback.
+- Identificar o erro por `code`: passar a falha inteira a `showServerError` e `redirectOnAuthError`.
+- Repassar arquivo da API com `proxyFileResponse`, de `@/shared/api/proxy-file-response`.
+
+**Nao fazer**
+
+- Nao usar `useMutation` direto em pagina ou widget.
+- Nao listar chaves de cache a mao em cada tela.
+- Nao comparar texto de mensagem para decidir comportamento: o texto muda, o `code` nao.
+- Nao usar `as unknown as` para enviar o corpo: derive o tipo do esquema com `z.infer`.
+- Nao renovar sessao nem repetir chamada dentro da acao.
+
+```ts
+// Correto — entrada validada, e a falha ja vem com `code`
+const deletePaymentAction = async (paymentId: string) =>
+  runAction({
+    schema: actionId("Pagamento inválido."),
+    input: paymentId,
+    handler: (id) => httpClient<void>(endpoints.payments.delete(id), { method: "DELETE" }),
+    failureMessage: "Não foi possível remover o pagamento.",
+  });
+
+// Errado — o tipo so vale em compilacao, e a tela so tem o texto para decidir
+await httpClient(endpoints.payments.create(id), {
+  method: "POST",
+  body: payload as unknown as Record<string, unknown>,
+});
+if (result.error === "Sessão expirada. Faça login novamente.") router.push("/login");
 ```
 
 ### Paginacao

@@ -1234,6 +1234,13 @@ Status atual da fatia de eventos:
 - O cadastro de onibus por dia do evento fica em `features/event/add-buses` (SUC-149): modal com a previa da
   ocupacao, aberto pelo checklist do rascunho e reutilizavel pela Visao geral e pela aba Onibus.
 
+Base das acoes de alteracao (SUC-181), em `shared/api`:
+
+- `run-action`: valida a entrada com Zod e devolve o `ActionResult` com `code`. Todas as acoes de tela nova o usam.
+- `action-schema`: `actionId`, `actionDateTime` e `actionPayload`, as pecas dos esquemas.
+- `cache-changes`: uma funcao por mudanca de negocio, com as consultas que ela deixa velhas.
+- `proxy-file-response`: repassa ao navegador o arquivo exportado pela API.
+
 Status atual da fatia de passageiros e inscricoes:
 
 - `entities/bus` contem model (ocupação do evento, por dia e por ônibus, limiares de 80% e 95%, filtros e planta das poltronas), queries e options (`eventOccupancyOptions`, `passengersWithoutSeatOptions`, `busPassengersOptions`) e o `BusSeatMap`. Toda mutação que ocupa ou libera poltrona invalida `queryKeys.buses.all`.
