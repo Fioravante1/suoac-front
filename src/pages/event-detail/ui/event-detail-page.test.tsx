@@ -38,6 +38,7 @@ vi.mock("next/link", () => ({
 
 const authMock = vi.hoisted(() => ({
   role: "CIRCUIT_COORDINATOR",
+  redirect: vi.fn(() => false),
 }));
 
 vi.mock("@/shared/auth", async () => {
@@ -45,6 +46,7 @@ vi.mock("@/shared/auth", async () => {
 
   return {
     ...actual,
+    redirectOnAuthError: authMock.redirect,
     useAuthPermissions: () => {
       const user = {
         id: "user-1",
@@ -539,5 +541,18 @@ describe("EventDetailPage", () => {
     fireEvent.click((await screen.findAllByRole("button", { name: /cancelar dia/i }))[0]);
 
     expect(screen.queryByText(/Este é o último dia ativo/)).not.toBeInTheDocument();
+  });
+
+  it("ao publicar com a sessão expirada, sai da tela", async () => {
+    const failure = { success: false as const, error: "Sessão expirada.", code: "SESSION_EXPIRED" };
+    publishEventActionMock.mockResolvedValue(failure);
+    authMock.redirect.mockReturnValueOnce(true);
+    render(<EventDetailPage eventId="event-1" />, { wrapper: createWrapper() });
+
+    fireEvent.click(await screen.findByRole("button", { name: /publicar evento/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Publicar" }));
+
+    await waitFor(() => expect(authMock.redirect).toHaveBeenCalledWith(failure));
+    expect(screen.queryByText("Sessão expirada.")).not.toBeInTheDocument();
   });
 });

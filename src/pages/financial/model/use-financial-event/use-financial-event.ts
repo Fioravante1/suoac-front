@@ -3,6 +3,7 @@ import { useState } from "react";
 import { eventSelectOptions, type Event } from "@/entities/event";
 import { useWorkingEvent } from "@/features/select-event";
 import { useQuery } from "@/shared/api";
+import { redirectOnAuthError } from "@/shared/auth";
 import { useToast } from "@/shared/ui/toast";
 
 export interface FinancialEventState {
@@ -59,7 +60,9 @@ export function useFinancialEvent(circuitId: string): FinancialEventState {
         setChosenEventId(eventId);
         void selection.selectEvent(eventId).then((result) => {
           setChosenEventId("");
-          if (!result.success) toast.error(result.error);
+          if (result.success || redirectOnAuthError(result)) return;
+
+          toast.error(result.error);
         });
       },
     };

@@ -20,11 +20,15 @@ const mocks = vi.hoisted(() => ({
   fetchRead: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
+  redirect: vi.fn(),
 }));
 
 vi.mock("../selected-event-context", () => ({ useSelectedEvent: mocks.useSelectedEvent }));
 
-vi.mock("@/shared/auth", () => ({ useAuthPermissions: mocks.useAuthPermissions }));
+vi.mock("@/shared/auth", () => ({
+  useAuthPermissions: mocks.useAuthPermissions,
+  redirectOnAuthError: mocks.redirect,
+}));
 
 vi.mock("@/shared/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/shared/api")>()),
@@ -274,6 +278,19 @@ describe("useEventSwitcher", () => {
 
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith("Não foi possível trocar o evento."));
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
+  });
+
+  it("com a sessão expirada, leva ao login em vez de avisar", async () => {
+    const failure = { success: false, error: "Sessão expirada. Faça login novamente." } as const;
+    const selection = mockSelection();
+    vi.mocked(selection.selectEvent).mockResolvedValue(failure);
+    mocks.redirect.mockReturnValueOnce(true);
+
+    const { result } = renderHook(() => useEventSwitcher({ isOpen: true }));
+    result.current.selectEvent("evt-assembleia");
+
+    await waitFor(() => expect(mocks.redirect).toHaveBeenCalledExactlyOnceWith(failure));
+    expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
   it("com uma troca a caminho, uma nova escolha não dispara outra troca", () => {

@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 import { useMutation, useQuery, useQueryClient, queryKeys } from "@/shared/api";
-import { USER_ROLES, useAuthPermissions } from "@/shared/auth";
+import { USER_ROLES, redirectOnAuthError, useAuthPermissions } from "@/shared/auth";
 import { routes } from "@/shared/config";
 import { formatCurrency, formatDate, formatWeekday, useModal } from "@/shared/lib";
 import { ActionMenu, type ActionMenuItem } from "@/shared/ui/action-menu";
@@ -94,6 +94,8 @@ export function EventDetailPage({ eventId }: EventDetailPageProps) {
     mutationFn: (id: string) => publishEventAction(id),
     onSuccess: (result) => {
       if (!result.success) {
+        if (redirectOnAuthError(result)) return;
+
         toast.error(result.error);
         return;
       }

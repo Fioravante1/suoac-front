@@ -12,7 +12,7 @@ import {
   type EventStatus,
 } from "@/entities/event";
 import { useQuery, useQueryClient } from "@/shared/api";
-import { useAuthPermissions } from "@/shared/auth";
+import { redirectOnAuthError, useAuthPermissions } from "@/shared/auth";
 import { formatShortDateRange } from "@/shared/lib";
 import { useToast } from "@/shared/ui/toast";
 
@@ -122,6 +122,8 @@ export function useEventSwitcher({ isOpen }: UseEventSwitcherOptions): EventSwit
 
     void changeSelectedEvent(eventId).then((result) => {
       if (!result.success) {
+        if (redirectOnAuthError(result)) return;
+
         toast.error(result.error);
         return;
       }

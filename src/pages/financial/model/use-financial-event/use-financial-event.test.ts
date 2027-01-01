@@ -8,11 +8,14 @@ const mocks = vi.hoisted(() => ({
   useWorkingEvent: vi.fn(),
   useQuery: vi.fn(),
   toastError: vi.fn(),
+  redirect: vi.fn(),
 }));
 
 vi.mock("@/features/select-event", () => ({ useWorkingEvent: mocks.useWorkingEvent }));
 
 vi.mock("@/shared/api", () => ({ useQuery: mocks.useQuery }));
+
+vi.mock("@/shared/auth", () => ({ redirectOnAuthError: mocks.redirect }));
 
 vi.mock("@/shared/ui/toast", () => ({ useToast: () => ({ error: mocks.toastError }) }));
 
@@ -147,6 +150,20 @@ describe("useFinancialEvent", () => {
 
       await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith("Evento não encontrado."));
       expect(result.current.eventId).toBe("evt-antigo");
+    });
+
+    it("com a sessão expirada, leva ao login em vez de avisar", async () => {
+      const failure = { success: false, error: "Sessão expirada. Faça login novamente." } as const;
+      const { selectEvent, resolve } = deferredSelection();
+      mocks.useWorkingEvent.mockReturnValue(newShell({ selectEvent }));
+      mocks.redirect.mockReturnValueOnce(true);
+
+      const { result } = renderHook(() => useFinancialEvent("circuit-1"));
+      act(() => result.current.changeEvent("evt-aberto"));
+      await act(async () => resolve(failure));
+
+      expect(mocks.redirect).toHaveBeenCalledExactlyOnceWith(failure);
+      expect(mocks.toastError).not.toHaveBeenCalled();
     });
 
     it("avisa que a troca está a caminho", () => {

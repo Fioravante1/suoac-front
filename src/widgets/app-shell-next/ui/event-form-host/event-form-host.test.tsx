@@ -8,10 +8,12 @@ import { EventFormHost } from "./event-form-host";
 const mocks = vi.hoisted(() => ({
   selection: { event: null as null | { id: string; title: string }, selectEvent: vi.fn() },
   error: vi.fn(),
+  redirect: vi.fn(),
   modalProps: null as null | Record<string, unknown>,
 }));
 
 vi.mock("@/features/select-event", () => ({ useSelectedEvent: () => mocks.selection }));
+vi.mock("@/shared/auth", () => ({ redirectOnAuthError: mocks.redirect }));
 vi.mock("@/shared/ui/toast", () => ({ useToast: () => ({ error: mocks.error, success: vi.fn() }) }));
 vi.mock("@/features/event-form-next", () => ({
   EventFormModal: (props: { open: boolean; event: { title: string } | null; onSaved: (e: { id: string }) => void }) => {
@@ -122,6 +124,22 @@ describe("EventFormHost", () => {
 
     expect(mocks.selection.selectEvent).toHaveBeenCalledWith("event-2");
     await vi.waitFor(() => expect(mocks.error).toHaveBeenCalledWith("Não foi possível trocar o evento."));
+  });
+
+  it("com a sessão expirada ao selecionar o evento criado, leva ao login em vez de avisar", async () => {
+    const failure = { success: false, error: "Sessão expirada. Faça login novamente." };
+    mocks.selection.selectEvent.mockResolvedValue(failure);
+    mocks.redirect.mockReturnValueOnce(true);
+    render(
+      <EventFormHost>
+        <Buttons />
+      </EventFormHost>,
+    );
+
+    (mocks.modalProps as unknown as { onSaved: (event: { id: string }) => void }).onSaved({ id: "event-2" });
+
+    await vi.waitFor(() => expect(mocks.redirect).toHaveBeenCalledExactlyOnceWith(failure));
+    expect(mocks.error).not.toHaveBeenCalled();
   });
 
   it("não troca a seleção quando o evento salvo já é o selecionado", () => {
