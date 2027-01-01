@@ -40,18 +40,20 @@ function toTokens(id, session) {
 
 /**
  * Abre a sessao. `renewal` diz como a API responde a renovacao: na hora (`immediate`), so quando duas
- * chegarem juntas (`paired`) ou so quando a sessao for encerrada (`held`). `silent` diz a que ela nunca
- * responde: leituras (`reads`) ou alteracoes (`writes`).
+ * chegarem juntas (`paired`), so quando a sessao for encerrada (`held`) ou sempre com `429` (`limited`). `silent` diz a que ela nunca responde: leituras (`reads`) ou alteracoes (`writes`).
+ * `mustChangePassword` faz a API recusar tudo ate a troca da senha.
  */
-export function openSession({ id, userKey, renewal = "immediate", silent = null }) {
+export function openSession({ id, userKey, renewal = "immediate", silent = null, mustChangePassword = false }) {
   const session = {
     userKey,
     renewal,
     silent,
+    mustChangePassword,
     version: 1,
     isOpen: true,
     renewed: 0,
     refused: 0,
+    limited: 0,
     writes: 0,
     waiting: [],
   };
@@ -62,9 +64,9 @@ export function openSession({ id, userKey, renewal = "immediate", silent = null 
 }
 
 export function readSessionReport(id) {
-  const { renewed, refused, writes, waiting } = sessions.get(id);
+  const { renewed, refused, limited, writes, waiting } = sessions.get(id);
 
-  return { renewed, refused, writes, waiting: waiting.length };
+  return { renewed, refused, limited, writes, waiting: waiting.length };
 }
 
 export function closeSession(id) {
@@ -86,6 +88,17 @@ async function waitForTurn(session) {
   }
 
   await Promise.race([released, new Promise((resolve) => setTimeout(resolve, PAIR_TIMEOUT_MS))]);
+}
+
+/** Diz se a renovacao esbarra no limite de tentativas, e conta quantas esbarraram. */
+export function isRenewalLimited(refreshToken) {
+  const session = sessions.get(String(refreshToken).split(":")[0]);
+
+  if (session?.renewal !== "limited") return false;
+
+  session.limited += 1;
+
+  return true;
 }
 
 /** A resposta de `POST /auth/refresh`; `null` quando a API recusa. */
@@ -120,7 +133,8 @@ function toRefreshResponse(tokens, userKey) {
  * Confere o token de uma chamada autenticada:
  *
  * - `token`: o fixo da conta, com que as rotas simuladas decidem o que devolver; `null` recusa com `401`;
- * - `isSilent`: a API recebe a chamada e nunca responde.
+ * - `isSilent`: a API recebe a chamada e nunca responde;
+ * - `mustChangePassword`: a API recusa com `403` ate a pessoa trocar a senha.
  */
 export function authorize(token, method) {
   const payload = token === null ? null : readAccessToken(token);
@@ -135,5 +149,9 @@ export function authorize(token, method) {
 
   if (isWrite) session.writes += 1;
 
-  return { token: TOKENS[session.userKey], isSilent: session.silent === (isWrite ? "writes" : "reads") };
+  return {
+    token: TOKENS[session.userKey],
+    isSilent: session.silent === (isWrite ? "writes" : "reads"),
+    mustChangePassword: session.mustChangePassword,
+  };
 }

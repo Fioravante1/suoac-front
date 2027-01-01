@@ -33,8 +33,9 @@ const FINALIZE_LIST = "Finalizar lista";
 const REOPEN_LIST = "Reabrir lista";
 
 interface SessionOptions {
-  renewal?: "immediate" | "paired" | "held";
+  renewal?: "immediate" | "paired" | "held" | "limited";
   silent?: "reads" | "writes";
+  mustChangePassword?: boolean;
 }
 
 /** As requisicoes que o navegador refez e chegaram ao fim, por aba. */
@@ -58,6 +59,7 @@ interface ControlledSession {
 interface SessionReport {
   renewed: number;
   refused: number;
+  limited: number;
   writes: number;
   waiting: number;
 }
@@ -97,6 +99,11 @@ async function openTabs(context: BrowserContext): Promise<[Page, Page]> {
   return tabs;
 }
 
+/** O navegador sem `navigator.locks`: cada aba renova por si, e as duas se cruzam. */
+async function withoutTabLocks(context: BrowserContext): Promise<void> {
+  await context.addInitScript(() => Object.defineProperty(navigator, "locks", { value: undefined }));
+}
+
 async function sessionCookies(context: BrowserContext): Promise<string[]> {
   const cookies = await context.cookies(E2E_BASE_URL);
 
@@ -110,24 +117,35 @@ async function expectConnected(tab: Page): Promise<void> {
 }
 
 test.describe("duas abas com o token vencido", () => {
-  test("renovam juntas e continuam conectadas", async ({ context, request }) => {
-    const session = await openSession(request, "circuitCoordinator", { renewal: "paired" });
+  test("dividem uma renovação e continuam conectadas", async ({ context, request }) => {
+    const session = await openSession(request, "circuitCoordinator");
     await authenticateContext(context, withTokens(CIRCUIT_COORDINATOR, session, true), { eventId: EVENT_OPEN_ID });
     const tabs = await openTabs(context);
-    const replays = tabs.map(countReplays);
 
     await Promise.all(tabs.map((tab) => tab.goto("/dashboard")));
 
     await Promise.all(tabs.map(expectConnected));
-    // Foi a requisicao refeita que trouxe os dados, e nao a nova tentativa da consulta.
-    expect(replays.map((count) => count())).toEqual([1, 1]);
     expect(await sessionCookies(context)).toHaveLength(3);
-    // A API recusou mesmo uma delas: sem isso, o teste passaria sem testar nada.
+    expect(await readReport(request, session)).toMatchObject({ renewed: 1, refused: 0 });
+  });
+
+  test("sem a trava entre abas, renovam juntas e continuam conectadas", async ({ context, request }) => {
+    const session = await openSession(request, "circuitCoordinator", { renewal: "paired" });
+    await withoutTabLocks(context);
+    await authenticateContext(context, withTokens(CIRCUIT_COORDINATOR, session, true), { eventId: EVENT_OPEN_ID });
+    const tabs = await openTabs(context);
+
+    await Promise.all(tabs.map((tab) => tab.goto("/dashboard")));
+
+    await Promise.all(tabs.map(expectConnected));
+    expect(await sessionCookies(context)).toHaveLength(3);
+    // Uma por aba, e a API recusou mesmo uma delas: sem isso, o teste passaria sem testar nada.
     expect(await readReport(request, session)).toMatchObject({ renewed: 1, refused: 1 });
 
     // E a sessao serve para o que vem depois, nas duas.
     await Promise.all(tabs.map((tab) => tab.reload()));
     await Promise.all(tabs.map(expectConnected));
+    expect(await readReport(request, session)).toMatchObject({ renewed: 1, refused: 1 });
   });
 
   test("cada alteração chega à API uma vez só", async ({ context, request }) => {
@@ -169,6 +187,97 @@ test.describe("duas abas com o token vencido", () => {
   });
 });
 
+test.describe("leituras em paralelo com o token vencido", () => {
+  /** As que a Visao geral faz assim que conhece o evento: ocupacao, pendencias, totais e dois contadores. */
+  const PARALLEL_READS = 5;
+
+  test("dividem uma renovação: a tela carrega inteira e a sessão continua", async ({ context, request }) => {
+    const session = await openSession(request, "circuitCoordinator");
+    const options = { eventId: EVENT_OPEN_ID };
+    await authenticateContext(context, withTokens(CIRCUIT_COORDINATOR, session, false), options);
+    const page = await context.newPage();
+    await freezeClock(page);
+    const replays = countReplays(page);
+    const deferred: string[] = [];
+    const failures: string[] = [];
+    page.on("response", async (response) => {
+      if (!response.url().includes("/api/") || response.status() < 400) return;
+
+      const { code } = await response.json();
+      (code === "SUOAC_RENEWAL_REQUIRED" ? deferred : failures).push(response.url());
+    });
+    // Segura a renovacao ate todas terem sido avisadas: nenhuma escapa por chegar depois dos cookies novos.
+    await page.route("**/api/auth/renewal", async (route) => {
+      await expect.poll(() => deferred.length).toBe(PARALLEL_READS);
+      await route.continue();
+    });
+
+    // O token vence no instante em que o evento chega: as leituras seguintes saem juntas, todas com o vencido.
+    await page.route("**/api/events/selected", async (route) => {
+      const response = await route.fetch();
+      await expect(page.getByText("SP-17").first()).toBeAttached();
+      await authenticateContext(context, withTokens(CIRCUIT_COORDINATOR, session, true), options);
+      await route.fulfill({ response });
+    });
+    await page.goto("/dashboard");
+
+    await expectConnected(page);
+    await expect(page.getByRole("group", { name: "Passageiros inscritos" })).toContainText(/\d/);
+    await expect(page.getByRole("region", { name: "Ocupação dos ônibus" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect(failures).toEqual([]);
+    // Cada leitura voltou uma vez, alem da propria renovacao, que a API recebeu uma vez so.
+    expect(await readReport(request, session)).toMatchObject({ renewed: 1, refused: 0 });
+    expect(deferred).toHaveLength(PARALLEL_READS);
+    expect(replays()).toBe(PARALLEL_READS + 1);
+    expect(await sessionCookies(context)).toHaveLength(3);
+
+    // E a sessao renovada serve para o que vem depois.
+    await page.unroute("**/api/events/selected");
+    await page.reload();
+    await expectConnected(page);
+    expect(await readReport(request, session)).toMatchObject({ renewed: 1, refused: 0 });
+  });
+
+  test("a renovação que não dá certo não prende nenhuma leitura nem encerra a sessão", async ({ context, request }) => {
+    const session = await openSession(request, "circuitCoordinator", { renewal: "limited" });
+    await authenticateContext(context, withTokens(CIRCUIT_COORDINATOR, session, true), { eventId: EVENT_OPEN_ID });
+    const page = await context.newPage();
+
+    await page.goto("/dashboard");
+
+    await expect(page.getByText("Não foi possível carregar o evento")).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    expect(await sessionCookies(context)).toHaveLength(3);
+    expect(await readReport(request, session)).toMatchObject({ limited: 1 });
+  });
+
+  test("o relógio errado do aparelho não muda nada", async ({ context, request }) => {
+    const session = await openSession(request, "circuitCoordinator");
+    await authenticateContext(context, withTokens(CIRCUIT_COORDINATOR, session, true), { eventId: EVENT_OPEN_ID });
+    const page = await context.newPage();
+    await page.clock.setFixedTime(new Date("2031-01-01T00:00:00Z"));
+
+    await page.goto("/dashboard");
+
+    await expect(page.getByText("SP-17").first()).toBeAttached();
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveURL(`${E2E_BASE_URL}/dashboard`);
+    expect(await readReport(request, session)).toMatchObject({ renewed: 1, refused: 0 });
+  });
+});
+
+test("com a troca de senha pendente na API, a tela aberta leva à troca", async ({ context, request }) => {
+  const session = await openSession(request, "circuitCoordinator", { mustChangePassword: true });
+  await authenticateContext(context, withTokens(CIRCUIT_COORDINATOR, session, false));
+  const page = await context.newPage();
+  const passwordChange = page.waitForRequest((sent) => new URL(sent.url()).pathname === "/change-password");
+
+  await page.goto("/dashboard");
+
+  await passwordChange;
+});
+
 test.describe("sessão encerrada", () => {
   for (const isExpired of [true, false]) {
     test(`leva à entrada, com o token de acesso ${isExpired ? "vencido" : "revogado"}`, async ({
@@ -207,6 +316,22 @@ test.describe("API sem resposta", () => {
 
     // 15 s de prazo, com folga para a pagina abrir, e longe dos 30 s de uma segunda tentativa.
     await expect(page.getByText("O servidor demorou para responder")).toBeVisible({ timeout: 22_000 });
+    expect(await sessionCookies(context)).toHaveLength(3);
+  });
+
+  test("a leitura por rota também mostra o erro no prazo, sem tentar outra vez", async ({ context, request }) => {
+    const session = await openSession(request, "circuitCoordinator", { silent: "reads" });
+    await authenticateContext(context, withTokens(CIRCUIT_COORDINATOR, session, false));
+    const page = await context.newPage();
+    const statuses: number[] = [];
+    page.on("response", (response) => {
+      if (response.url().endsWith("/api/events/selected")) statuses.push(response.status());
+    });
+
+    await page.goto("/dashboard");
+
+    await expect(page.getByText("Não foi possível carregar o evento")).toBeVisible({ timeout: 22_000 });
+    expect(statuses).toEqual([504]);
     expect(await sessionCookies(context)).toHaveLength(3);
   });
 

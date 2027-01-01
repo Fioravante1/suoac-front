@@ -29,10 +29,23 @@ function accountMenu(page: Page, { user }: E2eUser) {
   return page.getByRole("button", { name: `Conta de ${user.name}` });
 }
 
+/**
+ * Abre a Visao geral e espera a aba ficar parada de verdade: leitura pendente sairia sem cookies quando
+ * `signIn` os tira, e levaria a entrada. Antes de a pagina hidratar a rede tambem fica quieta, por isso a
+ * espera comeca pela ultima leva de leituras, a que depende do evento.
+ */
+async function gotoSettledDashboard(page: Page): Promise<void> {
+  const lastReads = page.waitForResponse((response) => /\/api\/events\/[\w-]+\/passengers/.test(response.url()));
+
+  await page.goto("/dashboard");
+  await lastReads;
+  await page.waitForLoadState("networkidle");
+}
+
 async function openDashboard(context: BrowserContext, user: E2eUser): Promise<Page> {
   const page = await context.newPage();
   await freezeClock(page);
-  await page.goto("/dashboard");
+  await gotoSettledDashboard(page);
   await expect(accountMenu(page, user)).toBeVisible();
 
   return page;
@@ -144,7 +157,7 @@ test("a aba que não recebeu o aviso descobre a troca ao voltar a ficar visível
   // Sem o canal, a aba fica como a congelada em segundo plano: o aviso nao chega.
   await idle.addInitScript(() => Reflect.deleteProperty(window, "BroadcastChannel"));
   await freezeClock(idle);
-  await idle.goto("/dashboard");
+  await gotoSettledDashboard(idle);
   await expect(accountMenu(idle, CIRCUIT_COORDINATOR)).toBeVisible();
 
   await signIn(await context.newPage(), OTHER_CONGREGATION_COORDINATOR);

@@ -40,9 +40,18 @@ import {
   occupySeat,
   toEventPassengers,
 } from "./overview-fixtures.mjs";
-import { authorize, closeSession, openSession, readSessionReport, renewTokens } from "./session-store.mjs";
+import {
+  authorize,
+  closeSession,
+  openSession,
+  readSessionReport,
+  renewTokens,
+  isRenewalLimited,
+} from "./session-store.mjs";
 
 const port = Number(process.env.E2E_API_PORT ?? "3101");
+/** A mesma de `shared/auth/constants`: e por ela que o front reconhece a exigencia. */
+const PASSWORD_CHANGE_REQUIRED_MESSAGE = "Troca de senha obrigatória no primeiro acesso";
 const passwordResetRequests = [];
 const passwordResets = [];
 /** Inscritos e onibus de cada evento, montados na primeira leitura. Ver `overview-fixtures.mjs`. */
@@ -810,19 +819,31 @@ const server = createServer(async (request, response) => {
   }
 
   if (request.method === "POST" && url.pathname === "/auth/refresh") {
-    const renewed = await renewTokens((await readJson(request))?.refreshToken);
+    const refreshToken = (await readJson(request))?.refreshToken;
+
+    if (isRenewalLimited(refreshToken)) {
+      sendJson(response, 429, { statusCode: 429, message: "Muitas tentativas" });
+      return;
+    }
+
+    const renewed = await renewTokens(refreshToken);
 
     sendJson(response, renewed ? 200 : 401, renewed ?? { statusCode: 401, message: "Refresh token invalido" });
     return;
   }
 
   const bearer = readToken(request);
-  const { token, isSilent } = authorize(bearer, request.method);
+  const { token, isSilent, mustChangePassword } = authorize(bearer, request.method);
 
   if (isSilent) return;
 
   if (bearer !== null && token === null) {
     sendJson(response, 401, { statusCode: 401, message: "Token de autenticacao invalido" });
+    return;
+  }
+
+  if (mustChangePassword) {
+    sendJson(response, 403, { statusCode: 403, message: PASSWORD_CHANGE_REQUIRED_MESSAGE });
     return;
   }
 
