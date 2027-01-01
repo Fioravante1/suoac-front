@@ -100,6 +100,8 @@ export function EventDetailPage({ eventId }: EventDetailPageProps) {
 
       queryClient.invalidateQueries({ queryKey: queryKeys.events.detail(eventId) });
       queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
+      // O painel mostra o evento e o status dele.
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
       publishModal.close();
       toast.success("Evento publicado.");
     },
@@ -130,6 +132,8 @@ export function EventDetailPage({ eventId }: EventDetailPageProps) {
       }
 
       queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
+      // O painel mostra o evento e o status dele.
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
       toast.success("Evento excluído.");
       router.push(routes.events);
     },

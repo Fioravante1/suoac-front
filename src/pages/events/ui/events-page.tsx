@@ -242,6 +242,8 @@ export function EventsPage() {
       }
 
       queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
+      // O painel mostra o evento e o status dele.
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
       publishModal.close();
       toast.success("Evento publicado.");
     },
@@ -272,6 +274,8 @@ export function EventsPage() {
       }
 
       queryClient.invalidateQueries({ queryKey: queryKeys.events.all });
+      // O painel mostra o evento e o status dele.
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all });
       deleteModal.close();
       toast.success("Evento excluído.");
     },

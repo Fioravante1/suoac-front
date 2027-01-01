@@ -192,7 +192,8 @@ describe("EventsPage", () => {
     expect(screen.getByRole("status")).toBeInTheDocument();
   });
 
-  it("confirma publicação de evento em rascunho para papel de circuito", async () => {
+  it("publica o rascunho e atualiza o painel", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     fetchEventsMock.mockResolvedValue({
       data: [draftEvent],
       meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
@@ -211,6 +212,7 @@ describe("EventsPage", () => {
     await waitFor(() => {
       expect(publishEventActionMock).toHaveBeenCalledWith("event-1");
     });
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all }));
   });
 
   it("oculta ações de escrita para papel de congregação", async () => {
@@ -253,7 +255,8 @@ describe("EventsPage", () => {
     await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all }));
   });
 
-  it("confirma exclusão de evento via ActionMenu", async () => {
+  it("exclui o evento via ActionMenu e atualiza o painel", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     fetchEventsMock.mockResolvedValue({
       data: [draftEvent],
       meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
@@ -270,6 +273,7 @@ describe("EventsPage", () => {
     await waitFor(() => {
       expect(deleteEventActionMock).toHaveBeenCalledWith("event-1");
     });
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all }));
   });
 
   it("exibe ActionMenu com opção cancelar evento para coordenador em OPEN", async () => {

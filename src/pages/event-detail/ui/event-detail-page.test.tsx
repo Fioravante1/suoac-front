@@ -262,7 +262,8 @@ describe("EventDetailPage", () => {
     expect(screen.queryByRole("button", { name: /publicar evento/i })).not.toBeInTheDocument();
   });
 
-  it("confirma exclusão e redireciona para listagem", async () => {
+  it("confirma exclusão, atualiza o painel e redireciona para listagem", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
     render(<EventDetailPage eventId="event-1" />, { wrapper: createWrapper() });
 
     fireEvent.click(await screen.findByRole("button", { name: /excluir/i }));
@@ -278,6 +279,18 @@ describe("EventDetailPage", () => {
     await waitFor(() => {
       expect(pushMock).toHaveBeenCalledWith("/events");
     });
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all });
+  });
+
+  it("publica o rascunho e atualiza o painel", async () => {
+    const invalidateQueries = vi.spyOn(QueryClient.prototype, "invalidateQueries");
+    render(<EventDetailPage eventId="event-1" />, { wrapper: createWrapper() });
+
+    fireEvent.click(await screen.findByRole("button", { name: /publicar evento/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Publicar" }));
+
+    await waitFor(() => expect(publishEventActionMock).toHaveBeenCalledWith("event-1"));
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: queryKeys.dashboard.all }));
   });
 
   it("exibe observações quando presentes", async () => {
